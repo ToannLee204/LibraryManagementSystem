@@ -1,0 +1,69 @@
+﻿@using InternProject.Library.Books.Dto
+@model BookDto
+<form name="bookEditForm" role="form" class="p-4">
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <input type="hidden" id="CurrentAuthorId" value="@Model.AuthorId" />
+    <input type="hidden" id="CurrentPublisherId" value="@Model.PublisherId" />
+    <input type="hidden" id="CurrentCategoryNames" value="@string.Join(",", Model.CategoryNames ?? new List<string>())" />
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold m-0">Cập nhật Sách</h4>
+        <button type="button" class="btn-close border-0" data-bs-dismiss="modal"><i class="fas fa-window-close"></i></button>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label text-muted small fw-bold">Tên sách</label>
+                    <input type="text" name="Title" value="@Model.Title" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small fw-bold">Tác giả</label>
+                    <select name="AuthorId" id="EditAuthorId" class="form-select" required>
+                        <option value="">-- Chọn tác giả --</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small fw-bold">Nhà xuất bản</label>
+                    <select name="PublisherId" id="EditPublisherId" class="form-select" required>
+                        <option value="">-- Chọn NXB --</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small fw-bold">ISBN</label>
+                    <input type="text" name="ISBN" value="@Model.ISBN" class="form-control">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label text-muted small fw-bold">Năm xuất bản</label>
+                    <input type="number" name="PublishYear" value="@Model.PublishYear" class="form-control">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label text-muted small fw-bold">Số lượng</label>
+                    <input type="number" name="TotalBooks" value="@Model.TotalBooks" class="form-control" min="0">
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label text-muted small fw-bold">Thể loại</label>
+                    <div id="EditCategoryList" class="d-flex flex-wrap gap-2 p-2 rounded" style="border: 1.5px solid #e5e7eb; min-height: 42px;"></div>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label text-muted small fw-bold">Mô tả</label>
+                    <textarea name="Description" class="form-control" rows="3">@Model.Description</textarea>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label text-muted small fw-bold">Ảnh bìa</label>
+            <div class="text-center">
+                <img id="EditCoverPreview" src="@(Model.CoverImage ?? "/uploads/books/default.png")"
+                     class="mb-2 rounded" style="width: 120px; height: 160px; object-fit: cover;">
+                <input type="file" id="EditCoverInput" class="form-control" accept="image/*">
+                <input type="hidden" id="EditCoverImage" value="@Model.CoverImage">
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Cập nhật</button>
+    </div>
+</form>
+<script src="~/view-resources/Views/Books/_EditModal.js" asp-append-version="true"></script>

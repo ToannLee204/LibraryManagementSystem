@@ -1,0 +1,171 @@
+﻿(function ($) {
+    var _categoryService = abp.services.app.category;
+    var _$body = $('#CategoryTableBody');
+    var _$form = $('#CategoryCreateForm');
+
+    var _pageSize = 8;
+    var _currentPage = 1;
+    var _allCategories = [];
+
+    // Icons ngẫu nhiên cho thể loại
+    var icons = ['fa-book', 'fa-flask', 'fa-landmark', 'fa-lightbulb',
+        'fa-heart', 'fa-globe', 'fa-music', 'fa-paint-brush'];
+
+    function getIcon(index) {
+        return icons[index % icons.length];
+    }
+
+    // Load danh sách
+    function loadCategories(search = '') {
+        _categoryService.getList({
+            search: search,
+            sorting: 'Name Desc',
+            skipCount: 0
+        }).done(function (result) {
+            _allCategories = result;
+            _currentPage = 1;
+            renderTable();
+        });
+    }
+
+    // Render bảng có phân trang
+    function renderTable() {
+        _$body.empty();
+
+        if (_allCategories.length === 0) {
+            _$body.append(`
+                <tr>
+                    <td colspan="4" class="text-center py-4 text-muted">
+                        Không có thể loại nào.
+                    </td>
+                </tr>`);
+            $('#PaginationInfo').hide();
+            return;
+        }
+
+        var start = (_currentPage - 1) * _pageSize;
+        var end = Math.min(start + _pageSize, _allCategories.length);
+        var pageItems = _allCategories.slice(start, end);
+
+        pageItems.forEach(function (category, index) {
+            _$body.append(`
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="category-icon">
+                                <i class="fas ${getIcon(start + index)}"></i>
+                            </div>
+                            <span class="category-name">${category.name}</span>
+                        </div>
+                    </td>
+                    <td class="category-desc">${category.description || '<span class="text-muted fst-italic">Chưa có mô tả</span>'}</td>
+                    <td>
+                        <span class="book-count-badge">
+                            ${(category.bookCount || 0).toLocaleString()} sách
+                        </span>
+                    </td>
+                    <td class="d-flex align-items-center gap-2">
+                        <button class="action-btn edit-category" data-id="${category.id}" title="Sửa">
+                            <i class="fas fa-pencil-alt"></i>
+                        </button>
+                        <button class="action-btn delete-category" data-id="${category.id}" data-name="${category.name}" title="Xóa">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>`);
+        });
+
+        // Phân trang
+        renderPagination(start, end);
+    }
+
+    function renderPagination(start, end) {
+        var total = _allCategories.length;
+        var totalPages = Math.ceil(total / _pageSize);
+
+        $('#PaginationInfo').show();
+        $('#PaginationText').text(`Hiển thị ${start + 1} - ${end} trong số ${total} thể loại`);
+
+        var $btns = $('#PaginationButtons').empty();
+        $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
+        for (var i = 1; i <= totalPages; i++) {
+            $btns.append(`<button class="page-btn ${i === _currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`);
+        }
+        $btns.append(`<button class="page-btn" id="NextPage"><i class="fas fa-chevron-right"></i></button>`);
+    }
+
+    // Phân trang
+    $(document).on('click', '#PrevPage', function () {
+        if (_currentPage > 1) { _currentPage--; renderTable(); }
+    });
+    $(document).on('click', '#NextPage', function () {
+        var totalPages = Math.ceil(_allCategories.length / _pageSize);
+        if (_currentPage < totalPages) { _currentPage++; renderTable(); }
+    });
+    $(document).on('click', '.page-btn[data-page]', function () {
+        _currentPage = parseInt($(this).data('page'));
+        renderTable();
+    });
+
+    // Mở modal tạo mới
+    $('#BtnOpenCreate').on('click', function () {
+        new bootstrap.Modal($('#CategoryCreateModal')[0]).show();
+    });
+
+    // Thêm mới
+    _$form.on('submit', function (e) {
+        e.preventDefault();
+        var input = $(this).serializeFormToObject();
+        _categoryService.create(input).done(function () {
+            bootstrap.Modal.getInstance($('#CategoryCreateModal')[0]).hide();
+            _$form[0].reset();
+            loadCategories();
+            abp.notify.success('Đã thêm thể loại!');
+        });
+    });
+
+    // Mở modal sửa
+    $(document).on('click', '.edit-category', function () {
+        var id = $(this).data('id');
+        abp.ajax({
+            url: abp.appPath + 'Categories/EditModal?id=' + id,
+            type: 'GET', dataType: 'html',
+            success: function (content) {
+                $('#CategoryEditModal .modal-content').html(content);
+                new bootstrap.Modal($('#CategoryEditModal')[0]).show();
+            }
+        });
+    });
+
+    // Xóa
+    $(document).on('click', '.delete-category', function () {
+        var id = parseInt($(this).data('id'));
+        var name = $(this).data('name');
+        abp.message.confirm(`Xóa thể loại "${name}"?`, 'Xác nhận', function (isConfirmed) {
+            if (isConfirmed) {
+                _categoryService.delete(id).done(function () {
+                    loadCategories();
+                    abp.notify.warn('Đã xóa!');
+                });
+            }
+        });
+    });
+
+    // Tìm kiếm
+    $('#SearchButton').on('click', function () {
+        loadCategories($('#SearchInput').val());
+    });
+    $('#SearchInput').on('keypress', function (e) {
+        if (e.which === 13) loadCategories($(this).val());
+    });
+    $('#SearchInput').on('input', function () {
+        if ($(this).val() === '') loadCategories('');
+    });
+
+    // Reload sau cập nhật
+    abp.event.on('app.categoryUpdated', function () {
+        loadCategories();
+    });
+
+    loadCategories();
+})(jQuery);

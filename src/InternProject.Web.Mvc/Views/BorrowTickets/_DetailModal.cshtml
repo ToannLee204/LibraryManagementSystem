@@ -1,0 +1,145 @@
+﻿@using InternProject.Library.BorrowTickets.Dto
+@model BorrowTicketDto
+<div class="p-4">
+    <input type="hidden" id="TicketId" value="@Model.Id" />
+    <input type="hidden" id="TicketStatus" value="@Model.Status" />
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold m-0">Chi tiết Phiếu mượn</h4>
+        <button type="button" class="btn-close border-0" data-bs-dismiss="modal"><i class="fas fa-window-close"></i></button>
+    </div>
+
+    <!-- Thông tin phiếu -->
+    <div class="p-3 mb-4 rounded" style="background: #f8fafc; border: 1px solid #e5e7eb;">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Độc giả:</span>
+                    <span class="fw-bold">@Model.ReaderName</span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Số thẻ:</span>
+                    <span class="fw-bold">@Model.CardNumber</span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Ngày mượn:</span>
+                    <span class="fw-bold">@Model.BorrowDate.ToString("dd/MM/yyyy")</span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Hạn trả:</span>
+                    <span class="fw-bold @(Model.Status == "Overdue" ? "text-danger" : "")">
+                        @Model.DueDate.ToString("dd/MM/yyyy")
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Trạng thái:</span>
+                    <span class="fw-bold">
+                        @if (Model.Status == "Borrowing")
+                        {
+                            <span class="badge-borrowing">Đang mượn</span>
+                        }
+                        else if (Model.Status == "Returned")
+                        {
+                            <span class="badge-returned">Đã trả</span>
+                        }
+                        else if (Model.Status == "ReturnedLate")
+                        {
+                            <span class="badge-returnedlate">Trả muộn</span>
+                        }
+                        else
+                        {
+                            <span class="badge-overdue">Quá hạn</span>
+                        }
+                    </span>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Note))
+                {
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Ghi chú:</span>
+                        <span>@Model.Note</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách sách -->
+    <h6 class="fw-bold mb-3">Danh sách sách</h6>
+    <table class="table table-bordered table-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Tên sách</th>
+                <th class="text-center">SL</th>
+                <th class="text-center">Ngày trả</th>
+                <th class="text-center">Trạng thái</th>
+                @if (Model.Status != "Returned")
+                {
+                    <th style="width: 80px;"></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detail in Model.Details)
+            {
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            @if (!string.IsNullOrEmpty(detail.BookCover))
+                            {
+                                <img src="@detail.BookCover" style="width: 30px; height: 40px; object-fit: cover; border-radius: 4px;">
+                            }
+                            <span>@detail.BookTitle</span>
+                        </div>
+                    </td>
+                    <td class="text-center">@detail.Quantity</td>
+                    <td class="text-center">
+                        @(detail.ReturnDate.HasValue? detail.ReturnDate.Value.ToString("dd/MM/yyyy") : "---")
+                    </td>
+                    <td class="text-center">
+                        @if (detail.Status == "Borrowing")
+                        {
+                            <span class="badge-borrowing">Đang mượn</span>
+                        }
+                        else if (detail.Status == "Returned")
+                        {
+                            <span class="badge-returned">Đã trả</span>
+                        }
+                        else if (detail.Status == "ReturnedLate")
+                        {
+                            <span class="badge-returnedlate">Trả muộn</span>
+                        }
+                        else
+                        {
+                            <span class="badge-overdue">Quá hạn</span>
+                        }
+                    </td>
+                    @if (Model.Status != "Returned")
+                    {
+                        <td class="text-center">
+                            @if (detail.Status != "Returned")
+                            {
+                                <button class="btn btn-sm btn-success border-0 return-detail"
+                                        data-id="@detail.Id" title="Trả cuốn này">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Đóng</button>
+        @if (Model.Status != "Returned")
+        {
+            <button type="button" class="btn btn-primary w-100 py-2 fw-bold" id="BtnReturnAll">
+                <i class="fas fa-undo me-1"></i> Trả tất cả
+            </button>
+        }
+    </div>
+</div>
+<script src="~/view-resources/Views/BorrowTickets/_DetailModal.js" asp-append-version="true"></script>

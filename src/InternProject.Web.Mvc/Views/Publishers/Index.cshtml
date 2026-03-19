@@ -1,0 +1,284 @@
+﻿@using InternProject.Web.Startup
+@{
+    ViewBag.Title = "Quản lý Nhà xuất bản";
+}
+
+<style>
+    .publisher-page {
+        padding: 32px;
+        background: #f4f6f9;
+        min-height: 100vh;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 28px;
+    }
+
+        .page-header h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin: 0;
+            color: #1a1a2e;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin: 4px 0 0;
+        }
+
+    .btn-add {
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-add:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+    .search-bar {
+        margin-bottom: 16px;
+    }
+
+        .search-bar .input-group input {
+            border-radius: 10px 0 0 10px;
+            border: 1.5px solid #e5e7eb;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+        }
+
+            .search-bar .input-group input:focus {
+                border-color: #2563eb;
+                box-shadow: none;
+            }
+
+        .search-bar .input-group button {
+            border-radius: 0 10px 10px 0;
+            background: #2563eb;
+            border: none;
+            padding: 0 18px;
+        }
+
+            .search-bar .input-group button:hover {
+                background: #1d4ed8;
+            }
+
+    .table-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        overflow: hidden;
+    }
+
+        .table-card table {
+            margin: 0;
+        }
+
+        .table-card thead th {
+            background: #f8fafc;
+            color: #6b7280;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 14px 20px;
+            border-bottom: 1.5px solid #f1f5f9;
+        }
+
+        .table-card tbody td {
+            padding: 18px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+
+        .table-card tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-card tbody tr:hover {
+            background: #f8fafc;
+        }
+
+    .publisher-icon {
+        width: 40px;
+        height: 40px;
+        background: #eff6ff;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2563eb;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .publisher-name {
+        font-weight: 600;
+        color: #1a1a2e;
+    }
+
+    .book-count-badge {
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #bfdbfe;
+        border-radius: 20px;
+        padding: 4px 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        color: #9ca3af;
+        padding: 6px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+        .action-btn:hover {
+            background: #f1f5f9;
+            color: #374151;
+        }
+
+    .pagination-info {
+        padding: 14px 20px;
+        color: #6b7280;
+        font-size: 0.85rem;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .page-btn {
+        background: none;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #374151;
+        font-size: 0.85rem;
+    }
+
+        .page-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .page-btn:hover:not(.active) {
+            background: #f1f5f9;
+        }
+</style>
+
+<div class="publisher-page">
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h2>Quản lý Nhà xuất bản</h2>
+            <p>Danh sách tất cả các nhà xuất bản hiện có trong thư viện.</p>
+        </div>
+        <button class="btn-add" id="BtnOpenCreate">
+            <i class="fas fa-plus"></i> Thêm nhà xuất bản mới
+        </button>
+    </div>
+
+    <!-- Thanh tìm kiếm -->
+    <div class="search-bar">
+        <div class="input-group" style="max-width: 400px;">
+            <input type="text" id="SearchInput" class="form-control" placeholder="Tìm theo tên nhà xuất bản...">
+            <button class="btn" id="SearchButton">
+                <i class="fas fa-search text-white"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Bảng danh sách -->
+    <div class="table-card">
+        <table class="table table-borderless">
+            <thead>
+                <tr>
+                    <th>Tên nhà xuất bản</th>
+                    <th>Số điện thoại</th>
+                    <th>Địa chỉ</th>
+                    <th>Số lượng đầu sách</th>
+                    <th style="width: 120px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="PublisherTableBody">
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">
+                        <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="pagination-info" id="PaginationInfo" style="display:none;">
+            <span id="PaginationText"></span>
+            <div class="d-flex gap-1" id="PaginationButtons"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tạo mới -->
+<div class="modal fade" id="PublisherCreateModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 15px; border: none;">
+            <form id="PublisherCreateForm" class="p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold m-0">Thêm Nhà xuất bản</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"><i class="fas fa-window-close"></i></button>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Tên nhà xuất bản</label>
+                    <input type="text" name="Name" class="form-control" placeholder="VD: NXB Trẻ" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Số điện thoại</label>
+                    <input type="text" name="PhoneNumber" class="form-control" placeholder="024...">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Địa chỉ</label>
+                    <textarea name="Address" class="form-control" rows="3" placeholder="Địa chỉ trụ sở..."></textarea>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Lưu lại</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit -->
+<div class="modal fade" id="PublisherEditModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 15px; border: none;"></div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/view-resources/Views/Publishers/Index.js" asp-append-version="true"></script>
+}

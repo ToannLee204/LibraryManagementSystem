@@ -1,0 +1,27 @@
+﻿@using InternProject.Library.Authors.Dto
+@model AuthorDto
+
+<form name="authorEditForm" role="form" class="p-4">
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold m-0">Cập nhật Tác giả</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label text-muted small fw-bold">Tên tác giả</label>
+        <input type="text" name="Name" value="@Model.Name" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label text-muted small fw-bold">Ghi chú</label>
+        <textarea name="Description" class="form-control" rows="4">@Model.Description</textarea>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold save-button">Cập nhật</button>
+    </div>
+</form>
+
+<script src="~/view-resources/Views/Authors/_EditModal.js" asp-append-version="true"></script>

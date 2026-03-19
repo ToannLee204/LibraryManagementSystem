@@ -1,0 +1,20 @@
+﻿(function ($) {
+    var _publisherService = abp.services.app.publisher;
+
+    $('form[name=publisherEditForm]').on('submit', function (e) {
+        e.preventDefault();
+        var $form = $(this);
+        var input = {
+            id: parseInt($form.find('input[name=Id]').val()),
+            name: $form.find('input[name=Name]').val(),
+            phoneNumber: $form.find('input[name=PhoneNumber]').val(),
+            address: $form.find('textarea[name=Address]').val()
+        };
+
+        _publisherService.update(input).done(function () {
+            abp.notify.success('Cập nhật thành công!');
+            $('#PublisherEditModal').modal('hide');
+            abp.event.trigger('app.publisherUpdated');
+        });
+    });
+})(jQuery);

@@ -1,0 +1,24 @@
+﻿(function ($) {
+    var _readerService = abp.services.app.reader;
+    $('#GenderSelect').val('@Model.Gender');
+    $('form[name=readerEditForm]').on('submit', function (e) {
+        e.preventDefault();
+        var $form = $(this);
+        var input = {
+            id: parseInt($form.find('input[name=Id]').val()),
+            fullName: $form.find('input[name=FullName]').val(),
+            dateOfBirth: $form.find('input[name=DateOfBirth]').val(),
+            gender: $form.find('select[name=Gender]').val(),
+            phoneNumber: $form.find('input[name=PhoneNumber]').val(),
+            email: $form.find('input[name=Email]').val(),
+            idCard: $form.find('input[name=IdCard]').val(),
+            address: $form.find('input[name=Address]').val()
+        };
+
+        _readerService.updateInfo(input).done(function () {
+            abp.notify.success('Cập nhật thành công!');
+            $('#ReaderEditModal').modal('hide');
+            abp.event.trigger('app.readerUpdated');
+        });
+    });
+})(jQuery);
