@@ -56,7 +56,7 @@
         var bookId = parseInt($('#BookSelect').val());
         var bookTitle = $option.data('title');
         var totalBooks = parseInt($option.data('total'));
-        var quantity = parseInt($('#BookQuantity').val());
+        var quantity = 1;
 
         if (!bookId) { abp.notify.warn('Vui lòng chọn sách!'); return; }
         if (quantity < 1) { abp.notify.warn('Số lượng phải lớn hơn 0!'); return; }
@@ -68,7 +68,7 @@
         _selectedBooks.push({ bookId, bookTitle, quantity });
         renderSelectedBooks();
         $('#BookSelect').val('');
-        $('#BookQuantity').val(1);
+        //$('#BookQuantity').val(1);
     });
 
     function renderSelectedBooks() {

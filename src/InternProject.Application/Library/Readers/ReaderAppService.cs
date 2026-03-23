@@ -12,17 +12,32 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static System.Reflection.Metadata.BlobBuilder;
 
 namespace InternProject.Library.Readers
 {
     public class ReaderAppService : ApplicationService, IReaderAppService
     {
         private readonly IRepository<Reader, int> _readerRepository;
-
-        public ReaderAppService(IRepository<Reader, int> readerRepository)
+        private readonly IRepository<BorrowTicket, int> _borrowTicketRepository;
+        private readonly IRepository<BorrowTicketDetail, int> _borrowTicketDetailRepository;
+        private readonly IRepository<Notification, int> _notificationRepository;
+        private readonly IRepository<BookReservation, int> _bookReservationRepository;
+        private readonly IRepository<LibraryFine, int> _libraryFineRepository;
+        public ReaderAppService(
+            IRepository<Reader, int> readerRepository, 
+            IRepository<BorrowTicket, int> borrowTicketRepository, 
+            IRepository<BorrowTicketDetail, int> borrowTicketDetailRepository,
+            IRepository<Notification, int> notificationRepository,
+            IRepository<BookReservation, int> bookReservationRepository,
+            IRepository<LibraryFine, int> libraryFineRepository
+            )
         {
             _readerRepository = readerRepository;
+            _borrowTicketRepository = borrowTicketRepository;
+            _borrowTicketDetailRepository = borrowTicketDetailRepository;
+            _notificationRepository = notificationRepository;
+            _bookReservationRepository = bookReservationRepository;
+            _libraryFineRepository = libraryFineRepository;
         }
 
         public async Task<ReaderDto> GetAsync(EntityDto<int> input)
@@ -171,6 +186,38 @@ namespace InternProject.Library.Readers
         [AbpAuthorize]
         public async Task DeleteAsync(int id)
         {
+            // Xóa Notification
+            var notifications = await _notificationRepository
+                .GetAllListAsync(n => n.ReaderId == id);
+            foreach (var n in notifications)
+                await _notificationRepository.DeleteAsync(n);
+
+            // Xóa BookReservation
+            var reservations = await _bookReservationRepository
+                .GetAllListAsync(r => r.ReaderId == id);
+            foreach (var r in reservations)
+                await _bookReservationRepository.DeleteAsync(r);
+
+            // Xóa BorrowTicket + Detail + Fine
+            var tickets = await _borrowTicketRepository
+                .GetAllListAsync(t => t.ReaderId == id);
+            foreach (var ticket in tickets)
+            {
+                var details = await _borrowTicketDetailRepository
+                    .GetAllListAsync(d => d.BorrowTicketId == ticket.Id);
+                foreach (var detail in details)
+                {
+                    // Xóa Fine liên quan
+                    var fines = await _libraryFineRepository
+                        .GetAllListAsync(f => f.BorrowTicketDetailId == detail.Id);
+                    foreach (var fine in fines)
+                        await _libraryFineRepository.DeleteAsync(fine);
+
+                    await _borrowTicketDetailRepository.DeleteAsync(detail);
+                }
+                await _borrowTicketRepository.DeleteAsync(ticket);
+            }
+
             await _readerRepository.DeleteAsync(id);
         }
     }

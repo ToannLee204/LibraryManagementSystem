@@ -17,6 +17,9 @@ public class InternProjectDbContext : AbpZeroDbContext<Tenant, Role, User, Inter
     public DbSet<Reader> Readers { get; set; }
     public DbSet<BorrowTicket> BorrowTickets { get; set; }
     public DbSet<BorrowTicketDetail> BorrowTicketDetails { get; set; }
+    public DbSet<BookReservation> BookReservations { get; set; }
+    public DbSet<LibraryFine> LibraryFines { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
 
     public InternProjectDbContext(DbContextOptions<InternProjectDbContext> options)
         : base(options)

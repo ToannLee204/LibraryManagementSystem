@@ -1,10 +1,12 @@
-﻿using InternProject.Controllers;
+﻿using Abp.Authorization;
+using InternProject.Controllers;
 using InternProject.Library.Dashboard;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 
 namespace InternProject.Web.Controllers
 {
+    [AbpAuthorize]
     public class DashboardController : InternProjectControllerBase
     {
         private readonly IDashboardAppService _dashboardAppService;

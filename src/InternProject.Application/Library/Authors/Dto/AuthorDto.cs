@@ -1,11 +1,9 @@
 ﻿using Abp.Application.Services.Dto;
-using Abp.AutoMapper;
-using InternProject.Library;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 namespace InternProject.Library.Authors.Dto
 {
-    [AutoMap(typeof(Author))]
+    //[AutoMap(typeof(Author))]
     public class AuthorDto : EntityDto<int>
     {
         public string Name { get; set; }

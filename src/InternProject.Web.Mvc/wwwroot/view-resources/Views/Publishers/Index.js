@@ -140,14 +140,18 @@
     $(document).on('click', '.delete-publisher', function () {
         var id = parseInt($(this).data('id'));
         var name = $(this).data('name');
-        abp.message.confirm(`Xóa nhà xuất bản "${name}"?`, 'Xác nhận', function (isConfirmed) {
-            if (isConfirmed) {
-                _publisherService.delete(id).done(function () {
-                    loadPublishers();
-                    abp.notify.warn('Đã xóa!');
-                });
+        abp.message.confirm(
+            `Xóa nhà xuất bản "${name}" sẽ xóa theo:\n- Tất cả sách của nhà xuất bản\n- Tất cả thể loại liên quan đến sách\n- Tất cả đặt sách trước liên quan`,
+            'Xác nhận xóa',
+            function (isConfirmed) {
+                if (isConfirmed) {
+                    _publisherService.delete(id).done(function () {
+                        loadPublishers();
+                        abp.notify.warn('Đã xóa!');
+                    });
+                }
             }
-        });
+        );
     });
 
     // Tìm kiếm

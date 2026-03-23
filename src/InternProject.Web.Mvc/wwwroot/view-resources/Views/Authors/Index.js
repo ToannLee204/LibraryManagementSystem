@@ -7,11 +7,8 @@
     var _currentPage = 1;
     var _allAuthors = [];
 
-    var icons = ['fa-user', 'fa-user', 'fa-user'];
+    var icons = 'fa-user';
 
-    function getIcon(index) {
-        return icons[index % icons.length];
-    }
 
     function loadAuthors(search = '') {
         _authorService.getList({
@@ -49,7 +46,7 @@
                     <td>
                         <div class="d-flex align-items-center gap-3">
                             <div class="author-icon">
-                                <i class="fas ${getIcon(start + index)}"></i>
+                                <i class="fas ${icons}"></i>
                             </div>
                             <span class="author-name">${author.name}</span>
                         </div>
@@ -138,25 +135,31 @@
     $(document).on('click', '.delete-author', function () {
         var id = parseInt($(this).data('id'));
         var name = $(this).data('name');
-        abp.message.confirm(`Xóa tác giả "${name}"?`, 'Xác nhận', function (isConfirmed) {
-            if (isConfirmed) {
-                _authorService.delete(id).done(function () {
-                    loadAuthors();
-                    abp.notify.warn('Đã xóa!');
-                });
+
+        abp.message.confirm(
+            `Xóa tác giả "${name}" sẽ xóa theo:\n- Tất cả sách của tác giả\n- Tất cả thể loại liên quan\n- Tất cả đặt sách trước liên quan`,
+            'Xác nhận xóa',
+            function (isConfirmed) {
+                if (isConfirmed) {
+                    _authorService.delete(id).done(function () {
+                        loadAuthors();
+                        abp.notify.warn('Đã xóa tác giả!');
+                    });
+                }
             }
-        });
+        );
     });
 
     // Tìm kiếm
-    $('#SearchButton').on('click', function () {
-        loadAuthors($('#SearchInput').val());
-    });
-    $('#SearchInput').on('keypress', function (e) {
-        if (e.which === 13) loadAuthors($(this).val());
-    });
+    let searchTimeout;
     $('#SearchInput').on('input', function () {
-        if ($(this).val() === '') loadAuthors('');
+        clearTimeout(searchTimeout);
+
+        var value = $(this).val();
+
+        searchTimeout = setTimeout(function () {
+            loadAuthors(value);
+        }, 300); 
     });
 
     abp.event.on('app.authorUpdated', function () {

@@ -71,13 +71,14 @@
                             <button class="action-btn detail-ticket border-0 bg-transparent" data-id="${ticket.id}" title="Xem chi tiết">
                                 <i class="fas fa-eye"></i>
                             </button>
-                            ${ticket.status !== 'Returned' ? `
+                            ${ticket.status === 'Borrowing' || ticket.status === 'Overdue' ? `
                             <button class="action-btn return-ticket border-0 bg-transparent" data-id="${ticket.id}" title="Trả sách">
                                 <i class="fas fa-undo"></i>
                             </button>` : ''}
+                            ${ticket.status === 'Returned' || ticket.status === 'ReturnedLate' ? `
                             <button class="action-btn delete-ticket border-0 bg-transparent" data-id="${ticket.id}" title="Xóa">
                                 <i class="fas fa-trash"></i>
-                            </button>
+                            </button>` : ''}
                         </div>
                     </td>
                 </tr>`);
@@ -154,14 +155,18 @@
     // Xóa
     $(document).on('click', '.delete-ticket', function () {
         var id = parseInt($(this).data('id'));
-        abp.message.confirm('Xóa phiếu mượn này?', 'Xác nhận', function (isConfirmed) {
-            if (isConfirmed) {
-                _borrowTicketService.delete(id).done(function () {
-                    loadTickets();
-                    abp.notify.warn('Đã xóa!');
-                });
+        abp.message.confirm(
+            `Xóa phiếu mượn này sẽ xóa theo:\n- Tất cả chi tiết phiếu mượn\n- Tất cả tiền phạt liên quan`,
+            'Xác nhận xóa',
+            function (isConfirmed) {
+                if (isConfirmed) {
+                    _borrowTicketService.delete(id).done(function () {
+                        loadTickets();
+                        abp.notify.warn('Đã xóa!');
+                    });
+                }
             }
-        });
+        );
     });
 
     // Tìm kiếm

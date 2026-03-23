@@ -19,19 +19,21 @@ namespace InternProject.Library.Books
         private readonly IRepository<Publisher, int> _publisherRepository;
         private readonly IRepository<BookCategory, int> _bookCategoryRepository;
         private readonly IRepository<Category, int> _categoryRepository;
-
+        private readonly IRepository<BookReservation, int> _bookReservationRepository;
         public BookAppService(
             IRepository<Book, int> bookRepository,
             IRepository<Author, int> authorRepository,
             IRepository<Publisher, int> publisherRepository,
             IRepository<BookCategory, int> bookCategoryRepository,
-            IRepository<Category, int> categoryRepository)
+            IRepository<Category, int> categoryRepository,
+            IRepository<BookReservation, int> bookReservationRepository)
         {
             _bookRepository = bookRepository;
             _authorRepository = authorRepository;
             _publisherRepository = publisherRepository;
             _bookCategoryRepository = bookCategoryRepository;
             _categoryRepository = categoryRepository;
+            _bookReservationRepository = bookReservationRepository;
         }
 
         // GET = id
@@ -224,14 +226,30 @@ namespace InternProject.Library.Books
         [AbpAuthorize]
         public async Task DeleteAsync(int id)
         {
-            // Xóa BookCategory liên quan trước
+            // Xóa BookCategory
             var bookCategories = await _bookCategoryRepository
                 .GetAllListAsync(bc => bc.BookId == id);
             foreach (var bc in bookCategories)
                 await _bookCategoryRepository.DeleteAsync(bc);
 
+            // Xóa BookReservation
+            var reservations = await _bookReservationRepository
+                .GetAllListAsync(r => r.BookId == id);
+            foreach (var r in reservations)
+                await _bookReservationRepository.DeleteAsync(r);
+
             await _bookRepository.DeleteAsync(id);
         }
+
+        // Gỡ ảnh bìa
+        [AbpAuthorize]
+        public async Task RemoveCoverAsync(int id)
+        {
+            var book = await _bookRepository.GetAsync(id);
+            book.CoverImage = null;
+            await _bookRepository.UpdateAsync(book);
+        }
+
         private string RemoveDiacritics(string text)
         {
             if (string.IsNullOrEmpty(text)) return text;

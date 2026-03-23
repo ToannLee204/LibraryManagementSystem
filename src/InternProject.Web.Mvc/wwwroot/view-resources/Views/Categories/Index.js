@@ -141,14 +141,18 @@
     $(document).on('click', '.delete-category', function () {
         var id = parseInt($(this).data('id'));
         var name = $(this).data('name');
-        abp.message.confirm(`Xóa thể loại "${name}"?`, 'Xác nhận', function (isConfirmed) {
-            if (isConfirmed) {
-                _categoryService.delete(id).done(function () {
-                    loadCategories();
-                    abp.notify.warn('Đã xóa!');
-                });
+        abp.message.confirm(
+            `Xóa thể loại "${name}" sẽ xóa theo:\n- Tất cả liên kết sách thuộc thể loại này`,
+            'Xác nhận xóa',
+            function (isConfirmed) {
+                if (isConfirmed) {
+                    _categoryService.delete(id).done(function () {
+                        loadCategories();
+                        abp.notify.warn('Đã xóa!');
+                    });
+                }
             }
-        });
+        );
     });
 
     // Tìm kiếm

@@ -72,13 +72,14 @@ namespace InternProject.Web.Controllers
             await _bookAppService.UpdateTotalBooksAsync(input);
             return Json(new { success = true });
         }
-
+        private const long MaxFileSize = 5 * 1024 * 1024; 
         [HttpPost]
         public async Task<ActionResult> UploadCover(IFormFile file)
         {
             if (file == null || file.Length == 0)
                 return Json(new { success = false, message = "Không có file!" });
-
+            if (file.Length > MaxFileSize)
+                return Json(new { success = false, message = "File không được vượt quá 5MB!" });
             var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
             var extension = Path.GetExtension(file.FileName).ToLower();
             if (!System.Array.Exists(allowedExtensions, e => e == extension))
@@ -99,72 +100,16 @@ namespace InternProject.Web.Controllers
             return Json(new { success = true, path = $"/uploads/books/{fileName}" });
         }
 
-
-        //private readonly IWebHostEnvironment _env;
-        //private const long MaxFileSize = 5 * 1024 * 1024; // 5MB
-
-        //[HttpPost]
-        //public async Task<ActionResult> UploadCover(IFormFile file)
-        //{
-        //    // Validate null / rỗng
-        //    if (file == null || file.Length == 0)
-        //        return Json(new { success = false, message = "Không có file!" });
-
-        //    // Validate kích thước
-        //    if (file.Length > MaxFileSize)
-        //        return Json(new { success = false, message = "File không được vượt quá 5MB!" });
-
-        //    // Validate extension
-        //    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-        //    var extension = Path.GetExtension(file.FileName).ToLower();
-        //    if (!allowedExtensions.Contains(extension))
-        //        return Json(new { success = false, message = "Chỉ chấp nhận file ảnh (.jpg, .png, .webp)!" });
-
-        //    // Validate magic bytes
-        //    if (!await IsValidImageAsync(file))
-        //        return Json(new { success = false, message = "File không hợp lệ!" });
-
-        //    try
-        //    {
-        //        var folder = Path.Combine(_env.WebRootPath, "uploads", "books");
-        //        if (!Directory.Exists(folder))
-        //            Directory.CreateDirectory(folder);
-
-        //        var fileName = $"{Guid.NewGuid()}{extension}";
-        //        var filePath = Path.Combine(folder, fileName);
-
-        //        await using var stream = new FileStream(filePath, FileMode.Create);
-        //        await file.CopyToAsync(stream);
-
-        //        return Json(new { success = true, path = $"/uploads/books/{fileName}" });
-        //    }
-        //    catch (Exception)
-        //    {
-        //        return Json(new { success = false, message = "Lỗi khi lưu file, vui lòng thử lại!" });
-        //    }
-        //}
-
-        private static async Task<bool> IsValidImageAsync(IFormFile file)
+        [HttpPut]
+        public async Task<ActionResult> RemoveCover(int id)
         {
-            var magicBytes = new Dictionary<string, byte[]>
-                {
-                    { ".jpg",  new byte[] { 0xFF, 0xD8, 0xFF } },
-                    { ".jpeg", new byte[] { 0xFF, 0xD8, 0xFF } },
-                    { ".png",  new byte[] { 0x89, 0x50, 0x4E, 0x47 } },
-                    { ".webp", new byte[] { 0x52, 0x49, 0x46, 0x46 } }
-                };
-
-            var extension = Path.GetExtension(file.FileName).ToLower();
-            if (!magicBytes.TryGetValue(extension, out var expectedBytes)) return false;
-
-            var buffer = new byte[expectedBytes.Length];
-            var stream = file.OpenReadStream();
-            await stream.ReadAsync(buffer, 0, buffer.Length);
-            stream.Seek(0, SeekOrigin.Begin); // reset để CopyToAsync dùng lại
-
-            return buffer.SequenceEqual(expectedBytes);
+            await _bookAppService.UpdateCoverAsync(new BookUpdateCoverInput
+            {
+                Id = id,
+                CoverImage = null
+            });
+            return Json(new { success = true });
         }
-
 
         [HttpDelete]
         public async Task<ActionResult> Delete(int id)

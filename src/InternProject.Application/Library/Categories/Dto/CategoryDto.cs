@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace InternProject.Library.Categories.Dto
 {
-    [AutoMap(typeof(Category))]
+    //[AutoMap(typeof(Category))]
     public class CategoryDto : EntityDto<int>
     {
         public string Name { get; set; }

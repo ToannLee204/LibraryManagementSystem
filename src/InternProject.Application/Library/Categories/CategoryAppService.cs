@@ -15,7 +15,10 @@ namespace InternProject.Library.Categories
         private readonly IRepository<Category, int> _categoryRepository;
         private readonly IRepository<BookCategory, int> _bookCategoryRepository;
 
-        public CategoryAppService(IRepository<Category, int> categoryRepository, IRepository<BookCategory, int> bookCategoryRepository)
+        public CategoryAppService(
+            IRepository<Category, int> categoryRepository, 
+            IRepository<BookCategory, int> bookCategoryRepository
+            )
         {
             _categoryRepository = categoryRepository;
             _bookCategoryRepository = bookCategoryRepository;
@@ -78,6 +81,12 @@ namespace InternProject.Library.Categories
         [AbpAuthorize]
         public async Task DeleteAsync(int id)
         {
+            // Xóa BookCategory liên quan
+            var bookCategories = await _bookCategoryRepository
+                .GetAllListAsync(bc => bc.CategoryId == id);
+            foreach (var bc in bookCategories)
+                await _bookCategoryRepository.DeleteAsync(bc);
+
             await _categoryRepository.DeleteAsync(id);
         }
     }

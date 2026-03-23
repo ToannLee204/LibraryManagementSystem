@@ -35,11 +35,11 @@ namespace InternProject.Library.Dashboard
 
         public async Task<DashboardDto> GetDashboardAsync()
         {
-            var books = await _bookRepository.GetAllListAsync();
+            var books = await _bookRepository.GetAllListAsync(b => !b.IsDeleted);
             var readers = await _readerRepository.GetAllListAsync();
             var tickets = await _borrowTicketRepository.GetAllListAsync();
             var details = await _borrowTicketDetailRepository.GetAllListAsync();
-            var categories = await _categoryRepository.GetAllListAsync();
+            var categories = await _categoryRepository.GetAllListAsync(p => !p.IsDeleted);
             var bookCategories = await _bookCategoryRepository.GetAllListAsync();
 
             return new DashboardDto
@@ -71,6 +71,7 @@ namespace InternProject.Library.Dashboard
                 // Top 5 sách mượn nhiều nhất
                 TopBooks = details
                     .GroupBy(d => d.BookId)
+                    .Where(g => books.Any(b => b.Id == g.Key)) 
                     .Select(g => new TopBookDto
                     {
                         BookTitle = books.FirstOrDefault(b => b.Id == g.Key)?.Title,

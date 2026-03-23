@@ -233,21 +233,31 @@
     $(document).on('click', '.delete-book', function () {
         var id = parseInt($(this).data('id'));
         var title = $(this).data('title');
-        abp.message.confirm(`Xóa sách "${title}"?`, 'Xác nhận', function (isConfirmed) {
-            if (isConfirmed) {
-                _bookService.delete(id).done(function () {
-                    loadBooks();
-                    abp.notify.warn('Đã xóa!');
-                });
+        abp.message.confirm(
+            `Xóa sách "${title}" sẽ xóa theo:\n- Tất cả thể loại liên quan\n- Tất cả đặt sách trước liên quan`,
+            'Xác nhận xóa',
+            function (isConfirmed) {
+                if (isConfirmed) {
+                    _bookService.delete(id).done(function () {
+                        loadBooks();
+                        abp.notify.warn('Đã xóa!');
+                    });
+                }
             }
-        });
+        );
     });
 
     // Tìm kiếm
-    $('#SearchButton').on('click', function () { loadBooks($('#SearchInput').val()); });
-    $('#SearchInput').on('keypress', function (e) { if (e.which === 13) loadBooks($(this).val()); });
-    $('#SearchInput').on('input', function () { if ($(this).val() === '') loadBooks(''); });
+    let searchTimeout;
+    $('#SearchInput').on('input', function () {
+        clearTimeout(searchTimeout);
 
+        var value = $(this).val();
+
+        searchTimeout = setTimeout(function () {
+            loadBooks(value);
+        }, 300);
+    });
     // Lọc
     $('#AuthorFilter, #PublisherFilter, #CategoryFilter').on('change', function () {
         loadBooks($('#SearchInput').val());

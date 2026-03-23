@@ -47,6 +47,21 @@
         reader.readAsDataURL(file);
     });
 
+    // Gỡ ảnh bìa
+    $('#BtnRemoveCover').on('click', function () {
+        abp.message.confirm('Gỡ ảnh bìa sách này?', 'Xác nhận', function (isConfirmed) {
+            if (isConfirmed) {
+                var id = parseInt($('input[name=Id]').val());
+                _bookService.removeCover(id).done(function () {
+                    $('#EditCoverPreview').attr('src', '/uploads/books/default.png');
+                    $('#EditCoverImage').val('');
+                    $('#BtnRemoveCover').hide();
+                    abp.notify.success('Đã gỡ ảnh bìa!');
+                });
+            }
+        });
+    });
+
     // Submit
     $('form[name=bookEditForm]').on('submit', function (e) {
         e.preventDefault();
@@ -66,7 +81,7 @@
             authorId: parseInt($form.find('select[name=AuthorId]').val()),
             publisherId: parseInt($form.find('select[name=PublisherId]').val()),
             publishYear: parseInt($form.find('input[name=PublishYear]').val()),
-            totalBooks: parseInt($form.find('input[name=TotalBooks]').val())
+            totalBooks: parseInt($form.find('input[name=TotalBooks]').val()),
         };
 
         var file = $('#EditCoverInput')[0].files[0];

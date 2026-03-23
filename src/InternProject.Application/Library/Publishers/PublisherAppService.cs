@@ -17,12 +17,16 @@ namespace InternProject.Library.Publishers
     {
         private readonly IRepository<Publisher, int> _publisherRepository;
         private readonly IRepository<Book, int> _bookRepository;
+        private readonly IRepository<BookCategory, int> _bookCategoryRepository;
         public PublisherAppService(
-           IRepository<Publisher, int> publisherRepository, IRepository<Book, int> bookRepository
+           IRepository<Publisher, int> publisherRepository, 
+           IRepository<Book, int> bookRepository , 
+           IRepository<BookCategory ,int> bookCategoryRepository
         )
         {
             _publisherRepository = publisherRepository;
             _bookRepository = bookRepository;
+            _bookCategoryRepository = bookCategoryRepository;
         }
 
         public async Task<PublisherDto> GetAsync(EntityDto<int> input)
@@ -83,6 +87,23 @@ namespace InternProject.Library.Publishers
         [AbpAuthorize]
         public async Task DeleteAsync(int id)
         {
+            var books = await _bookRepository.GetAllListAsync(b => b.PublisherId == id);
+
+            foreach (var book in books)
+            {
+                var bookCategories = await _bookCategoryRepository
+                    .GetAllListAsync(bc => bc.BookId == book.Id);
+                foreach (var bc in bookCategories)
+                    await _bookCategoryRepository.DeleteAsync(bc);
+
+                //var reservations = await _bookReservationRepository
+                //    .GetAllListAsync(r => r.BookId == book.Id);
+                //foreach (var r in reservations)
+                //    await _bookReservationRepository.DeleteAsync(r);
+
+                await _bookRepository.DeleteAsync(book);
+            }
+
             await _publisherRepository.DeleteAsync(id);
         }
     }

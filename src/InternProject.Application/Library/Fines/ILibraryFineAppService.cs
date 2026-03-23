@@ -1,0 +1,18 @@
+﻿using Abp.Application.Services.Dto;
+using InternProject.Library.Fine.Dto;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace InternProject.Library.Fine
+{
+    public interface ILibraryFineAppService
+    {
+        Task<FineDto> GetAsync(EntityDto<int> input);
+        Task<List<FineDto>> GetListAsync(FineInput input);
+        Task PayAsync(FinePayInput input);   // Đánh dấu đã trả tiền phạt
+        Task DeleteAsync(int id);
+    }
+}
