@@ -1,6 +1,4 @@
 ﻿using Abp.Application.Services;
-using Abp.Application.Services.Dto;
-using Abp.Authorization;
 using Abp.Domain.Repositories;
 using InternProject.Library.Notifications.Dto;
 using System;
@@ -12,88 +10,118 @@ namespace InternProject.Library.Notifications
 {
     public class NotificationAppService : ApplicationService, INotificationAppService
     {
-        private readonly IRepository<Notification, int> _notificationRepository;
-        private readonly IRepository<Reader, int> _readerRepository;
+        private readonly IRepository<Notification, int> _notificationRepo;
+        private readonly IRepository<Reader, int> _readerRepo;
+        private readonly IRepository<BorrowTicket, int> _ticketRepo;
 
         public NotificationAppService(
-            IRepository<Notification, int> notificationRepository,
-            IRepository<Reader, int> readerRepository)
+            IRepository<Notification, int> notificationRepo,
+            IRepository<Reader, int> readerRepo,
+            IRepository<BorrowTicket, int> ticketRepo)
         {
-            _notificationRepository = notificationRepository;
-            _readerRepository = readerRepository;
+            _notificationRepo = notificationRepo;
+            _readerRepo = readerRepo;
+            _ticketRepo = ticketRepo;
         }
 
-        public async Task<List<NotificationDto>> GetListAsync(NotificationInput input)
+        public async Task<List<NotificationDto>> GetMyNotificationsAsync()
         {
-            var notifications = await _notificationRepository.GetAllListAsync();
-            var readers = await _readerRepository.GetAllListAsync();
+            var userId = AbpSession.UserId;
+            if (!userId.HasValue) return new List<NotificationDto>();
 
-            if (input.ReaderId.HasValue)
-                notifications = notifications
-                    .Where(n => n.ReaderId == input.ReaderId.Value)
-                    .ToList();
+            var reader = await _readerRepo.FirstOrDefaultAsync(r => r.UserId == userId.Value);
+            if (reader == null) return new List<NotificationDto>();
 
-            if (input.IsRead.HasValue)
-                notifications = notifications
-                    .Where(n => n.IsRead == input.IsRead.Value)
-                    .ToList();
+            var notifications = await _notificationRepo.GetAllListAsync(n => n.ReaderId == reader.Id);
 
-            if (!string.IsNullOrEmpty(input.Type))
-                notifications = notifications
-                    .Where(n => n.Type == input.Type)
-                    .ToList();
-
-            return notifications
-                .OrderByDescending(n => n.CreatedDate)
-                .Select(n => new NotificationDto
-                {
-                    Id = n.Id,
-                    ReaderId = n.ReaderId,
-                    ReaderName = readers.FirstOrDefault(r => r.Id == n.ReaderId)?.FullName,
-                    Type = n.Type,
-                    Title = n.Title,
-                    Content = n.Content,
-                    IsRead = n.IsRead,
-                    CreatedDate = n.CreatedDate
-                }).ToList();
-        }
-
-        [AbpAuthorize]
-        public async Task CreateAsync(NotificationCreateInput input)
-        {
-            await _notificationRepository.InsertAsync(new Notification
+            return notifications.Select(n => new NotificationDto
             {
-                ReaderId = input.ReaderId,
-                Type = input.Type,
-                Title = input.Title,
-                Content = input.Content,
-                IsRead = false,
-                CreatedDate = DateTime.Now
-            });
+                Id = n.Id,
+                ReaderId = n.ReaderId,
+                Type = n.Type,
+                Title = n.Title,
+                Content = n.Content,
+                IsRead = n.IsRead,
+                CreatedDate = n.CreatedDate
+            }).OrderByDescending(n => n.CreatedDate).ToList();
         }
 
         public async Task MarkAsReadAsync(int id)
         {
-            var notification = await _notificationRepository.GetAsync(id);
+            var notification = await _notificationRepo.GetAsync(id);
             notification.IsRead = true;
-            await _notificationRepository.UpdateAsync(notification);
+            await _notificationRepo.UpdateAsync(notification);
         }
 
-        public async Task MarkAllAsReadAsync(int readerId)
+        public async Task CheckAndGenerateSystemNotificationsAsync()
         {
-            var notifications = await _notificationRepository
-                .GetAllListAsync(n => n.ReaderId == readerId && !n.IsRead);
-            foreach (var n in notifications)
+            var userId = AbpSession.UserId;
+            if (!userId.HasValue) return;
+
+            var reader = await _readerRepo.FirstOrDefaultAsync(r => r.UserId == userId.Value);
+            if (reader == null) return;
+
+            var today = DateTime.Now.Date;
+
+            // 1. Nhắc vụ Thẻ độc giả (Sắp hết / Đã hết)
+            var daysToExpiry = (reader.CardExpiryDate.Date - today).TotalDays;
+            if (daysToExpiry <= 7 && daysToExpiry >= 0)
             {
-                n.IsRead = true;
-                await _notificationRepository.UpdateAsync(n);
+                await CreateIfNotSpammed(reader.Id, "Warning", "Sắp hết hạn thẻ", $"Thẻ của bạn sẽ hết hạn trong {daysToExpiry} ngày nữa.");
+            }
+            else if (daysToExpiry < 0)
+            {
+                await CreateIfNotSpammed(reader.Id, "Danger", "Thẻ đã hết hạn!", "Thẻ thư viện của bạn đã hết hạn, vui lòng gia hạn.");
+            }
+
+            // 2. Nhắc vụ Trả sách (Sắp đến hạn / Quá hạn)
+            var borrowingTickets = await _ticketRepo.GetAllListAsync(t => t.ReaderId == reader.Id && t.Status == "Borrowing");
+            foreach (var t in borrowingTickets)
+            {
+                var daysToReturn = (t.DueDate.Date - today).TotalDays;
+                if (daysToReturn <= 2 && daysToReturn >= 0)
+                {
+                    await CreateIfNotSpammed(reader.Id, "Warning", "Sắp đến hạn trả sách", $"Phiếu mượn #{t.Id} phải trả trong {daysToReturn} ngày nữa.");
+                }
+                else if (daysToReturn < 0)
+                {
+                    await CreateIfNotSpammed(reader.Id, "Danger", "Quá hạn trả sách!", $"Phiếu mượn #{t.Id} đã QUÁ HẠN {Math.Abs(daysToReturn)} ngày! Vui lòng trả sách ngay.");
+                }
             }
         }
 
-        [AbpAuthorize]
-        public async Task DeleteAsync(int id)
+        public async Task MarkAllAsRead()
         {
-            await _notificationRepository.DeleteAsync(id);
+            var userId = AbpSession.UserId; 
+
+            var notifications = await _notificationRepo.GetAllListAsync(n => !n.IsRead);
+
+            foreach (var noti in notifications)
+            {
+                noti.IsRead = true;
+            }
+
+        }
+        private async Task CreateIfNotSpammed(int readerId, string type, string title, string content)
+        {
+            var today = DateTime.Now.Date;
+            var isSpammed = await _notificationRepo.FirstOrDefaultAsync(n =>
+                n.ReaderId == readerId &&
+                n.Title == title &&
+                n.CreatedDate >= today); 
+
+            if (isSpammed == null)
+            {
+                await _notificationRepo.InsertAsync(new Notification
+                {
+                    ReaderId = readerId,
+                    Type = type,
+                    Title = title,
+                    Content = content,
+                    IsRead = false,
+                    CreatedDate = DateTime.Now
+                });
+            }
         }
     }
 }

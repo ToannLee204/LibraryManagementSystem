@@ -19,18 +19,17 @@ namespace InternProject.Library.Authors
         private readonly IRepository<Author, int> _authorRepository;
         private readonly IRepository<Book, int> _bookRepository;
         private readonly IRepository<BookCategory, int> _bookCategoryRepository;
-        private readonly IRepository<BookReservation, int> _bookReservationRepository;
         public AuthorAppService(
             IRepository<Author, int> authorRepository,
             IRepository<Book, int> bookRepository,
-            IRepository<BookCategory, int> bookCategoryRepository,
-            IRepository<BookReservation, int> bookReservationRepository
+            IRepository<BookCategory, int> bookCategoryRepository
+
             )
         {
             _authorRepository = authorRepository;
             _bookRepository = bookRepository;
             _bookCategoryRepository = bookCategoryRepository;
-            _bookReservationRepository = bookReservationRepository;
+
         }
         public async Task<AuthorDto> GetAsync(EntityDto<int> input)
         {
@@ -121,12 +120,6 @@ namespace InternProject.Library.Authors
                     .GetAllListAsync(bc => bc.BookId == book.Id);
                 foreach (var bc in bookCategories)
                     await _bookCategoryRepository.DeleteAsync(bc);
-
-                // Xóa BookReservation liên quan
-                var reservations = await _bookReservationRepository
-                    .GetAllListAsync(r => r.BookId == book.Id);
-                foreach (var r in reservations)
-                    await _bookReservationRepository.DeleteAsync(r);
 
                 // Xóa sách
                 await _bookRepository.DeleteAsync(book);

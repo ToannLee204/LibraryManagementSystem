@@ -204,28 +204,8 @@ public class InternProjectNavigationProvider : NavigationProvider
                         url: "ReaderPortal",
                         icon: "fas fa-user",
                         requiresAuthentication: true
-                    ))
-                    // 1. MENU DÀNH CHO ADMIN (Duyệt đặt sách)
-                    .AddItem(
-                        new MenuItemDefinition(
-                            "AdminBookReservations",
-                            new FixedLocalizableString("Duyệt Đặt sách"), // Tên hiển thị
-                            url: "BookReservations/AdminIndex",           // Gọi vào hàm AdminIndex
-                            icon: "fas fa-clipboard-check"                // Icon
-                            // permissionDependency: new SimplePermissionDependency("Tên_Permission_Admin_Của_Bạn") 
-                        )
                     )
-
-                    // 2. MENU DÀNH CHO ĐỘC GIẢ (Đặt trước sách)
-                    .AddItem(
-                        new MenuItemDefinition(
-                            "BookReservations",
-                            new FixedLocalizableString("Đặt trước sách"),
-                            url: "BookReservations",                      // Gọi vào hàm Index mặc định
-                            icon: "fas fa-book-reader"
-                            // permissionDependency: new SimplePermissionDependency("Tên_Permission_Reader_Của_Bạn")
-                        )
-
+           
                 ); 
     }
 

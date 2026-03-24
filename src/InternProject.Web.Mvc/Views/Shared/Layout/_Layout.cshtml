@@ -54,4 +54,96 @@
     @RenderSection("scripts", required: false)
     @WebResourceManager.RenderScripts()
 </body>
+<script>
+        $(document).ready(function () {
+        if (typeof abp.services.app.notification === 'undefined') return;
+
+        var _notiService = abp.services.app.notification;
+
+        function loadNotifications() {
+            _notiService.checkAndGenerateSystemNotifications();
+
+            _notiService.getMyNotifications({
+                maxResultCount: 10,
+                skipCount: 0
+            }).done(function (result) {
+
+                var items = result.items || result;
+                if (!Array.isArray(items)) {
+                    items = [];
+                }
+
+                var unreadCount = items.filter(x => !x.isRead).length;
+
+                var $countTag = $('.notification-count');
+                if (unreadCount > 0) {
+                    $countTag.text(unreadCount).show();
+                } else {
+                    $countTag.hide();
+                }
+
+                var $list = $('.notification-list');
+                $list.empty(); 
+
+                if (items.length === 0) {
+                    $list.append('<div class="text-center p-3 text-muted">Bạn chưa có thông báo nào</div>');
+                    return;
+                }
+
+                    items.forEach(function (n) {
+                        // Phân loại Icon và màu sắc
+                        var iconClass = 'fa-info-circle';
+                        var colorClass = 'noti-icon-info';
+
+                        if (n.type === 'Success') { iconClass = 'fa-check-circle'; colorClass = 'noti-icon-success'; }
+                        if (n.type === 'Warning') { iconClass = 'fa-exclamation-triangle'; colorClass = 'noti-icon-warning'; }
+                        if (n.type === 'Danger')  { iconClass = 'fa-times-circle'; colorClass = 'noti-icon-danger'; }
+
+                        var bgClass = n.isRead ? '' : 'bg-light';
+
+                        // Format ngày giờ đẹp hơn
+                        var date = new Date(n.createdDate);
+                        var dateStr = date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + date.toLocaleDateString('vi-VN');
+
+                        var html = `
+                            <span class="dropdown-item btn-read-noti ${bgClass}" data-id="${n.id}">
+                                <div class="noti-icon ${colorClass}">
+                                    <i class="fas ${iconClass}" style="font-size: 1.4rem;"></i>
+                                </div>
+                                <div class="noti-body">
+                                    <h6 class="font-weight-bold">${n.title}</h6>
+                                    <p class="mb-0 text-wrap">${n.content}</p>
+                                    <small>${dateStr}</small>
+                                </div>
+                            </span>
+                        `;
+                        $list.append(html);
+                    });
+            });
+        }
+
+        loadNotifications();
+
+        $(document).on('click', '.btn-read-noti', function (e) {
+            e.preventDefault();
+            e.stopPropagation(); 
+
+            var $btn = $(this);
+            var id = $btn.data('id');
+
+            if ($btn.hasClass('bg-light')) {
+                _notiService.markAsRead(id).done(function () {
+                    $btn.removeClass('bg-light');
+
+                    var currentCount = parseInt($('.notification-count').text()) || 0;
+                    if (currentCount > 1) {
+                        $('.notification-count').text(currentCount - 1);
+                    } else {
+                        $('.notification-count').hide();
+                    }
+                });
+            }
+        });
+    });
+</script>
 </html>

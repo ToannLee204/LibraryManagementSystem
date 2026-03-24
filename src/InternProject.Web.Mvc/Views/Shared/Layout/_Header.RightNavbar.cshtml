@@ -1,6 +1,125 @@
 ﻿@using InternProject.Web.Views.Shared.Components.RightNavbarLanguageSwitch
 @using InternProject.Web.Views.Shared.Components.RightNavbarUserArea
+<style>
+    /* Tổng thể menu */
+    .dropdown-notifications .dropdown-menu {
+        width: 380px;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        border: none;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    /* Container danh sách */
+    .notification-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    /* Từng item thông báo */
+    .btn-read-noti {
+        padding: 15px;
+        border-bottom: 1px solid #f0f2f5;
+        transition: background 0.2s;
+        display: flex !important;
+        align-items: center;
+    }
+
+        .btn-read-noti:hover {
+            background-color: #f7f8fa !important;
+        }
+
+        /* Trạng thái CHƯA ĐỌC */
+        .btn-read-noti.bg-light {
+            background-color: #eaf3ff !important; /* Xanh nhạt tinh tế */
+            position: relative;
+        }
+
+            /* Chấm xanh thông báo chưa đọc */
+            .btn-read-noti.bg-light::after {
+                content: '';
+                width: 10px;
+                height: 10px;
+                background-color: #1877f2;
+                border-radius: 50%;
+                position: absolute;
+                right: 15px;
+                top: 45%;
+            }
+
+    /* Icon tròn bao quanh */
+    .noti-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-right: 12px;
+    }
+
+    .noti-icon-success {
+        background: #e7f8ed;
+        color: #28a745;
+    }
+
+    .noti-icon-warning {
+        background: #fff8e1;
+        color: #ffc107;
+    }
+
+    .noti-icon-danger {
+        background: #ffebee;
+        color: #dc3545;
+    }
+
+    .noti-icon-info {
+        background: #e3f2fd;
+        color: #007bff;
+    }
+
+    /* Nội dung chữ */
+    .noti-body h6 {
+        font-size: 14.5px;
+        margin-bottom: 2px;
+        color: #1c1e21;
+        line-height: 1.3;
+    }
+
+    .noti-body p {
+        font-size: 13px;
+        color: #65676b;
+        margin-bottom: 4px;
+    }
+
+    .noti-body small {
+        font-size: 11.5px;
+        color: #8a8d91;
+    }
+</style>
 <ul class="navbar-nav ml-auto">
+    <li class="nav-item dropdown dropdown-notifications">
+        <a class="nav-link" data-toggle="dropdown" data-bs-toggle="dropdown" href="#" aria-expanded="false">
+            <i class="far fa-bell" style="font-size: 1.4rem;"></i>
+            <span class="badge badge-danger navbar-badge notification-count" style="display:none; border-radius: 50%; padding: 4px 6px;">0</span>
+        </a>
+
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="m-0 font-weight-bold" style="font-size: 1.1rem;">Thông báo</h5>
+                <small class="text-primary" style="cursor:pointer">Đánh dấu tất cả là đã đọc</small>
+            </div>
+
+            <div class="notification-list">
+            </div>
+
+            <a href="/Notifications" class="dropdown-item dropdown-footer text-center p-2 text-primary font-weight-bold">
+                Xem tất cả thông báo
+            </a>
+        </div>
+    </li>
     @await Component.InvokeAsync(typeof(RightNavbarLanguageSwitchViewComponent))
     @await Component.InvokeAsync(typeof(RightNavbarUserAreaViewComponent))
 </ul>

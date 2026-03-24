@@ -24,7 +24,6 @@ namespace InternProject.Library.Readers
         private readonly IRepository<BorrowTicket, int> _borrowTicketRepository;
         private readonly IRepository<BorrowTicketDetail, int> _borrowTicketDetailRepository;
         private readonly IRepository<Notification, int> _notificationRepository;
-        private readonly IRepository<BookReservation, int> _bookReservationRepository;
         private readonly IRepository<LibraryFine, int> _libraryFineRepository;
         private readonly UserManager _userManager;
         public ReaderAppService(
@@ -32,7 +31,6 @@ namespace InternProject.Library.Readers
             IRepository<BorrowTicket, int> borrowTicketRepository, 
             IRepository<BorrowTicketDetail, int> borrowTicketDetailRepository,
             IRepository<Notification, int> notificationRepository,
-            IRepository<BookReservation, int> bookReservationRepository,
             IRepository<LibraryFine, int> libraryFineRepository,
             UserManager userManager
             )
@@ -41,7 +39,6 @@ namespace InternProject.Library.Readers
             _borrowTicketRepository = borrowTicketRepository;
             _borrowTicketDetailRepository = borrowTicketDetailRepository;
             _notificationRepository = notificationRepository;
-            _bookReservationRepository = bookReservationRepository;
             _libraryFineRepository = libraryFineRepository;
             _userManager = userManager;
         }
@@ -268,12 +265,6 @@ namespace InternProject.Library.Readers
                 .GetAllListAsync(n => n.ReaderId == id);
             foreach (var n in notifications)
                 await _notificationRepository.DeleteAsync(n);
-
-            // Xóa BookReservation
-            var reservations = await _bookReservationRepository
-                .GetAllListAsync(r => r.ReaderId == id);
-            foreach (var r in reservations)
-                await _bookReservationRepository.DeleteAsync(r);
 
             // Xóa BorrowTicket + Detail + Fine
             var tickets = await _borrowTicketRepository

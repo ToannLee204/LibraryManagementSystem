@@ -19,21 +19,19 @@ namespace InternProject.Library.Books
         private readonly IRepository<Publisher, int> _publisherRepository;
         private readonly IRepository<BookCategory, int> _bookCategoryRepository;
         private readonly IRepository<Category, int> _categoryRepository;
-        private readonly IRepository<BookReservation, int> _bookReservationRepository;
         public BookAppService(
             IRepository<Book, int> bookRepository,
             IRepository<Author, int> authorRepository,
             IRepository<Publisher, int> publisherRepository,
             IRepository<BookCategory, int> bookCategoryRepository,
-            IRepository<Category, int> categoryRepository,
-            IRepository<BookReservation, int> bookReservationRepository)
+            IRepository<Category, int> categoryRepository
+            )
         {
             _bookRepository = bookRepository;
             _authorRepository = authorRepository;
             _publisherRepository = publisherRepository;
             _bookCategoryRepository = bookCategoryRepository;
             _categoryRepository = categoryRepository;
-            _bookReservationRepository = bookReservationRepository;
         }
 
         // GET = id
@@ -231,13 +229,6 @@ namespace InternProject.Library.Books
                 .GetAllListAsync(bc => bc.BookId == id);
             foreach (var bc in bookCategories)
                 await _bookCategoryRepository.DeleteAsync(bc);
-
-            // Xóa BookReservation
-            var reservations = await _bookReservationRepository
-                .GetAllListAsync(r => r.BookId == id);
-            foreach (var r in reservations)
-                await _bookReservationRepository.DeleteAsync(r);
-
             await _bookRepository.DeleteAsync(id);
         }
 

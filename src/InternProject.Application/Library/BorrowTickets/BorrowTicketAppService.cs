@@ -19,20 +19,22 @@ namespace InternProject.Library.BorrowTickets
         private readonly IRepository<BorrowTicketDetail, int> _borrowTicketDetailRepository;
         private readonly IRepository<Book, int> _bookRepository;
         private readonly IRepository<Reader, int> _readerRepository;
-        private readonly IRepository<LibraryFine, int> _fineRepository; 
-
+        private readonly IRepository<LibraryFine, int> _fineRepository;
+        private readonly IRepository<Notification, int> _notificationRepository;
         public BorrowTicketAppService(
             IRepository<BorrowTicket, int> borrowTicketRepository,
             IRepository<BorrowTicketDetail, int> borrowTicketDetailRepository,
             IRepository<Book, int> bookRepository,
             IRepository<Reader, int> readerRepository,
-            IRepository<LibraryFine, int> fineRepository)
+            IRepository<LibraryFine, int> fineRepository,
+            IRepository<Notification, int> notificationRepository)
         {
             _borrowTicketRepository = borrowTicketRepository;
             _borrowTicketDetailRepository = borrowTicketDetailRepository;
             _bookRepository = bookRepository;
             _readerRepository = readerRepository;
-            _fineRepository = fineRepository; 
+            _fineRepository = fineRepository;
+            _notificationRepository = notificationRepository;
         }
 
         // GET 1
@@ -218,6 +220,15 @@ namespace InternProject.Library.BorrowTickets
                 book.TotalBooks -= detail.Quantity;
                 await _bookRepository.UpdateAsync(book);
             }
+            await _notificationRepository.InsertAsync(new Notification
+            {
+                ReaderId = input.ReaderId,
+                Type = "Success",
+                Title = "Mượn sách thành công",
+                Content = $"Admin vừa xác nhận cho bạn mượn sách. Mã phiếu: #{ticketId}. Hạn trả là {input.DueDate:dd/MM/yyyy}.",
+                IsRead = false,
+                CreatedDate = DateTime.Now
+            });
         }
 
         // RETURN ALL
@@ -258,6 +269,21 @@ namespace InternProject.Library.BorrowTickets
                 ticket.Note = input.Note;
 
             await _borrowTicketRepository.UpdateAsync(ticket);
+            string notiTitle = ticket.Status == BorrowStatus.ReturnedLate ? "Trả sách trễ hạn" : "Trả sách thành công";
+            string notiType = ticket.Status == BorrowStatus.ReturnedLate ? "Warning" : "Success";
+            string notiContent = ticket.Status == BorrowStatus.ReturnedLate
+                ? $"Phiếu mượn #{ticket.Id} đã được trả nhưng bị TRỄ HẠN. Vui lòng chú ý thời gian mượn lần sau."
+                : $"Cảm ơn bạn! Phiếu mượn #{ticket.Id} đã hoàn tất trả sách thành công.";
+
+            await _notificationRepository.InsertAsync(new Notification
+            {
+                ReaderId = ticket.ReaderId,
+                Type = notiType,
+                Title = notiTitle,
+                Content = notiContent,
+                IsRead = false,
+                CreatedDate = DateTime.Now
+            });
         }
 
         // UPDATE OVERDUE
