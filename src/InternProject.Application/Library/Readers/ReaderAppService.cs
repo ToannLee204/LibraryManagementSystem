@@ -3,6 +3,8 @@ using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.UI;
+using InternProject.Authorization.Roles;
+using InternProject.Authorization.Users;
 using InternProject.Library.Publishers.Dto;
 using InternProject.Library.Readers.Dto;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -23,13 +26,15 @@ namespace InternProject.Library.Readers
         private readonly IRepository<Notification, int> _notificationRepository;
         private readonly IRepository<BookReservation, int> _bookReservationRepository;
         private readonly IRepository<LibraryFine, int> _libraryFineRepository;
+        private readonly UserManager _userManager;
         public ReaderAppService(
             IRepository<Reader, int> readerRepository, 
             IRepository<BorrowTicket, int> borrowTicketRepository, 
             IRepository<BorrowTicketDetail, int> borrowTicketDetailRepository,
             IRepository<Notification, int> notificationRepository,
             IRepository<BookReservation, int> bookReservationRepository,
-            IRepository<LibraryFine, int> libraryFineRepository
+            IRepository<LibraryFine, int> libraryFineRepository,
+            UserManager userManager
             )
         {
             _readerRepository = readerRepository;
@@ -38,6 +43,7 @@ namespace InternProject.Library.Readers
             _notificationRepository = notificationRepository;
             _bookReservationRepository = bookReservationRepository;
             _libraryFineRepository = libraryFineRepository;
+            _userManager = userManager;
         }
 
         public async Task<ReaderDto> GetAsync(EntityDto<int> input)
@@ -123,27 +129,98 @@ namespace InternProject.Library.Readers
         }
 
         [AbpAuthorize]
+        //public async Task CreateAsync(ReaderCreateInput input)
+        //{
+        //    var today = DateTime.Now.ToString("yyyyMMdd");
+        //    var count = _readerRepository.GetAll().Count();
+        //    var cardNumber = $"DG{today}{(count + 1).ToString().PadLeft(3, '0')}";
+        //    Reader reader = new Reader()
+        //    {
+        //        FullName = input.FullName,
+        //        DateOfBirth = input.DateOfBirth,
+        //        Gender = input.Gender,
+        //        Email = input.Email,
+        //        PhoneNumber = input.PhoneNumber,
+        //        Address = input.Address,
+        //        IdCard = input.IdCard,
+        //        CardNumber = cardNumber,           
+        //        CardIssuedDate = DateTime.Now,
+        //        CardExpiryDate = input.CardExpiryDate,
+        //        IsActive = input.IsActive,
+        //    };
+        //    var readerId = await _readerRepository.InsertAndGetIdAsync(reader);
+        //    var user = new User
+        //    {
+        //        TenantId = AbpSession.TenantId,
+        //        UserName = cardNumber,
+        //        Name = input.FullName,
+        //        Surname = "",
+        //        EmailAddress = !string.IsNullOrEmpty(input.Email)
+        //        ? input.Email
+        //        : $"{cardNumber}@library.com",
+        //        IsEmailConfirmed = true,
+        //        IsActive = true
+        //    };
+        //    var defaultPassword = input.DateOfBirth.ToString("ddMMyyyy");
+        //    await _userManager.CreateAsync(user, defaultPassword);
+        //    await _userManager.AddToRoleAsync(user, StaticRoleNames.Tenants.Reader);
+        //    reader.UserId = user.Id;
+
+        //    await _readerRepository.UpdateAsync(reader);
+        //}
         public async Task CreateAsync(ReaderCreateInput input)
         {
-            var today = DateTime.Now.ToString("yyyyMMdd");
-            var count = _readerRepository.GetAll().Count();
-            var cardNumber = $"DG{today}{(count + 1).ToString().PadLeft(3, '0')}";
-            Reader read = new Reader()
+            try
             {
-                FullName = input.FullName,
-                DateOfBirth = input.DateOfBirth,
-                Gender = input.Gender,
-                Email = input.Email,
-                PhoneNumber = input.PhoneNumber,
-                Address = input.Address,
-                IdCard = input.IdCard,
-                CardNumber = cardNumber,           
-                CardIssuedDate = DateTime.Now,
-                CardExpiryDate = input.CardExpiryDate,
-                IsActive = input.IsActive,
-            };
+                var today = DateTime.Now.ToString("yyyyMMdd");
+                var count = _readerRepository.GetAll().Count();
+                var cardNumber = $"DG{today}{(count + 1).ToString().PadLeft(3, '0')}";
 
-            await _readerRepository.InsertAsync(read);
+                var reader = new Reader
+                {
+                    FullName = input.FullName,
+                    DateOfBirth = input.DateOfBirth,
+                    Gender = input.Gender,
+                    Email = input.Email,
+                    PhoneNumber = input.PhoneNumber,
+                    Address = input.Address,
+                    IdCard = input.IdCard,
+                    CardNumber = cardNumber,
+                    CardIssuedDate = DateTime.Now,
+                    CardExpiryDate = input.CardExpiryDate,
+                    IsActive = input.IsActive
+                };
+
+                var readerId = await _readerRepository.InsertAndGetIdAsync(reader);
+
+                var user = new User
+                {
+                    TenantId = AbpSession.TenantId,
+                    UserName = cardNumber,
+                    Name = input.FullName,
+                    Surname = "",
+                    EmailAddress = !string.IsNullOrEmpty(input.Email)
+                        ? input.Email
+                        : $"{cardNumber}@library.com",
+                    IsEmailConfirmed = true,
+                    IsActive = true
+                };
+
+                var defaultPassword = "Tv@" + input.DateOfBirth.ToString("ddMMyyyy");
+                var result = await _userManager.CreateAsync(user, defaultPassword);
+
+                if (!result.Succeeded)
+                    throw new UserFriendlyException(string.Join(", ", result.Errors.Select(e => e.Description)));
+
+                await _userManager.AddToRoleAsync(user, StaticRoleNames.Tenants.Reader);
+
+                reader.UserId = user.Id;
+                await _readerRepository.UpdateAsync(reader);
+            }
+            catch (Exception ex)
+            {
+                throw new UserFriendlyException(ex.Message);
+            }
         }
 
         [AbpAuthorize]
@@ -220,5 +297,7 @@ namespace InternProject.Library.Readers
 
             await _readerRepository.DeleteAsync(id);
         }
+
+        
     }
 }

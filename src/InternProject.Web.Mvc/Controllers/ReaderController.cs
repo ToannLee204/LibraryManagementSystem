@@ -1,12 +1,15 @@
 ﻿using Abp.Application.Services.Dto;
+using Abp.Authorization;
 using InternProject.Controllers;
 using InternProject.Library.Readers;
 using InternProject.Library.Readers.Dto;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 
 namespace InternProject.Web.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class ReadersController : InternProjectControllerBase
     {
         private readonly IReaderAppService _readerAppService;
@@ -85,5 +88,6 @@ namespace InternProject.Web.Controllers
             await _readerAppService.DeleteAsync(id);
             return Json(new { success = true });
         }
+
     }
 }

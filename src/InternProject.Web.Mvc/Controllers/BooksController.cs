@@ -1,7 +1,9 @@
 ﻿using Abp.Application.Services.Dto;
+using Abp.Authorization;
 using InternProject.Controllers;
 using InternProject.Library.Books;
 using InternProject.Library.Books.Dto;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,6 +15,7 @@ using System.Threading.Tasks;
 
 namespace InternProject.Web.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class BooksController : InternProjectControllerBase
     {
         private readonly IBookAppService _bookAppService;

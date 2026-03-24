@@ -18,5 +18,7 @@ namespace InternProject.Library.Readers
         Task RenewCardAsync(ReaderRenewCardInput input);     
         Task ChangeStatusAsync(ReaderChangeStatusInput input);
         Task DeleteAsync(int id);
+
+
     }
 }

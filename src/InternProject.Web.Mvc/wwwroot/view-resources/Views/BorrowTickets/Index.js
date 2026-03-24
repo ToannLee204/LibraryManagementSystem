@@ -179,6 +179,36 @@
         loadTickets($('#SearchInput').val());
     });
 
+    var urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('autoCreate') === 'true') {
+        var reqReaderId = urlParams.get('readerId');
+        var reqBookId = urlParams.get('bookId');
+        var reqResId = urlParams.get('resId');
+
+        // Bấm mở Modal tạo phiếu mượn
+        $('#BtnOpenCreate').click();
+
+        // Chờ 1 giây để Modal load xong AJAX rồi điền dữ liệu
+        setTimeout(function () {
+            // Giả sử thẻ select chọn độc giả của bạn có id là ReaderId
+            $('#ReaderId').val(reqReaderId).trigger('change');
+
+            // Giả sử thẻ select chọn sách của bạn có id là BookSelect và nút thêm là AddBookBtn
+            $('#BookSelect').val(reqBookId).trigger('change');
+
+            // Tự động bấm nút "+" để thêm sách vào lưới
+            setTimeout(function () {
+                $('#AddBookBtn').click();
+                abp.notify.info('Đã tự động tải thông tin độc giả và sách đặt trước vào form!');
+            }, 300);
+
+            // Ghi nhớ cái ReservationId này (có thể nhét vào 1 thẻ hidden tạm)
+            // Để lát nữa khi bạn bấm "Lưu Phiếu Mượn", bạn gọi thêm API chuyển trạng thái phiếu đặt thành Completed
+            $('body').append(`<input type="hidden" id="CompletedResId" value="${reqResId}" />`);
+
+        }, 1000);
+    }
+
     abp.event.on('app.borrowTicketUpdated', function () { loadTickets(); });
 
     loadTickets();

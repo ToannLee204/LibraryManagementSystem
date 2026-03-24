@@ -7,8 +7,21 @@
 <nav class="mt-2">
     <ul class="nav nav-pills nav-sidebar flex-column nav-flat" data-widget="treeview" role="menu" data-accordion="false">
         @{
-            foreach (var item in orderedMenuItems)
+            // foreach (var item in orderedMenuItems)
+            // {
+            //     @await Html.PartialAsync("Components/SideBarMenu/_MenuItem", item)
+            // }
+            @foreach (var item in orderedMenuItems)
             {
+                // 1. Admin: Thấy mọi thứ trừ những cái dành riêng cho Reader
+                if (User.IsInRole("Admin") && (item.Name == "ReaderPortal" || item.Name == "BookReservations"))
+                    continue;
+
+                // 2. Reader: CHỈ thấy những cái tên nằm trong danh sách cho phép
+                var allowedReaderMenus = new[] { "ReaderPortal", "BookReservations", "HomePage" };
+                if (User.IsInRole("Reader") && !allowedReaderMenus.Contains(item.Name))
+                    continue;
+
                 @await Html.PartialAsync("Components/SideBarMenu/_MenuItem", item)
             }
         }

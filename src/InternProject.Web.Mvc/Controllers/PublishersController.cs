@@ -1,12 +1,15 @@
 ﻿using Abp.Application.Services.Dto;
+using Abp.Authorization;
 using InternProject.Controllers;
 using InternProject.Library.Publishers;
 using InternProject.Library.Publishers.Dto;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 
 namespace InternProject.Web.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class PublishersController : InternProjectControllerBase
     {
         private readonly IPublisherAppService _publisherAppService;

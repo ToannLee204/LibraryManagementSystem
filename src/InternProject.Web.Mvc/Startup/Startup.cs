@@ -94,7 +94,7 @@ public class Startup
         app.UseEndpoints(endpoints =>
         {
             endpoints.MapHub<AbpCommonHub>("/signalr");
-            endpoints.MapControllerRoute("default", "{controller=Dashboard}/{action=Index}/{id?}");
+            endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
             endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Dashboard}/{action=Index}/{id?}");
         });
     }

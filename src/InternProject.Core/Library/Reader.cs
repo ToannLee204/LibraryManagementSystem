@@ -21,5 +21,7 @@ namespace InternProject.Library
         public bool IsActive { get; set; }
 
         public ICollection<BorrowTicket> BorrowTickets { get; set; }
+
+        public long? UserId { get; set; }
     }
 }

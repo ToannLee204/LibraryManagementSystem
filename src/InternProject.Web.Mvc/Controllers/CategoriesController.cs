@@ -1,12 +1,15 @@
 ﻿using Abp.Application.Services.Dto;
+using Abp.Authorization;
 using InternProject.Controllers;
 using InternProject.Library.Categories;
 using InternProject.Library.Categories.Dto;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 
 namespace InternProject.Web.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class CategoriesController : InternProjectControllerBase
     {
         private readonly ICategoryAppService _categoryAppService;

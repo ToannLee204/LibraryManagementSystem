@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Abp.Application.Services.Dto;
+using Abp.Authorization;
 using InternProject.Controllers;
 using InternProject.Library.Authors;
 using InternProject.Library.Authors.Dto;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
-using Abp.Application.Services.Dto;
 
 namespace InternProject.Web.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class AuthorsController : InternProjectControllerBase
     {
         private readonly IAuthorAppService _authorAppService;

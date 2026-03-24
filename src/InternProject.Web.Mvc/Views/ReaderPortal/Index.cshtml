@@ -1,0 +1,215 @@
+﻿@using InternProject.Library
+@model Reader
+
+<style>
+    .portal-page {
+        padding: 32px;
+        background: #f4f6f9;
+        min-height: 100vh;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        margin-bottom: 24px;
+    }
+
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 16px;
+    }
+
+    .badge-active {
+        background: #dcfce7;
+        color: #16a34a;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .badge-expiring {
+        background: #fef9c3;
+        color: #ca8a04;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .badge-expired {
+        background: #fee2e2;
+        color: #dc2626;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .badge-borrowing {
+        background: #dbeafe;
+        color: #2563eb;
+        border-radius: 20px;
+        padding: 3px 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-returned {
+        background: #dcfce7;
+        color: #16a34a;
+        border-radius: 20px;
+        padding: 3px 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-returnedlate {
+        background: #ffedd5;
+        color: #ea580c;
+        border-radius: 20px;
+        padding: 3px 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-overdue {
+        background: #fee2e2;
+        color: #dc2626;
+        border-radius: 20px;
+        padding: 3px 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+</style>
+
+<div class="portal-page">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 style="font-size:1.6rem; font-weight:700; color:#1a1a2e; margin:0;">
+                Xin chào, @Model.FullName!
+            </h2>
+            <p style="color:#6b7280; font-size:0.9rem; margin:4px 0 0;">
+                Cổng thông tin độc giả thư viện
+            </p>
+        </div>
+    </div>
+
+    <!-- Thông tin thẻ -->
+    <div class="info-card">
+        <div class="section-title">Thông tin thẻ độc giả</div>
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-muted" style="width:140px;">Họ tên:</td>
+                        <td class="fw-bold">@Model.FullName</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Số thẻ:</td>
+                        <td class="fw-bold">@Model.CardNumber</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Số điện thoại:</td>
+                        <td>@(Model.PhoneNumber ?? "---")</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Email:</td>
+                        <td>@(Model.Email ?? "---")</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-muted" style="width:140px;">Ngày cấp thẻ:</td>
+                        <td>@Model.CardIssuedDate.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Ngày hết hạn:</td>
+                        <td class="fw-bold">@Model.CardExpiryDate.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Trạng thái thẻ:</td>
+                        <td>
+                            @{
+                                var daysLeft = (Model.CardExpiryDate.Date - DateTime.Now.Date).Days;
+                            }
+                            @if (!Model.IsActive)
+                            {
+                                <span class="badge-expired">Đã khóa</span>
+                            }
+                            else if (daysLeft < 0)
+                            {
+                                <span class="badge-expired">Hết hạn</span>
+                            }
+                            else if (daysLeft <= 30)
+                            {
+                                <span class="badge-expiring">Còn @daysLeft ngày</span>
+                            }
+                            else
+                            {
+                                <span class="badge-active">Hoạt động</span>
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phiếu mượn -->
+    <div class="info-card">
+        <div class="section-title">Phiếu mượn của tôi</div>
+        <table class="table table-borderless">
+            <thead style="background:#f8fafc;">
+                <tr class="text-muted text-uppercase" style="font-size:0.75rem;">
+                    <th>Ngày mượn</th>
+                    <th>Hạn trả</th>
+                    <th class="text-center">Số sách</th>
+                    <th>Trạng thái</th>
+                    <th>Chi tiết</th>
+                </tr>
+            </thead>
+            <tbody id="TicketTableBody">
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-3">
+                        <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Danh sách sách -->
+    <div class="info-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="section-title m-0">Danh sách sách</div>
+            <div class="input-group" style="max-width:300px;">
+                <input type="text" id="BookSearchInput" class="form-control" placeholder="Tìm sách...">
+                <button class="btn btn-primary" id="BookSearchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        <div id="BookList" class="row g-3"></div>
+    </div>
+</div>
+
+<!-- Modal chi tiết phiếu -->
+<div class="modal fade" id="TicketDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border-radius:15px; border:none;"></div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        var currentReaderId = @Model.Id;
+    </script>
+    <script src="~/view-resources/Views/ReaderPortal/Index.js" asp-append-version="true"></script>
+}

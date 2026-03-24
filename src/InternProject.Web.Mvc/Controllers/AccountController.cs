@@ -364,6 +364,12 @@ public class AccountController : InternProjectControllerBase
             .ToList();
     }
 
+    [AbpAuthorize]
+    public IActionResult ChangePassword()
+    {
+        return View();
+    }
+
     #endregion
 
     #region 403 Forbidden

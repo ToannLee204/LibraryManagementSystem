@@ -39,6 +39,14 @@ public class TenantRoleAndUserBuilder
             _context.SaveChanges();
         }
 
+        var readerRole = _context.Roles.IgnoreQueryFilters()
+        .FirstOrDefault(r => r.TenantId == _tenantId && r.Name == StaticRoleNames.Tenants.Reader);
+        if (readerRole == null)
+        {
+            _context.Roles.Add(new Role(_tenantId, StaticRoleNames.Tenants.Reader, StaticRoleNames.Tenants.Reader) { IsStatic = true });
+            _context.SaveChanges();
+        }
+
         // Grant all permissions to admin role
 
         var grantedPermissions = _context.Permissions.IgnoreQueryFilters()
