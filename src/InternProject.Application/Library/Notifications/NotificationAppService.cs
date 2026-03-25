@@ -63,7 +63,7 @@ namespace InternProject.Library.Notifications
 
             var today = DateTime.Now.Date;
 
-            // 1. Nhắc vụ Thẻ độc giả (Sắp hết / Đã hết)
+            // Nhắc vụ Thẻ độc giả (Sắp hết / Đã hết)
             var daysToExpiry = (reader.CardExpiryDate.Date - today).TotalDays;
             if (daysToExpiry <= 7 && daysToExpiry >= 0)
             {
@@ -74,7 +74,7 @@ namespace InternProject.Library.Notifications
                 await CreateIfNotSpammed(reader.Id, "Danger", "Thẻ đã hết hạn!", "Thẻ thư viện của bạn đã hết hạn, vui lòng gia hạn.");
             }
 
-            // 2. Nhắc vụ Trả sách (Sắp đến hạn / Quá hạn)
+            // Nhắc vụ Trả sách (Sắp đến hạn / Quá hạn)
             var borrowingTickets = await _ticketRepo.GetAllListAsync(t => t.ReaderId == reader.Id && t.Status == "Borrowing");
             foreach (var t in borrowingTickets)
             {

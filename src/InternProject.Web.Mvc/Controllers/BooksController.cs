@@ -75,7 +75,9 @@ namespace InternProject.Web.Controllers
             await _bookAppService.UpdateTotalBooksAsync(input);
             return Json(new { success = true });
         }
-        private const long MaxFileSize = 5 * 1024 * 1024; 
+
+
+        private const long MaxFileSize = 5 * 1024 * 1024; // Ghan 5MB
         [HttpPost]
         public async Task<ActionResult> UploadCover(IFormFile file)
         {

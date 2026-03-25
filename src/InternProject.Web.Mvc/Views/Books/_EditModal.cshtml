@@ -29,21 +29,32 @@
                         <option value="">-- Chọn NXB --</option>
                     </select>
                 </div>
-                <div class="col-md-6 mb-3">
+                <div class="col-md-4 mb-3">
                     <label class="form-label text-muted small fw-bold">ISBN</label>
                     <input type="text" name="ISBN" value="@Model.ISBN" class="form-control">
                 </div>
                 <div class="col-md-3 mb-3">
-                    <label class="form-label text-muted small fw-bold">Năm xuất bản</label>
+                    <label class="form-label text-muted small fw-bold">Năm XB</label>
                     <input type="number" name="PublishYear" value="@Model.PublishYear" class="form-control">
                 </div>
-                <div class="col-md-3 mb-3">
-                    <label class="form-label text-muted small fw-bold">Số lượng</label>
-                    <input type="number" name="TotalBooks" value="@Model.TotalBooks" class="form-control" min="0">
+                <div class="col-md-5 mb-3">
+                    <div class="row gx-2">
+                        <div class="col-6">
+                            <label class="form-label text-muted small fw-bold">Hiện có</label>
+                            <input type="number" id="CurrentQuantity" value="@Model.TotalBooks" class="form-control bg-light" readonly tabindex="-1">
+                            <input type="hidden" name="TotalBooks" id="FinalTotalBooks" value="@Model.TotalBooks">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-primary small fw-bold">Nhập thêm</label>
+                            <input type="number" id="QuantityChange" class="form-control" placeholder="VD: 20, -5">
+                        </div>
+                    </div>
+                    <small class="text-success mt-1 fw-bold" id="QuantityPreview" style="display:none;"></small>
                 </div>
                 <div class="col-md-12 mb-3">
                     <label class="form-label text-muted small fw-bold">Thể loại</label>
-                    <div id="EditCategoryList" class="d-flex flex-wrap gap-2 p-2 rounded" style="border: 1.5px solid #e5e7eb; min-height: 42px;"></div>
+                    <select id="EditCategoryList" class="form-control select2" multiple="multiple" data-placeholder="-- Chọn hoặc gõ tìm thể loại --" style="width: 100%;">
+                    </select>
                 </div>
                 <div class="col-md-12 mb-3">
                     <label class="form-label text-muted small fw-bold">Mô tả</label>

@@ -174,6 +174,7 @@ namespace InternProject.Library.Books
             book.AuthorId = input.AuthorId;
             book.PublisherId = input.PublisherId;
             book.PublishYear = input.PublishYear;
+            book.TotalBooks = input.TotalBooks;
             await _bookRepository.UpdateAsync(book);
         }
 

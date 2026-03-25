@@ -7,7 +7,7 @@
     function loadDropdowns() {
         var currentAuthorId = parseInt($('#CurrentAuthorId').val());
         var currentPublisherId = parseInt($('#CurrentPublisherId').val());
-        var currentCategoryNames = $('#CurrentCategoryNames').val().split(',');
+        var currentCategoryNames = $('#CurrentCategoryNames').val() ? $('#CurrentCategoryNames').val().split(',').map(n => n.trim()) : [];
 
         _authorService.getList({ search: '', sorting: 'Name', skipCount: 0 }).done(function (authors) {
             authors.forEach(function (a) {
@@ -25,18 +25,20 @@
 
         _categoryService.getList({ search: '', sorting: 'Name', skipCount: 0 }).done(function (categories) {
             categories.forEach(function (c) {
-                var checked = currentCategoryNames.indexOf(c.name) >= 0 ? 'checked' : '';
-                $('#EditCategoryList').append(`
-                    <div class="form-check">
-                        <input class="form-check-input edit-category-check" type="checkbox"
-                               value="${c.id}" id="edit_cat_${c.id}" ${checked}>
-                        <label class="form-check-label" for="edit_cat_${c.id}">${c.name}</label>
-                    </div>`);
+                var isSelected = currentCategoryNames.includes(c.name) ? 'selected' : '';
+                $('#EditCategoryList').append(`<option value="${c.id}" ${isSelected}>${c.name}</option>`);
+            });
+
+            $('#EditCategoryList').select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                allowClear: true,
+                dropdownParent: $('#BookEditModal') 
             });
         });
     }
 
-    // Upload ảnh bìa
+    // Upload ảnh bìa 
     $('#EditCoverInput').on('change', function () {
         var file = this.files[0];
         if (!file) return;
@@ -47,7 +49,7 @@
         reader.readAsDataURL(file);
     });
 
-    // Gỡ ảnh bìa
+    // Gỡ ảnh bìa 
     $('#BtnRemoveCover').on('click', function () {
         abp.message.confirm('Gỡ ảnh bìa sách này?', 'Xác nhận', function (isConfirmed) {
             if (isConfirmed) {
@@ -62,16 +64,14 @@
         });
     });
 
-    // Submit
+    // Submit form Edit
     $('form[name=bookEditForm]').on('submit', function (e) {
         e.preventDefault();
         var $form = $(this);
         var id = parseInt($form.find('input[name=Id]').val());
 
-        var categoryIds = [];
-        $('.edit-category-check:checked').each(function () {
-            categoryIds.push(parseInt($(this).val()));
-        });
+        var selectedCats = $('#EditCategoryList').val() || [];
+        var categoryIds = selectedCats.map(cid => parseInt(cid));
 
         var infoInput = {
             id: id,
@@ -90,20 +90,28 @@
             _bookService.updateInfo(infoInput).done(function () {
                 _bookService.updateCategories({
                     id: id,
-                    categoryIds: categoryIds
+                    categoryIds: categoryIds 
                 }).done(function () {
                     _bookService.updateCover({
                         id: id,
                         coverImage: coverImagePath
                     }).done(function () {
                         abp.notify.success('Cập nhật thành công!');
-                        $('#BookEditModal').modal('hide');
+
+                        var modalEl = document.getElementById('BookEditModal');
+                        if (modalEl) {
+                            var modalInstance = bootstrap.Modal.getInstance(modalEl);
+                            if (modalInstance) modalInstance.hide();
+                            else $('#BookEditModal').modal('hide');
+                        }
+
                         abp.event.trigger('app.bookUpdated');
                     });
                 });
             });
         }
 
+        // Logic upload ảnh
         if (file) {
             var formData = new FormData();
             formData.append('file', file);
@@ -123,6 +131,30 @@
             });
         } else {
             doUpdate($('#EditCoverImage').val());
+        }
+    });
+
+    $('#QuantityChange').on('input', function () {
+        var current = parseInt($('#CurrentQuantity').val()) || 0;
+        var change = parseInt($(this).val()) || 0;
+
+        var finalQty = current + change;
+
+        if (finalQty < 0) {
+            finalQty = 0;
+        }
+
+        // Cập nhật giá trị vào thẻ ẩn để Submit
+        $('#FinalTotalBooks').val(finalQty);
+
+        if (change !== 0) {
+            $('#QuantityPreview')
+                .text('=> Tổng sau cập nhật: ' + finalQty)
+                .removeClass('text-danger text-success')
+                .addClass(change > 0 ? 'text-success' : 'text-danger') 
+                .show();
+        } else {
+            $('#QuantityPreview').hide();
         }
     });
 

@@ -29,13 +29,14 @@
         _categoryService.getList({ search: '', sorting: 'Name', skipCount: 0 }).done(function (categories) {
             categories.forEach(function (c) {
                 $('#CategoryFilter').append(`<option value="${c.id}">${c.name}</option>`);
-                // Checkbox thể loại trong form tạo mới
-                $('#CreateCategoryList').append(`
-                    <div class="form-check">
-                        <input class="form-check-input create-category-check" type="checkbox"
-                               value="${c.id}" id="cat_${c.id}">
-                        <label class="form-check-label" for="cat_${c.id}">${c.name}</label>
-                    </div>`);
+                $('#CreateCategoryList').append(`<option value="${c.id}">${c.name}</option>`);
+            });
+
+            $('#CreateCategoryList').select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                allowClear: true,
+                dropdownParent: $('#BookCreateModal')
             });
         });
     }
@@ -164,10 +165,8 @@
         e.preventDefault();
         var input = $(this).serializeFormToObject();
 
-        var categoryIds = [];
-        $('.create-category-check:checked').each(function () {
-            categoryIds.push(parseInt($(this).val()));
-        });
+        var selectedCats = $('#CreateCategoryList').val() || [];
+        var categoryIds = selectedCats.map(id => parseInt(id));
 
         function doCreate(coverImagePath) {
             _bookService.create({
@@ -184,7 +183,7 @@
                 bootstrap.Modal.getInstance($('#BookCreateModal')[0]).hide();
                 _$form[0].reset();
                 $('#CreateCoverPreview').attr('src', '').hide();
-                $('.create-category-check').prop('checked', false);
+                $('#CreateCategoryList').val(null).trigger('change');
                 loadBooks();
                 abp.notify.success('Đã thêm sách!');
             });

@@ -74,6 +74,7 @@ namespace InternProject.Library.Books.Dto
         public int PublisherId { get; set; }
 
         public int PublishYear { get; set; }
+        public int TotalBooks { get;  set; }
     }
 
     // Cập nhật ảnh bìa
