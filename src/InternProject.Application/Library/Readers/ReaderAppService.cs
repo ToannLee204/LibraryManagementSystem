@@ -120,6 +120,11 @@ namespace InternProject.Library.Readers
         [AbpAuthorize]
         public async Task CreateAsync(ReaderCreateInput input)
         {
+            await CheckDuplicateAsync(
+                input.IdCard,
+                input.Email,
+                input.PhoneNumber
+            );
             var count = await _readerRepository.CountAsync();
             var today = DateTime.Now.ToString("yyyyMMdd");
             var cardNumber = $"DG{today}{(count + 1).ToString().PadLeft(3, '0')}";
@@ -174,6 +179,12 @@ namespace InternProject.Library.Readers
         [AbpAuthorize]
         public async Task UpdateInfoAsync(ReaderUpdateInfoInput input)
         {
+            await CheckDuplicateAsync(
+                input.IdCard,
+                input.Email,
+                input.PhoneNumber,
+                input.Id
+            );
             var reader = await _readerRepository.GetAsync(input.Id);
             reader.FullName = input.FullName;
             reader.DateOfBirth = input.DateOfBirth;
@@ -234,6 +245,40 @@ namespace InternProject.Library.Readers
             await _borrowTicketRepository.DeleteAsync(t => t.ReaderId == id);
 
             await _readerRepository.DeleteAsync(id);
-        }       
+        }
+
+        private async Task CheckDuplicateAsync(string idCard,string email,string phoneNumber,int? ignoreId = null)
+        {
+            var query = _readerRepository.GetAll();
+
+            if (ignoreId.HasValue)
+            {
+                query = query.Where(x => x.Id != ignoreId.Value);
+            }
+
+            // kiểm tra CCCD
+            if (!string.IsNullOrWhiteSpace(idCard))
+            {
+                var existIdCard = await query.AnyAsync(x => x.IdCard == idCard);
+                if (existIdCard)
+                    throw new UserFriendlyException("CCCD/CMND đã tồn tại!");
+            }
+
+            // kiểm tra Email
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                var existEmail = await query.AnyAsync(x => x.Email == email);
+                if (existEmail)
+                    throw new UserFriendlyException("Email đã được sử dụng!");
+            }
+
+            // kiểm tra Phone
+            if (!string.IsNullOrWhiteSpace(phoneNumber))
+            {
+                var existPhone = await query.AnyAsync(x => x.PhoneNumber == phoneNumber);
+                if (existPhone)
+                    throw new UserFriendlyException("Số điện thoại đã tồn tại!");
+            }
+        }
     }
 }

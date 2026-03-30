@@ -20,7 +20,10 @@
         </div>
         <div class="col-md-6 mb-3">
             <label class="form-label text-muted small fw-bold">Giới tính: <span class="text-danger">*</span></label>
-            <select name="Gender" id="GenderSelect" class="form-control">
+            <select name="Gender"
+                    id="GenderSelect"
+                    data-gender="@Model.Gender"
+                    class="form-control">
                 <option value="Nam">Nam</option>
                 <option value="Nữ">Nữ</option>
                 <option value="Khác">Khác</option>
