@@ -8,10 +8,12 @@ using InternProject.Authorization.Users;
 using InternProject.Library.Publishers.Dto;
 using InternProject.Library.Readers.Dto;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
@@ -45,181 +47,130 @@ namespace InternProject.Library.Readers
 
         public async Task<ReaderDto> GetAsync(EntityDto<int> input)
         {
-            var reader = await _readerRepository.GetAsync(input.Id);
-            return new ReaderDto
-            {
-                Id = reader.Id,
-                FullName = reader.FullName,
-                DateOfBirth = reader.DateOfBirth,
-                Gender = reader.Gender,
-                Email = reader.Email,
-                PhoneNumber = reader.PhoneNumber,
-                Address = reader.Address,
-                IdCard = reader.IdCard,
-                CardNumber = reader.CardNumber,
-                CardIssuedDate = reader.CardIssuedDate,
-                CardExpiryDate = reader.CardExpiryDate,
-                IsActive = reader.IsActive,
-            };
+            return await _readerRepository.GetAll()
+                .Where(x => x.Id == input.Id)
+                .Select(x => new ReaderDto
+                {
+                    Id = x.Id,
+                    FullName = x.FullName,
+                    DateOfBirth = x.DateOfBirth,
+                    Gender = x.Gender,
+                    Email = x.Email,
+                    PhoneNumber = x.PhoneNumber,
+                    Address = x.Address,
+                    IdCard = x.IdCard,
+                    CardNumber = x.CardNumber,
+                    CardIssuedDate = x.CardIssuedDate,
+                    CardExpiryDate = x.CardExpiryDate,
+                    IsActive = x.IsActive
+                }).FirstOrDefaultAsync();
         }
 
         public async Task<List<ReaderDto>> GetListAsync(ReaderInput input)
         {
-            var readers = await _readerRepository.GetAllListAsync();
-            if (!string.IsNullOrEmpty(input.Search))
+            var query = _readerRepository.GetAll();
+
+            if (!string.IsNullOrWhiteSpace(input.Search))
             {
-                var searchNormalized = RemoveDiacritics(input.Search.ToLower());
-                readers = readers
-                    .Where(a => RemoveDiacritics(a.FullName.ToLower()).Contains(searchNormalized)
-                             || a.CardNumber.Contains(input.Search)) 
-                    .ToList();
+                var search = input.Search.Trim();
+
+                query = query.Where(r =>
+                    EF.Functions.Collate(
+                        r.FullName,
+                        "SQL_Latin1_General_CP1_CI_AI"
+                    ).Contains(search)
+                    ||
+                    r.CardNumber.Contains(search)
+                );
             }
-            if (!string.IsNullOrEmpty(input.Status))
-            {
-                if (input.Status == "active")
-                    readers = readers
-                        .Where(a => a.IsActive && a.CardExpiryDate.Date >= DateTime.Now.Date)
-                        .ToList();
-                else if (input.Status == "expired")
-                    readers = readers
-                        .Where(a => a.CardExpiryDate.Date < DateTime.Now.Date)
-                        .ToList();
-                else if (input.Status == "locked")
-                    readers = readers
-                        .Where(a => !a.IsActive && a.CardExpiryDate.Date >= DateTime.Now.Date)
-                        .ToList();
-            }
-            return readers.Select(a => new ReaderDto
-            {
-                Id = a.Id,
-                FullName=a.FullName,
-                DateOfBirth = a.DateOfBirth,
-                Gender = a.Gender,
-                Email = a.Email,
-                PhoneNumber = a.PhoneNumber,
-                Address = a.Address,
-                IdCard = a.IdCard,
-                CardNumber = a.CardNumber,
-                CardIssuedDate= a.CardIssuedDate,
-                CardExpiryDate = a.CardExpiryDate,
-                IsActive = a.IsActive,
-            }).ToList();
-        }
 
-        private string RemoveDiacritics(string text)
-        {
-            if (string.IsNullOrEmpty(text)) return text;
-
-            var normalized = text.Normalize(NormalizationForm.FormD);
-            var sb = new StringBuilder();
-
-            foreach (var c in normalized)
+            //filter status
+            if (!string.IsNullOrWhiteSpace(input.Status))
             {
-                var category = CharUnicodeInfo.GetUnicodeCategory(c);
-                if (category != UnicodeCategory.NonSpacingMark)
+                var today = DateTime.Now.Date;
+                query = input.Status switch
                 {
-                    sb.Append(c);
-                }
+                    "active" => query.Where(r => r.IsActive && r.CardExpiryDate >= today),
+                    "expired" => query.Where(r => r.CardExpiryDate < today),
+                    "locked" => query.Where(r => !r.IsActive && r.CardExpiryDate >= today),
+                    _ => query
+                };
             }
 
-            return sb.ToString().Normalize(NormalizationForm.FormC);
+            return await query
+                .OrderByDescending(x => x.Id)
+                .Select(r => new ReaderDto
+                {
+                    Id = r.Id,
+                    FullName = r.FullName,
+                    DateOfBirth = r.DateOfBirth,
+                    Gender = r.Gender,
+                    Email = r.Email,
+                    PhoneNumber = r.PhoneNumber,
+                    Address = r.Address,
+                    IdCard = r.IdCard,
+                    CardNumber = r.CardNumber,
+                    CardIssuedDate = r.CardIssuedDate,
+                    CardExpiryDate = r.CardExpiryDate,
+                    IsActive = r.IsActive
+                }).ToListAsync();
         }
 
+        // Create Reader
         [AbpAuthorize]
-        //public async Task CreateAsync(ReaderCreateInput input)
-        //{
-        //    var today = DateTime.Now.ToString("yyyyMMdd");
-        //    var count = _readerRepository.GetAll().Count();
-        //    var cardNumber = $"DG{today}{(count + 1).ToString().PadLeft(3, '0')}";
-        //    Reader reader = new Reader()
-        //    {
-        //        FullName = input.FullName,
-        //        DateOfBirth = input.DateOfBirth,
-        //        Gender = input.Gender,
-        //        Email = input.Email,
-        //        PhoneNumber = input.PhoneNumber,
-        //        Address = input.Address,
-        //        IdCard = input.IdCard,
-        //        CardNumber = cardNumber,           
-        //        CardIssuedDate = DateTime.Now,
-        //        CardExpiryDate = input.CardExpiryDate,
-        //        IsActive = input.IsActive,
-        //    };
-        //    var readerId = await _readerRepository.InsertAndGetIdAsync(reader);
-        //    var user = new User
-        //    {
-        //        TenantId = AbpSession.TenantId,
-        //        UserName = cardNumber,
-        //        Name = input.FullName,
-        //        Surname = "",
-        //        EmailAddress = !string.IsNullOrEmpty(input.Email)
-        //        ? input.Email
-        //        : $"{cardNumber}@library.com",
-        //        IsEmailConfirmed = true,
-        //        IsActive = true
-        //    };
-        //    var defaultPassword = input.DateOfBirth.ToString("ddMMyyyy");
-        //    await _userManager.CreateAsync(user, defaultPassword);
-        //    await _userManager.AddToRoleAsync(user, StaticRoleNames.Tenants.Reader);
-        //    reader.UserId = user.Id;
-
-        //    await _readerRepository.UpdateAsync(reader);
-        //}
         public async Task CreateAsync(ReaderCreateInput input)
         {
-            try
+            var count = await _readerRepository.CountAsync();
+            var today = DateTime.Now.ToString("yyyyMMdd");
+            var cardNumber = $"DG{today}{(count + 1).ToString().PadLeft(3, '0')}";
+
+            var reader = new Reader
             {
-                var today = DateTime.Now.ToString("yyyyMMdd");
-                var count = _readerRepository.GetAll().Count();
-                var cardNumber = $"DG{today}{(count + 1).ToString().PadLeft(3, '0')}";
+                FullName = input.FullName,
+                DateOfBirth = input.DateOfBirth,
+                Gender = input.Gender,
+                Email = input.Email,
+                PhoneNumber = input.PhoneNumber,
+                Address = input.Address,
+                IdCard = input.IdCard,
+                CardNumber = cardNumber,
+                CardIssuedDate = DateTime.Now,
+                CardExpiryDate = input.CardExpiryDate,
+                IsActive = input.IsActive
+            };
 
-                var reader = new Reader
-                {
-                    FullName = input.FullName,
-                    DateOfBirth = input.DateOfBirth,
-                    Gender = input.Gender,
-                    Email = input.Email,
-                    PhoneNumber = input.PhoneNumber,
-                    Address = input.Address,
-                    IdCard = input.IdCard,
-                    CardNumber = cardNumber,
-                    CardIssuedDate = DateTime.Now,
-                    CardExpiryDate = input.CardExpiryDate,
-                    IsActive = input.IsActive
-                };
+            await _readerRepository.InsertAsync(reader);
+            await CurrentUnitOfWork.SaveChangesAsync();
 
-                var readerId = await _readerRepository.InsertAndGetIdAsync(reader);
-
-                var user = new User
-                {
-                    TenantId = AbpSession.TenantId,
-                    UserName = cardNumber,
-                    Name = input.FullName,
-                    Surname = "",
-                    EmailAddress = !string.IsNullOrEmpty(input.Email)
-                        ? input.Email
-                        : $"{cardNumber}@library.com",
-                    IsEmailConfirmed = true,
-                    IsActive = true
-                };
-
-                var defaultPassword = "Tv@" + input.DateOfBirth.ToString("ddMMyyyy");
-                var result = await _userManager.CreateAsync(user, defaultPassword);
-
-                if (!result.Succeeded)
-                    throw new UserFriendlyException(string.Join(", ", result.Errors.Select(e => e.Description)));
-
-                await _userManager.AddToRoleAsync(user, StaticRoleNames.Tenants.Reader);
-
-                reader.UserId = user.Id;
-                await _readerRepository.UpdateAsync(reader);
-            }
-            catch (Exception ex)
+            var user = new User
             {
-                throw new UserFriendlyException(ex.Message);
-            }
+                TenantId = AbpSession.TenantId,
+                UserName = cardNumber,
+                Name = input.FullName,
+                Surname = "",
+                EmailAddress = !string.IsNullOrEmpty(input.Email)
+                    ? input.Email
+                    : $"{cardNumber}@library.com",
+                IsEmailConfirmed = true,
+                IsActive = true
+            };
+
+            var password = "Tv@" + input.DateOfBirth.ToString("ddMMyyyy");
+
+            var result = await _userManager.CreateAsync(user, password);
+
+            if (!result.Succeeded)
+                throw new UserFriendlyException(
+                    string.Join(", ", result.Errors.Select(e => e.Description))
+                );
+
+            await _userManager.AddToRoleAsync(user, StaticRoleNames.Tenants.Reader);
+
+            reader.UserId = user.Id;
+            await _readerRepository.UpdateAsync(reader);
         }
 
+        //Update info
         [AbpAuthorize]
         public async Task UpdateInfoAsync(ReaderUpdateInfoInput input)
         {
@@ -234,6 +185,7 @@ namespace InternProject.Library.Readers
             await _readerRepository.UpdateAsync(reader);
         }
 
+        //gia hanj
         [AbpAuthorize]
         public async Task RenewCardAsync(ReaderRenewCardInput input)
         {
@@ -243,6 +195,7 @@ namespace InternProject.Library.Readers
             await _readerRepository.UpdateAsync(reader);
         }
 
+        //thay ddooir trangj thais ther (Khoa-ko khoa)
         [AbpAuthorize]
         public async Task ChangeStatusAsync(ReaderChangeStatusInput input)
         {
@@ -257,38 +210,30 @@ namespace InternProject.Library.Readers
             await _readerRepository.UpdateAsync(reader);
         }
 
+        //Xoas
         [AbpAuthorize]
         public async Task DeleteAsync(int id)
         {
-            // Xóa Notification
-            var notifications = await _notificationRepository
-                .GetAllListAsync(n => n.ReaderId == id);
-            foreach (var n in notifications)
-                await _notificationRepository.DeleteAsync(n);
+            await _notificationRepository.DeleteAsync(n => n.ReaderId == id );
 
-            // Xóa BorrowTicket + Detail + Fine
-            var tickets = await _borrowTicketRepository
-                .GetAllListAsync(t => t.ReaderId == id);
-            foreach (var ticket in tickets)
-            {
-                var details = await _borrowTicketDetailRepository
-                    .GetAllListAsync(d => d.BorrowTicketId == ticket.Id);
-                foreach (var detail in details)
-                {
-                    // Xóa Fine liên quan
-                    var fines = await _libraryFineRepository
-                        .GetAllListAsync(f => f.BorrowTicketDetailId == detail.Id);
-                    foreach (var fine in fines)
-                        await _libraryFineRepository.DeleteAsync(fine);
+            var ticketIds = await _borrowTicketRepository.GetAll()
+                .Where(t => t.ReaderId == id )
+                .Select(t => t.Id)
+                .ToListAsync();
+            var detailIds = await _borrowTicketDetailRepository.GetAll()
+                .Where(d => ticketIds.Contains(d.BorrowTicketId))
+                .Select(d => d.Id)
+                .ToListAsync();
 
-                    await _borrowTicketDetailRepository.DeleteAsync(detail);
-                }
-                await _borrowTicketRepository.DeleteAsync(ticket);
-            }
+            await _libraryFineRepository.DeleteAsync(f =>
+                detailIds.Contains(f.BorrowTicketDetailId));
+
+            await _borrowTicketDetailRepository.DeleteAsync(d =>
+                ticketIds.Contains(d.BorrowTicketId));
+
+            await _borrowTicketRepository.DeleteAsync(t => t.ReaderId == id);
 
             await _readerRepository.DeleteAsync(id);
-        }
-
-        
+        }       
     }
 }

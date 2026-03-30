@@ -8,33 +8,36 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="fw-bold m-0">Cập nhật Sách</h4>
-        <button type="button" class="btn-close border-0" data-bs-dismiss="modal"><i class="fas fa-window-close"></i></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
+            <i class="fas fa-times text-muted"></i>
+        </button>
     </div>
     <div class="row">
         <div class="col-md-8">
             <div class="row">
                 <div class="col-md-12 mb-3">
-                    <label class="form-label text-muted small fw-bold">Tên sách</label>
+                    <label class="form-label text-muted small fw-bold">Tên sách: <span class="text-danger">*</span></label>
                     <input type="text" name="Title" value="@Model.Title" class="form-control" required>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label text-muted small fw-bold">Tác giả</label>
+                    <label class="form-label text-muted small fw-bold">Tác giả: <span class="text-danger">*</span></label>
                     <select name="AuthorId" id="EditAuthorId" class="form-select" required>
                         <option value="">-- Chọn tác giả --</option>
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label text-muted small fw-bold">Nhà xuất bản</label>
+                    <label class="form-label text-muted small fw-bold">Nhà xuất bản: <span class="text-danger">*</span></label>
                     <select name="PublisherId" id="EditPublisherId" class="form-select" required>
                         <option value="">-- Chọn NXB --</option>
                     </select>
                 </div>
                 <div class="col-md-4 mb-3">
-                    <label class="form-label text-muted small fw-bold">ISBN</label>
+                    <label class="form-label text-muted small fw-bold">ISBN:</label>
                     <input type="text" name="ISBN" value="@Model.ISBN" class="form-control">
                 </div>
                 <div class="col-md-3 mb-3">
-                    <label class="form-label text-muted small fw-bold">Năm XB</label>
+                    <label class="form-label text-muted small fw-bold">Năm XB:</label>
                     <input type="number" name="PublishYear" value="@Model.PublishYear" class="form-control">
                 </div>
                 <div class="col-md-5 mb-3">
@@ -52,18 +55,18 @@
                     <small class="text-success mt-1 fw-bold" id="QuantityPreview" style="display:none;"></small>
                 </div>
                 <div class="col-md-12 mb-3">
-                    <label class="form-label text-muted small fw-bold">Thể loại</label>
+                    <label class="form-label text-muted small fw-bold">Thể loại: </label>
                     <select id="EditCategoryList" class="form-control select2" multiple="multiple" data-placeholder="-- Chọn hoặc gõ tìm thể loại --" style="width: 100%;">
                     </select>
                 </div>
                 <div class="col-md-12 mb-3">
-                    <label class="form-label text-muted small fw-bold">Mô tả</label>
+                    <label class="form-label text-muted small fw-bold">Mô tả:</label>
                     <textarea name="Description" class="form-control" rows="3">@Model.Description</textarea>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <label class="form-label text-muted small fw-bold">Ảnh bìa</label>
+            <label class="form-label text-muted small fw-bold">Ảnh bìa:</label>
             <div class="text-center">
                 <img id="EditCoverPreview" src="@(Model.CoverImage ?? "/uploads/books/default.png")"
                      class="mb-2 rounded" style="width: 120px; height: 160px; object-fit: cover;">

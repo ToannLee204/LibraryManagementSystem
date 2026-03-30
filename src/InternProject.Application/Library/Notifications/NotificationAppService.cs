@@ -1,6 +1,7 @@
 ﻿using Abp.Application.Services;
 using Abp.Domain.Repositories;
 using InternProject.Library.Notifications.Dto;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,18 +33,19 @@ namespace InternProject.Library.Notifications
             var reader = await _readerRepo.FirstOrDefaultAsync(r => r.UserId == userId.Value);
             if (reader == null) return new List<NotificationDto>();
 
-            var notifications = await _notificationRepo.GetAllListAsync(n => n.ReaderId == reader.Id);
-
-            return notifications.Select(n => new NotificationDto
-            {
-                Id = n.Id,
-                ReaderId = n.ReaderId,
-                Type = n.Type,
-                Title = n.Title,
-                Content = n.Content,
-                IsRead = n.IsRead,
-                CreatedDate = n.CreatedDate
-            }).OrderByDescending(n => n.CreatedDate).ToList();
+            return await _notificationRepo.GetAll()
+                .Where(n => n.ReaderId == reader.Id)
+                .OrderByDescending(n => n.CreatedDate)
+                .Select(n => new NotificationDto
+                {
+                       Id = n.Id,
+                       ReaderId = n.ReaderId,
+                       Type = n.Type,
+                       Title = n.Title,
+                       Content = n.Content,
+                       IsRead = n.IsRead,
+                       CreatedDate = n.CreatedDate
+                }).ToListAsync();
         }
 
         public async Task MarkAsReadAsync(int id)

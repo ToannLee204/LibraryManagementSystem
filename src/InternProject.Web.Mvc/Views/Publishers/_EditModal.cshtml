@@ -5,21 +5,24 @@
     <input type="hidden" name="Id" value="@Model.Id" />
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="fw-bold m-0">Cập nhật NXB</h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
+            <i class="fas fa-times text-muted"></i>
+        </button>
     </div>
 
     <div class="mb-3">
-        <label class="form-label text-muted small fw-bold">Tên nhà xuất bản</label>
+        <label class="form-label text-muted small fw-bold">Tên nhà xuất bản: <span class="text-danger">*</span></label>
         <input type="text" name="Name" value="@Model.Name" class="form-control" required>
     </div>
 
     <div class="mb-3">
-        <label class="form-label text-muted small fw-bold">Số điện thoại</label>
+        <label class="form-label text-muted small fw-bold">Số điện thoại:</label>
         <input type="text" name="PhoneNumber" value="@Model.PhoneNumber" class="form-control">
     </div>
 
     <div class="mb-3">
-        <label class="form-label text-muted small fw-bold">Địa chỉ</label>
+        <label class="form-label text-muted small fw-bold">Địa chỉ:</label>
         <textarea name="Address" class="form-control" rows="3">@Model.Address</textarea>
     </div>
 

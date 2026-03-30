@@ -3,7 +3,6 @@ using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
-using InternProject.Library.Categories.Dto;
 using InternProject.Library.Publishers.Dto;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
@@ -31,36 +30,36 @@ namespace InternProject.Library.Publishers
 
         public async Task<PublisherDto> GetAsync(EntityDto<int> input)
         {
-            var publisher = await _publisherRepository.GetAsync(input.Id);
-            return new PublisherDto
-            {
-                Id = publisher.Id,
-                Name = publisher.Name,
-                PhoneNumber = publisher.PhoneNumber,
-                Address = publisher.Address,
-            };
+            return await _publisherRepository.GetAll()
+                .Where(p => p.Id == input.Id)
+                .Select(p => new PublisherDto
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    PhoneNumber = p.PhoneNumber,
+                    Address = p.Address
+                }).FirstOrDefaultAsync();
+              
         }
 
         public async Task<List<PublisherDto>> GetListAsync(PublisherInput input)
         {
-            var publishers = await _publisherRepository.GetAllListAsync();
-            var books = await _bookRepository.GetAllListAsync();
-
-            if (!string.IsNullOrEmpty(input.Search))
-            {
-                publishers = publishers
-                    .Where(a => a.Name.Contains(input.Search))
-                    .ToList();
-            }
-
-            return publishers.Select(a => new PublisherDto
-            {
-                Id = a.Id,
-                Name = a.Name,
-                PhoneNumber = a.PhoneNumber,
-                Address = a.Address,
-                BookCount = books.Count(b => b.PublisherId == a.Id)
-            }).ToList();
+            var query =
+                from p in _publisherRepository.GetAll()
+                join b in _bookRepository.GetAll()
+                    on p.Id equals b.PublisherId into books
+                select new PublisherDto
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    PhoneNumber = p.PhoneNumber,
+                    Address = p.Address,
+                    BookCount = books.Count()
+                };
+            query = query
+                .WhereIf(!string.IsNullOrWhiteSpace(input.Search),
+                    p => p.Name.Contains(input.Search));
+            return await query.ToListAsync();
         }
 
         [AbpAuthorize]
@@ -87,22 +86,14 @@ namespace InternProject.Library.Publishers
         [AbpAuthorize]
         public async Task DeleteAsync(int id)
         {
-            var books = await _bookRepository.GetAllListAsync(b => b.PublisherId == id);
+            var bookIds = await _bookRepository.GetAll()
+                .Where(b => b.PublisherId == id)
+                .Select(b => b.Id)
+                .ToListAsync();
 
-            foreach (var book in books)
-            {
-                var bookCategories = await _bookCategoryRepository
-                    .GetAllListAsync(bc => bc.BookId == book.Id);
-                foreach (var bc in bookCategories)
-                    await _bookCategoryRepository.DeleteAsync(bc);
+            await _bookCategoryRepository.DeleteAsync(bc => bookIds.Contains(bc.BookId));
 
-                //var reservations = await _bookReservationRepository
-                //    .GetAllListAsync(r => r.BookId == book.Id);
-                //foreach (var r in reservations)
-                //    await _bookReservationRepository.DeleteAsync(r);
-
-                await _bookRepository.DeleteAsync(book);
-            }
+            await _bookRepository.DeleteAsync(b => b.PublisherId == id);
 
             await _publisherRepository.DeleteAsync(id);
         }

@@ -19,6 +19,7 @@ namespace InternProject.Library.Fine.Dto
         public string Status { get; set; }  // Unpaid, Paid
         public DateTime? PaidDate { get; set; }
         public string Note { get; set; }
+        public DateTime CreationTime { get; set; }
     }
 
     public class FineInput : PagedAndSortedResultRequestDto

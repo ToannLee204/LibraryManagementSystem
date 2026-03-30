@@ -153,6 +153,24 @@
         font-weight: 600;
     }
 
+    .badge-damaged {
+        background: #fef08a; /* Vàng nhạt */
+        color: #a16207; /* Cam đất */
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-lost {
+        background: #fecdd3; /* Đỏ hồng nhạt */
+        color: #be123c; /* Đỏ đô */
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
     .action-btn {
         background: none;
         border: none;
@@ -201,6 +219,11 @@
         .page-btn:hover:not(.active) {
             background: #f1f5f9;
         }
+
+    .blur-backdrop {
+        backdrop-filter: blur(5px);
+        background-color: rgba(0, 0, 0, 0.6) !important;
+    }
 </style>
 
 <div class="borrow-page">
@@ -227,11 +250,17 @@
                 <option value="">Tất cả</option>
                 <option value="Borrowing">Đang mượn</option>
                 <option value="Returned">Đã trả</option>
-                <option value="ReturnedLate">Trả muộn</option> 
+                <option value="ReturnedLate">Trả muộn</option>
                 <option value="Overdue">Quá hạn</option>
+                <option value="Damaged">Hỏng sách</option>
+                <option value="Lost">Mất sách</option>
             </select>
             <input type="date" id="FromDate" class="form-control flex-shrink-0" style="width: 160px;" placeholder="Từ ngày">
             <input type="date" id="ToDate" class="form-control flex-shrink-0" style="width: 160px;" placeholder="Đến ngày">
+            <select id="SortFilter" class="form-select flex-shrink-0" style="width: 140px; border-color: #2563eb; color: #2563eb; font-weight: 600;">
+                <option value="desc">Mới nhất</option>
+                <option value="asc">Cũ nhất</option>
+            </select>
         </div>
     </div>
 
@@ -265,19 +294,20 @@
 </div>
 
 <!-- Modal Tạo phiếu -->
-<div class="modal fade" id="BorrowCreateModal" tabindex="-1">
+<div class="modal fade" id="BorrowCreateModal" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content" style="border-radius: 15px; border: none;"></div>
     </div>
 </div>
 
 <!-- Modal Chi tiết -->
-<div class="modal fade" id="BorrowDetailModal" tabindex="-1">
+<div class="modal fade" id="BorrowDetailModal" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content" style="border-radius: 15px; border: none;"></div>
     </div>
 </div>
 
 @section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/view-resources/Views/BorrowTickets/Index.js" asp-append-version="true"></script>
 }

@@ -14,6 +14,8 @@
             case 'Returned': return '<span class="badge-returned">Đã trả</span>';
             case 'ReturnedLate': return '<span class="badge-returnedlate">Trả muộn</span>';
             case 'Overdue': return '<span class="badge-overdue">Quá hạn</span>';
+            case 'Damaged': return '<span class="badge-damaged">Hỏng sách</span>';
+            case 'Lost': return '<span class="badge-lost">Mất sách</span>';
             default: return status;
         }
     }
@@ -103,17 +105,6 @@
             });
         });
     }
-
-    let searchTimeout;
-    $('#BookSearchInput').on('input', function () {
-        clearTimeout(searchTimeout);
-
-        var value = $(this).val();
-
-        searchTimeout = setTimeout(function () {
-            loadBooks(value);
-        }, 300);
-    });
 
     loadTickets();
     loadBooks();

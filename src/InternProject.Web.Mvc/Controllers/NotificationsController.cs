@@ -1,10 +1,11 @@
 ﻿using Abp.Authorization;
 using InternProject.Controllers;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InternProject.Web.Controllers
 {
-    [AbpAuthorize]
+    [Authorize(Roles = "Reader")]
     public class NotificationsController : InternProjectControllerBase
     {
         public IActionResult Index()

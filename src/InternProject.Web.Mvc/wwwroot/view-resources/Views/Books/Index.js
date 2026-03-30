@@ -58,6 +58,8 @@
     }
 
     function renderTable() {
+        $('.popover').remove();
+
         _$body.empty();
 
         if (_allBooks.length === 0) {
@@ -76,6 +78,7 @@
         var pageItems = _allBooks.slice(start, end);
 
         pageItems.forEach(function (book) {
+            var coverSrc = book.coverImage || '/uploads/books/default.png';
             var coverHtml = book.coverImage
                 ? `<img src="${book.coverImage}" class="book-cover">`
                 : `<div class="book-cover-placeholder"><i class="fas fa-book"></i></div>`;
@@ -84,14 +87,45 @@
                 .map(c => `<span class="category-badge">${c}</span>`)
                 .join('');
 
+            var popoverHtml = `
+                <div class="d-flex gap-4" style="width: 850px;"> <img src="${coverSrc}" class="popover-cover-img">
+                    
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-size: 1.2rem; line-height: 1.8;">
+                            <div class="text-truncate"><strong>Tác giả:</strong> ${book.authorName || '---'}</div>
+                            <div class="text-truncate"><strong>NXB:</strong> ${book.publisherName || '---'}</div>
+                            <div class="text-truncate"><strong>Thể loại:</strong> ${(book.categoryNames || []).join(', ') || '---'}</div>
+                            <div class="text-success mt-2">
+                                <strong>Hiện có:</strong> <span class="badge bg-success" style="font-size: 1.1rem;">${book.totalBooks || 0}</span> cuốn
+                            </div>
+                        </div>
+
+                        <div class="popover-description">
+                            <strong>Mô tả:</strong> ${book.description || '<span class="text-muted fst-italic">Chưa có mô tả cho cuốn sách này.</span>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+            var safePopoverHtml = popoverHtml.replace(/'/g, "&#39;");
+
             _$body.append(`
                 <tr>
                     <td>
                         <div class="d-flex align-items-center gap-3">
                             ${coverHtml}
                             <div>
-                                <div class="book-title">${book.title}</div>
-                                <div class="book-meta">${book.isbn || ''}</div>
+                                <div class="book-title text-primary" 
+                                     style="cursor: pointer; text-decoration: underline; text-underline-offset: 3px;"
+                                     data-bs-toggle="popover" 
+                                     data-bs-trigger="hover" 
+                                     data-bs-placement="right" 
+                                     data-bs-html="true" 
+                                     data-bs-sanitize="false"
+                                     title="<i class='fas fa-info-circle me-1'></i> ${book.title}" 
+                                     data-bs-content='${safePopoverHtml}'>
+                                    ${book.title}
+                                </div>
+                                <div class="book-meta mt-1">ISBN: <span class="fw-bold">${book.isbn || '---'}</span></div>
                             </div>
                         </div>
                     </td>
@@ -99,7 +133,7 @@
                     <td>${book.publisherName || '---'}</td>
                     <td>${categoriesHtml || '<span class="text-muted fst-italic">Chưa có</span>'}</td>
                     <td class="text-center">${book.publishYear || '---'}</td>
-                    <td class="text-center fw-bold">${book.totalBooks || 0}</td>
+                    <td class="text-center fw-bold text-primary">${book.totalBooks || 0}</td>
                     <td>
                         <div class="d-flex align-items-center gap-1">
                             <button class="action-btn edit-book border-0 bg-transparent" data-id="${book.id}" title="Sửa">
@@ -111,6 +145,11 @@
                         </div>
                     </td>
                 </tr>`);
+        });
+
+        var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+        popoverTriggerList.map(function (popoverTriggerEl) {
+            return new bootstrap.Popover(popoverTriggerEl);
         });
 
         renderPagination(start, end);
@@ -233,7 +272,7 @@
         var id = parseInt($(this).data('id'));
         var title = $(this).data('title');
         abp.message.confirm(
-            `Xóa sách "${title}" sẽ xóa theo:\n- Tất cả thể loại liên quan\n- Tất cả đặt sách trước liên quan`,
+            `Xóa sách "${title}" sẽ xóa theo:\n- Tất cả thể loại liên quan`,
             'Xác nhận xóa',
             function (isConfirmed) {
                 if (isConfirmed) {

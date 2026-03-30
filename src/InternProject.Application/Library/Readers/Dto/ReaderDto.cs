@@ -39,13 +39,17 @@ namespace InternProject.Library.Readers.Dto
         [Required]
         [MaxLength(30)]
         public string FullName { get; set; }
+        [Required]
         public DateTime DateOfBirth { get; set; }
         public string Gender { get; set; }
+        [Required]
         [MaxLength(15)]
         public string PhoneNumber { get; set; }
+        [Required]
         public string Email { get; set; }
         [MaxLength(100)]
         public string Address { get; set; }
+        [Required]
         [MaxLength(20)]
         public string IdCard { get; set; }
         //[Required]
@@ -65,18 +69,18 @@ namespace InternProject.Library.Readers.Dto
         [Required]
         [MaxLength(30)]
         public string FullName { get; set; }
-
+        [Required]
         public DateTime DateOfBirth { get; set; }
         public string Gender { get; set; }
-
+        [Required]
         [MaxLength(15)]
         public string PhoneNumber { get; set; }
-
+        [Required]
         public string Email { get; set; }
 
         [MaxLength(100)]
         public string Address { get; set; }
-
+        [Required]
         [MaxLength(20)]
         public string IdCard { get; set; }
     }

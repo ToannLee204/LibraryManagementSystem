@@ -17,18 +17,21 @@ namespace InternProject.Library.BorrowTickets
         private readonly IRepository<BorrowTicket, int> _borrowTicketRepository;
         private readonly IRepository<BorrowTicketDetail, int> _borrowTicketDetailRepository;
         private readonly IRepository<Book, int> _bookRepository;
-        private readonly IRepository<LibraryFine, int> _fineRepository; // ← thêm mới
+        private readonly IRepository<LibraryFine, int> _fineRepository;
+        private readonly IRepository<Notification, int> _notificationRepository;
 
         public BorrowTicketDetailAppService(
             IRepository<BorrowTicket, int> borrowTicketRepository,
             IRepository<BorrowTicketDetail, int> borrowTicketDetailRepository,
             IRepository<Book, int> bookRepository,
-            IRepository<LibraryFine, int> fineRepository) // ← thêm mới
+            IRepository<LibraryFine, int> fineRepository,
+            IRepository<Notification, int> notificationRepository)
         {
             _borrowTicketRepository = borrowTicketRepository;
             _borrowTicketDetailRepository = borrowTicketDetailRepository;
             _bookRepository = bookRepository;
-            _fineRepository = fineRepository; // ← thêm mới
+            _fineRepository = fineRepository; 
+            _notificationRepository = notificationRepository;
         }
 
         // GET DETAIL LIST
@@ -152,11 +155,27 @@ namespace InternProject.Library.BorrowTickets
                 Note = note
             });
 
-            // Không tăng TotalBooks vì sách đã hỏng không dùng được nữa
+            // Hỏng -> ko tăng total sách
             await UpdateTicketStatusAsync(detail.BorrowTicketId);
+
+            // Lấy ReaderId của phiếu -> gửi TBao
+            var ticket = await _borrowTicketRepository.GetAsync(detail.BorrowTicketId);
+            var book = await _bookRepository.GetAsync(detail.BookId);
+
+            string typeText = detail.Status == BorrowStatus.Lost ? "BỊ MẤT" : "BỊ HỎNG";
+
+            await _notificationRepository.InsertAsync(new Notification
+            {
+                ReaderId = ticket.ReaderId,
+                Type = "Danger", 
+                Title = "Cảnh báo vi phạm sách",
+                Content = $"Cuốn sách '{book.Title}' trong phiếu mượn #{ticket.Id} đã được ghi nhận là {typeText}. Bạn bị phạt khoản tiền: {fineAmount:N0} VNĐ. Lý do: {note}",
+                IsRead = false,
+                CreatedDate = DateTime.Now
+            });
         }
 
-        // REPORT LOST — Báo mất sách
+        // Báo mất sách
         [AbpAuthorize]
         public async Task ReportLostAsync(int detailId, decimal fineAmount, string note)
         {
@@ -170,7 +189,7 @@ namespace InternProject.Library.BorrowTickets
             detail.Status = BorrowStatus.Lost;
             await _borrowTicketDetailRepository.UpdateAsync(detail);
 
-            // Tạo phiếu phạt mức cao hơn Damaged
+            // Tạo phiếu phạt 
             await _fineRepository.InsertAsync(new LibraryFine
             {
                 BorrowTicketDetailId = detailId,
@@ -180,8 +199,24 @@ namespace InternProject.Library.BorrowTickets
                 Note = note
             });
 
-            // Không tăng TotalBooks vì sách đã mất
+            // Mất -> ko tăng total
             await UpdateTicketStatusAsync(detail.BorrowTicketId);
+
+            // Lấy ReaderId của phiếu -> gửi TBao
+            var ticket = await _borrowTicketRepository.GetAsync(detail.BorrowTicketId);
+            var book = await _bookRepository.GetAsync(detail.BookId);
+
+            string typeText = detail.Status == BorrowStatus.Lost ? "BỊ MẤT" : "BỊ HỎNG";
+
+            await _notificationRepository.InsertAsync(new Notification
+            {
+                ReaderId = ticket.ReaderId,
+                Type = "Danger",
+                Title = "Cảnh báo vi phạm sách",
+                Content = $"Cuốn sách '{book.Title}' trong phiếu mượn #{ticket.Id} đã được ghi nhận là {typeText}. Bạn bị phạt khoản tiền: {fineAmount:N0} VNĐ.",
+                IsRead = false,
+                CreatedDate = DateTime.Now
+            });
         }
 
         // Cập nhật trạng thái phiếu dựa vào tất cả detail

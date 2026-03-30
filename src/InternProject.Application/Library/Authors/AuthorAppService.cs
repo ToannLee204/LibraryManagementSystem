@@ -33,56 +33,42 @@ namespace InternProject.Library.Authors
         }
         public async Task<AuthorDto> GetAsync(EntityDto<int> input)
         {
-            var author = await _authorRepository.GetAsync(input.Id);
-
-            return new AuthorDto
-            {
-                Id = author.Id,
-                Name = author.Name,
-                Description = author.Description
-            };
+            return await _authorRepository.GetAll()
+                .Where(p =>  p.Id == input.Id)
+                .Select(p => new AuthorDto
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    Description = p.Description
+                }).FirstOrDefaultAsync();
         }
 
 
         public async Task<List<AuthorDto>> GetListAsync(AuthorInput input)
         {
-            var authors = await _authorRepository.GetAllListAsync();
-            var books = await _bookRepository.GetAllListAsync();
-            if (!string.IsNullOrEmpty(input.Search))
-            {
-                var searchNormalized = RemoveDiacritics(input.Search.ToLower());
-
-                authors = authors
-                    .Where(a => RemoveDiacritics(a.Name.ToLower()).Contains(searchNormalized))
-                    .ToList();
-            }
-
-            return authors.Select(a => new AuthorDto
-            {
-                Id = a.Id,
-                Name = a.Name,
-                Description = a.Description,
-                BookCount = books.Count(b => b.AuthorId == a.Id)
-            }).ToList();
-        }
-
-        private string RemoveDiacritics(string text)
-        {
-            if (string.IsNullOrEmpty(text)) return text;
-
-            var normalized = text.Normalize(NormalizationForm.FormD);
-            var sb = new StringBuilder();
-
-            foreach (var c in normalized)
-            {
-                var category = CharUnicodeInfo.GetUnicodeCategory(c);
-                if (category != UnicodeCategory.NonSpacingMark)
+            var query =
+                from a in _authorRepository.GetAll()
+                join b in _bookRepository.GetAll()
+                    on a.Id equals b.AuthorId into books
+                select new AuthorDto
                 {
-                    sb.Append(c);
-                }
+                    Id = a.Id,
+                    Name = a.Name,
+                    Description = a.Description,
+                    BookCount = books.Count()
+                };
+
+            if (!string.IsNullOrWhiteSpace(input.Search))
+            {
+                query = query.Where(a =>
+                    EF.Functions.Collate(
+                        a.Name,
+                        "SQL_Latin1_General_CP1_CI_AI"
+                    ).Contains(input.Search));
             }
 
-            return sb.ToString().Normalize(NormalizationForm.FormC);
+
+            return await query.ToListAsync();
         }
 
 
@@ -110,22 +96,15 @@ namespace InternProject.Library.Authors
         [AbpAuthorize]
         public async Task DeleteAsync(int id)
         {
-            // Lấy tất cả sách của tác giả
-            var books = await _bookRepository.GetAllListAsync(b => b.AuthorId == id);
+            var bookIds = await _bookRepository.GetAll()
+                .Where(b => b.AuthorId == id)
+                .Select(b => b.Id)
+                .ToListAsync();
 
-            foreach (var book in books)
-            {
-                // Xóa BookCategory liên quan
-                var bookCategories = await _bookCategoryRepository
-                    .GetAllListAsync(bc => bc.BookId == book.Id);
-                foreach (var bc in bookCategories)
-                    await _bookCategoryRepository.DeleteAsync(bc);
+            await _bookCategoryRepository.DeleteAsync(bc => bookIds.Contains(bc.BookId));
 
-                // Xóa sách
-                await _bookRepository.DeleteAsync(book);
-            }
+            await _bookRepository.DeleteAsync(b => b.AuthorId == id);
 
-            // Xóa tác giả
             await _authorRepository.DeleteAsync(id);
         }
     }

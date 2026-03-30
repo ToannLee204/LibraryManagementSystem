@@ -4,19 +4,22 @@
     <input type="hidden" name="Id" value="@Model.Id" />
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="fw-bold m-0">Cập nhật thông tin</h4>
-        <button type="button" class="btn-close border-0" data-bs-dismiss="modal"><i class="fas fa-window-close"></i></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
+            <i class="fas fa-times text-muted"></i>
+        </button>
     </div>
     <div class="row">
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Họ tên</label>
+            <label class="form-label text-muted small fw-bold">Họ và tên: <span class="text-danger">*</span></label>
             <input type="text" name="FullName" value="@Model.FullName" class="form-control" required>
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Ngày sinh</label>
+            <label class="form-label text-muted small fw-bold">Ngày sinh: <span class="text-danger">*</span></label>
             <input type="date" name="DateOfBirth" value="@Model.DateOfBirth.ToString("yyyy-MM-dd")" class="form-control">
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Giới tính</label>
+            <label class="form-label text-muted small fw-bold">Giới tính: <span class="text-danger">*</span></label>
             <select name="Gender" id="GenderSelect" class="form-control">
                 <option value="Nam">Nam</option>
                 <option value="Nữ">Nữ</option>
@@ -24,19 +27,19 @@
             </select>
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Số điện thoại</label>
+            <label class="form-label text-muted small fw-bold">Số điện thoại: <span class="text-danger">*</span></label>
             <input type="text" name="PhoneNumber" value="@Model.PhoneNumber" class="form-control">
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Email</label>
+            <label class="form-label text-muted small fw-bold">Email:</label>
             <input type="email" name="Email" value="@Model.Email" class="form-control">
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">CCCD/CMND</label>
+            <label class="form-label text-muted small fw-bold">CCCD/CMND: <span class="text-danger">*</span></label>
             <input type="text" name="IdCard" value="@Model.IdCard" class="form-control">
         </div>
         <div class="col-md-12 mb-3">
-            <label class="form-label text-muted small fw-bold">Địa chỉ</label>
+            <label class="form-label text-muted small fw-bold">Địa chỉ:</label>
             <input type="text" name="Address" value="@Model.Address" class="form-control">
         </div>
     </div>

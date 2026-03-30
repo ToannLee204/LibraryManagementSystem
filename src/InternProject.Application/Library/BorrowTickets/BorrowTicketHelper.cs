@@ -5,29 +5,28 @@ namespace InternProject.Library.BorrowTickets
 {
     public static class BorrowTicketHelper
     {
-        public static string CalculateTicketStatus(IList<BorrowTicketDetail> details)
+        public static string CalculateTicketStatus(List<BorrowTicketDetail> details)
         {
-            var closedStatuses = new[]
-            {
-                BorrowStatus.Returned,
-                BorrowStatus.ReturnedLate,
-                BorrowStatus.Damaged,
-                BorrowStatus.Lost
-            };
+            // Đã trả
+            if (details == null || !details.Any())
+                return BorrowStatus.Returned;
 
-            // Tất cả đã xử lý xong
-            if (details.All(d => closedStatuses.Contains(d.Status)))
-            {
-                return details.Any(d => d.Status == BorrowStatus.ReturnedLate)
-                    ? BorrowStatus.ReturnedLate
-                    : BorrowStatus.Returned;
-            }
+            if (details.Any(d => d.Status == BorrowStatus.Lost))
+                return BorrowStatus.Lost;
 
-            // Có ít nhất 1 Overdue
+            if (details.Any(d => d.Status == BorrowStatus.Damaged))
+                return BorrowStatus.Damaged;
+
             if (details.Any(d => d.Status == BorrowStatus.Overdue))
                 return BorrowStatus.Overdue;
 
-            return BorrowStatus.Borrowing;
+            if (details.Any(d => d.Status == BorrowStatus.Borrowing))
+                return BorrowStatus.Borrowing;
+
+            if (details.Any(d => d.Status == BorrowStatus.ReturnedLate))
+                return BorrowStatus.ReturnedLate;
+
+            return BorrowStatus.Returned;
         }
     }
 }

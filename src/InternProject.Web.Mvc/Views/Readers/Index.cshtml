@@ -61,6 +61,7 @@
                 <option value="expired">Hết hạn</option>
                 <option value="locked">Đã khóa</option>
             </select>
+
         </div>
     </div>
 
@@ -99,19 +100,22 @@
             <form id="ReaderCreateForm" class="p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h4 class="fw-bold m-0">Thêm Độc giả</h4>
-                    <button type="button" class="btn-close border-0" data-bs-dismiss="modal"><i class="fas fa-window-close"></i></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
+                        <i class="fas fa-times text-muted"></i>
+                    </button>
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">Họ tên</label>
+                        <label class="form-label text-muted small fw-bold">Họ và tên: <span class="text-danger">*</span></label>
                         <input type="text" name="FullName" class="form-control" required>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">Ngày sinh</label>
+                        <label class="form-label text-muted small fw-bold">Ngày sinh: <span class="text-danger">*</span></label>
                         <input type="date" name="DateOfBirth" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">Giới tính</label>
+                        <label class="form-label text-muted small fw-bold">Giới tính: <span class="text-danger">*</span></label>
                         <select name="Gender" class="form-control">
                             <option value="Nam">Nam</option>
                             <option value="Nữ">Nữ</option>
@@ -119,19 +123,19 @@
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">Số điện thoại</label>
+                        <label class="form-label text-muted small fw-bold">Số điện thoại: <span class="text-danger">*</span></label>
                         <input type="text" name="PhoneNumber" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">Email</label>
+                        <label class="form-label text-muted small fw-bold">Email:<span class="text-danger">*</span></label>
                         <input type="email" name="Email" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">CCCD/CMND</label>
+                        <label class="form-label text-muted small fw-bold">CCCD/CMND: <span class="text-danger">*</span></label>
                         <input type="text" name="IdCard" class="form-control">
                     </div>
                     <div class="col-md-12 mb-3">
-                        <label class="form-label text-muted small fw-bold">Địa chỉ</label>
+                        <label class="form-label text-muted small fw-bold">Địa chỉ:</label>
                         <input type="text" name="Address" class="form-control">
                     </div>
                     @* <div class="col-md-4 mb-3">
@@ -139,12 +143,12 @@
                         <input type="text" name="CardNumber" class="form-control" required>
                     </div> *@
                     <div class="col-md-4 mb-3">
-                        <label class="form-label text-muted small fw-bold">Ngày cấp thẻ</label>
+                        <label class="form-label text-muted small fw-bold">Ngày cấp thẻ: <span class="text-danger">*</span></label>
                         <input type="date" name="CardIssuedDate" class="form-control"
                                value="@DateTime.Now.ToString("yyyy-MM-dd")">
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label class="form-label text-muted small fw-bold">Ngày hết hạn</label>
+                        <label class="form-label text-muted small fw-bold">Ngày hết hạn: <span class="text-danger">*</span></label>
                         <input type="date" name="CardExpiryDate" class="form-control">
                     </div>
                 </div>

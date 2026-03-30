@@ -1,0 +1,106 @@
+﻿@{
+    ViewBag.Title = "Quản lý Phí Phạt";
+    ViewBag.CurrentPageName = "Fines"; 
+}
+
+<style>
+    .fine-page {
+        padding: 32px;
+        background: #f4f6f9;
+        min-height: 100vh;
+    }
+
+    .table-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        padding: 24px;
+    }
+
+    /* Badge trạng thái phạt */
+    .badge-unpaid {
+        background: #fee2e2;
+        color: #dc2626;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .badge-paid {
+        background: #dcfce7;
+        color: #16a34a;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    /* Nút thu tiền */
+    .btn-pay {
+        background: #2563eb;
+        color: white;
+        border-radius: 8px;
+        padding: 6px 16px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        border: none;
+        transition: 0.2s;
+    }
+
+        .btn-pay:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .btn-pay:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+</style>
+
+<div class="fine-page">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1" style="color: #1a1a2e;font-weight: 700">Quản lý Phí Phạt</h4>
+            <p class="text-muted m-0">Theo dõi và thu tiền phạt sách hỏng, mất sách.</p>
+        </div>
+    </div>
+
+    <div class="d-flex gap-3 mb-4">
+        <select id="StatusFilter" class="form-select" style="width: 200px; border-radius: 10px;">
+            <option value="">Tất cả trạng thái</option>
+            <option value="Unpaid" selected>Chưa đóng (Unpaid)</option>
+            <option value="Paid">Đã đóng (Paid)</option>
+        </select>
+        <button class="btn btn-primary px-4" id="BtnFilter" style="border-radius: 10px;">
+            <i class="fas fa-filter me-2"></i> Lọc
+        </button>
+    </div>
+
+    <div class="table-card">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr class="text-muted text-uppercase" style="font-size: 0.8rem;">
+                    <th>Mã CT Phiếu</th>
+                    <th>Tên sách</th>
+                    <th>Lý do phạt</th>
+                    <th class="text-end">Số tiền (VNĐ)</th>
+                    <th class="text-center">Ngày tạo</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-center">Ngày đóng</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="FineTableBody">
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">Đang tải dữ liệu...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/view-resources/Views/Fines/Index.js" asp-append-version="true"></script>
+}

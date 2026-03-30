@@ -12,7 +12,7 @@ namespace InternProject.Library.Fine
     {
         Task<FineDto> GetAsync(EntityDto<int> input);
         Task<List<FineDto>> GetListAsync(FineInput input);
-        Task PayAsync(FinePayInput input);   // Đánh dấu đã trả tiền phạt
-        Task DeleteAsync(int id);
+        //Task PayAsync(FinePayInput input);   
+        //Task DeleteAsync(int id);
     }
 }

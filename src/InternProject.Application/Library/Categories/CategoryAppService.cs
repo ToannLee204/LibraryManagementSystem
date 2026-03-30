@@ -1,9 +1,11 @@
 ﻿using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using Abp.Authorization;
+using Abp.Collections.Extensions;
 using Abp.Domain.Repositories;
 using InternProject.Library.Authors.Dto;
 using InternProject.Library.Categories.Dto;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -26,35 +28,41 @@ namespace InternProject.Library.Categories
 
         public async Task<CategoryDto> GetAsync(EntityDto<int> input)
         {
-            var category= await _categoryRepository.GetAsync(input.Id);
-            return new CategoryDto
-            {
-                Id = category.Id,
-                Name = category.Name,
-                Description = category.Description
-            };
+            return await _categoryRepository.GetAll()
+                .Where( x => x.Id == input.Id )
+                .Select(x => new CategoryDto
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    Description = x.Description
+                }).FirstOrDefaultAsync();
         }
 
         public async Task<List<CategoryDto>> GetListAsync(CategoryInput input)
         {
-            var categories = await _categoryRepository.GetAllListAsync();
 
-            if (!string.IsNullOrEmpty(input.Search))
+            var query =
+                from c in _categoryRepository.GetAll()
+                join bc in _bookCategoryRepository.GetAll()
+                    on c.Id equals bc.CategoryId into books
+                select new CategoryDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Description = c.Description,
+                    BookCount = books.Count()
+                };
+
+            if (!string.IsNullOrWhiteSpace(input.Search))
             {
-                categories = categories
-                    .Where(a => a.Name.Contains(input.Search))
-                    .ToList();
+                query = query.Where(a =>
+                    EF.Functions.Collate(
+                        a.Name,
+                        "SQL_Latin1_General_CP1_CI_AI"
+                    ).Contains(input.Search));
             }
 
-            var bookCategories = await _bookCategoryRepository.GetAllListAsync();
-
-            return categories.Select(a => new CategoryDto
-            {
-                Id = a.Id,
-                Name = a.Name,
-                Description = a.Description,
-                BookCount = bookCategories.Count(bc => bc.CategoryId == a.Id)
-            }).ToList();
+            return await query.ToListAsync();
         }
 
         [AbpAuthorize]
@@ -81,11 +89,7 @@ namespace InternProject.Library.Categories
         [AbpAuthorize]
         public async Task DeleteAsync(int id)
         {
-            // Xóa BookCategory liên quan
-            var bookCategories = await _bookCategoryRepository
-                .GetAllListAsync(bc => bc.CategoryId == id);
-            foreach (var bc in bookCategories)
-                await _bookCategoryRepository.DeleteAsync(bc);
+            await _bookCategoryRepository.DeleteAsync(bc => bc.CategoryId == id);
 
             await _categoryRepository.DeleteAsync(id);
         }

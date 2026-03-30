@@ -141,7 +141,7 @@
         var id = parseInt($(this).data('id'));
         var name = $(this).data('name');
         abp.message.confirm(
-            `Xóa nhà xuất bản "${name}" sẽ xóa theo:\n- Tất cả sách của nhà xuất bản\n- Tất cả thể loại liên quan đến sách\n- Tất cả đặt sách trước liên quan`,
+            `Xóa nhà xuất bản "${name}" sẽ xóa theo:\n- Tất cả sách của nhà xuất bản\n- Tất cả thể loại liên quan đến sách`,
             'Xác nhận xóa',
             function (isConfirmed) {
                 if (isConfirmed) {
@@ -155,14 +155,15 @@
     });
 
     // Tìm kiếm
-    $('#SearchButton').on('click', function () {
-        loadPublishers($('#SearchInput').val());
-    });
-    $('#SearchInput').on('keypress', function (e) {
-        if (e.which === 13) loadPublishers($(this).val());
-    });
+    let searchTimeout;
     $('#SearchInput').on('input', function () {
-        if ($(this).val() === '') loadPublishers('');
+        clearTimeout(searchTimeout);
+
+        var value = $(this).val();
+
+        searchTimeout = setTimeout(function () {
+            loadPublishers(value);
+        }, 300);
     });
 
     abp.event.on('app.publisherUpdated', function () {

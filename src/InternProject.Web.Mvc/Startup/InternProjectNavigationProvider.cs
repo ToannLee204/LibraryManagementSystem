@@ -154,19 +154,19 @@ public class InternProjectNavigationProvider : NavigationProvider
                 //    )
                     .AddItem(new MenuItemDefinition(
                         "Books",
-                        new FixedLocalizableString("1. Quản lý Sách"),
+                        new FixedLocalizableString("    Quản lý Sách"),
                         url: "Books", 
                         icon: "fas fa-book"
                     ))
                     .AddItem(new MenuItemDefinition(
                         "Readers",
-                        new FixedLocalizableString("2. Quản lý Độc giả"),
+                        new FixedLocalizableString("    Quản lý Độc giả"),
                         url: "Readers",
                         icon: "fas fa-users"
                     ))
                     .AddItem(new MenuItemDefinition(
                         "BorrowTickets",
-                        new FixedLocalizableString("3. Phiếu Mượn - Trả"),
+                        new FixedLocalizableString("    Phiếu Mượn - Trả"),
                         url: "BorrowTickets",
                         icon: "fas fa-clipboard-list"
                     ))
@@ -181,32 +181,47 @@ public class InternProjectNavigationProvider : NavigationProvider
                 //    )
                     .AddItem(new MenuItemDefinition(
                         "Authors",
-                        new FixedLocalizableString("Tác giả"),
+                        new FixedLocalizableString("    Tác giả"),
                         url: "Authors",
                         icon: "fas fa-user-edit"
                     ))
                     .AddItem(new MenuItemDefinition(
                         "Categories",
-                        new FixedLocalizableString("Thể loại"),
+                        new FixedLocalizableString("    Thể loại"),
                         url: "Categories",
                         icon: "fas fa-tags"
                     ))
                     .AddItem(new MenuItemDefinition(
                         "Publishers",
-                        new FixedLocalizableString("Nhà xuất bản"),
+                        new FixedLocalizableString("    Nhà xuất bản"),
                         url: "Publishers",
                         icon: "fas fa-building"
                     ))
-
+                    .AddItem(new MenuItemDefinition(
+                        "Fines",
+                        new FixedLocalizableString("Quản lý phí phạt"), 
+                        url: "Fines", 
+                        icon: "fas fa-money-bill-wave"
+                    ))
                     .AddItem(new MenuItemDefinition(
                         "ReaderPortal",
                         new FixedLocalizableString("Trang của tôi"),
-                        url: "ReaderPortal",
-                        icon: "fas fa-user",
-                        requiresAuthentication: true
-                    )
-           
-                ); 
+                        url: "/ReaderPortal",
+                        icon: "fas fa-user"
+                    ))
+                    .AddItem(new MenuItemDefinition(
+                        "ReaderBook", 
+                        new FixedLocalizableString("Tất cả sách"), 
+                        url: "/ReaderBook",
+                        icon: "fas fa-book-open" 
+                    ))
+                    .AddItem(new MenuItemDefinition(
+                        "Notifications",
+                        new FixedLocalizableString("Thông báo"),
+                        url: "/Notifications",
+                        icon: "fas fa-bell"
+                    ))
+                    ; 
     }
 
     private static ILocalizableString L(string name)

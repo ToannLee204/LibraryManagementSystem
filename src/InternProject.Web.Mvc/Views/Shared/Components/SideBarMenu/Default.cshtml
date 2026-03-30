@@ -1,29 +1,31 @@
 ﻿@using InternProject.Web.Views.Shared.Components.SideBarMenu
 @model SideBarMenuViewModel
-@{ 
+@{
     var orderedMenuItems = Model.MainMenu.Items.Where(x => x.IsVisible).ToList();
+
+    // Khai báo mảng ở ngoài vòng lặp để tối ưu (không bị tạo lại nhiều lần)
+    var readerOnlyMenus = new[] { "ReaderPortal", "ReaderBook", "Notifications" };
+    var allowedReaderMenus = new[] { "HomePage", "ReaderPortal", "ReaderBook", "Notifications" };
 }
 
 <nav class="mt-2">
     <ul class="nav nav-pills nav-sidebar flex-column nav-flat" data-widget="treeview" role="menu" data-accordion="false">
-        @{
-            // foreach (var item in orderedMenuItems)
-            // {
-            //     @await Html.PartialAsync("Components/SideBarMenu/_MenuItem", item)
-            // }
-            @foreach (var item in orderedMenuItems)
+        @foreach (var item in orderedMenuItems)
+        {
+            // 1. Admin: Ẩn những trang dành riêng cho Reader (ReaderPortal, ReaderBook...)
+            if (User.IsInRole("Admin") && readerOnlyMenus.Contains(item.Name))
             {
-                // 1. Admin: Thấy mọi thứ trừ những cái dành riêng cho Reader
-                if (User.IsInRole("Admin") && (item.Name == "ReaderPortal" ))
-                    continue;
-
-                // 2. Reader: CHỈ thấy những cái tên nằm trong danh sách cho phép
-                var allowedReaderMenus = new[] { "ReaderPortal",  "HomePage" };
-                if (User.IsInRole("Reader") && !allowedReaderMenus.Contains(item.Name))
-                    continue;
-
-                @await Html.PartialAsync("Components/SideBarMenu/_MenuItem", item)
+                continue;
             }
+
+            // 2. Reader: CHỈ được thấy những trang cho phép trong danh sách allowedReaderMenus
+            if (User.IsInRole("Reader") && !allowedReaderMenus.Contains(item.Name))
+            {
+                continue;
+            }
+
+            // 3. Render menu item nếu qua được các điều kiện trên
+            @await Html.PartialAsync("Components/SideBarMenu/_MenuItem", item)
         }
     </ul>
 </nav>

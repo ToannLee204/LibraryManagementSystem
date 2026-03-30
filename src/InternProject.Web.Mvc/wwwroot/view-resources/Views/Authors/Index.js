@@ -137,7 +137,7 @@
         var name = $(this).data('name');
 
         abp.message.confirm(
-            `Xóa tác giả "${name}" sẽ xóa theo:\n- Tất cả sách của tác giả\n- Tất cả thể loại liên quan\n- Tất cả đặt sách trước liên quan`,
+            `Xóa tác giả "${name}" sẽ xóa theo:\n- Tất cả sách của tác giả\n- Tất cả thể loại liên quan`,
             'Xác nhận xóa',
             function (isConfirmed) {
                 if (isConfirmed) {

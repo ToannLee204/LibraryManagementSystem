@@ -156,16 +156,16 @@
     });
 
     // Tìm kiếm
-    $('#SearchButton').on('click', function () {
-        loadCategories($('#SearchInput').val());
-    });
-    $('#SearchInput').on('keypress', function (e) {
-        if (e.which === 13) loadCategories($(this).val());
-    });
+    let searchTimeout;
     $('#SearchInput').on('input', function () {
-        if ($(this).val() === '') loadCategories('');
-    });
+        clearTimeout(searchTimeout);
 
+        var value = $(this).val();
+
+        searchTimeout = setTimeout(function () {
+            loadCategories(value);
+        }, 300);
+    });
     // Reload sau cập nhật
     abp.event.on('app.categoryUpdated', function () {
         loadCategories();

@@ -2,8 +2,10 @@
 using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
 using Abp.UI;
 using InternProject.Library.BorrowTickets.Dto;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -73,44 +75,57 @@ namespace InternProject.Library.BorrowTickets
         // GET LIST
         public async Task<List<BorrowTicketDto>> GetListAsync(BorrowTicketInput input)
         {
-            var tickets = await _borrowTicketRepository.GetAllListAsync();
-            var readers = await _readerRepository.GetAllListAsync();
-            var details = await _borrowTicketDetailRepository.GetAllListAsync();
-            var books = await _bookRepository.GetAllListAsync();
-
-            if (!string.IsNullOrEmpty(input.Search))
-            {
-                var searchNormalized = RemoveDiacritics(input.Search.ToLower());
-                var matchedReaderIds = readers
-                    .Where(r => RemoveDiacritics(r.FullName.ToLower()).Contains(searchNormalized)
-                             || r.CardNumber.Contains(input.Search))
-                    .Select(r => r.Id)
-                    .ToList();
-                tickets = tickets
-                    .Where(t => matchedReaderIds.Contains(t.ReaderId))
-                    .ToList();
-            }
+            var query = _borrowTicketRepository.GetAll();
 
             if (!string.IsNullOrEmpty(input.Status))
-                tickets = tickets.Where(t => t.Status == input.Status).ToList();
+                query = query.Where(x => x.Status == input.Status);
 
             if (input.ReaderId.HasValue)
-                tickets = tickets.Where(t => t.ReaderId == input.ReaderId.Value).ToList();
+                query = query.Where(x => x.ReaderId == input.ReaderId);
 
             if (input.FromDate.HasValue)
-                tickets = tickets
-                    .Where(t => t.BorrowDate.Date >= input.FromDate.Value.Date)
-                    .ToList();
+                query = query.Where(x => x.BorrowDate >= input.FromDate.Value);
 
             if (input.ToDate.HasValue)
-                tickets = tickets
-                    .Where(t => t.BorrowDate.Date <= input.ToDate.Value.Date)
-                    .ToList();
+                query = query.Where(x => x.BorrowDate <= input.ToDate.Value);
+
+            var tickets = await query.ToListAsync();
+
+            var ticketIds = tickets.Select(x => x.Id).ToList();
+            var readerIds = tickets.Select(x => x.ReaderId).Distinct().ToList();
+
+            var readers = await _readerRepository.GetAllListAsync(r => readerIds.Contains(r.Id));
+            var readerDict = readers.ToDictionary(x => x.Id);
+
+            var details = await _borrowTicketDetailRepository
+                .GetAllListAsync(d => ticketIds.Contains(d.BorrowTicketId));
+
+            var bookIds = details.Select(x => x.BookId).Distinct().ToList();
+            var books = await _bookRepository.GetAllListAsync(b => bookIds.Contains(b.Id));
+            var bookDict = books.ToDictionary(x => x.Id);
 
             return tickets.Select(t =>
             {
-                var reader = readers.FirstOrDefault(r => r.Id == t.ReaderId);
-                var ticketDetails = details.Where(d => d.BorrowTicketId == t.Id).ToList();
+                readerDict.TryGetValue(t.ReaderId, out var reader);
+
+                var ticketDetails = details
+                    .Where(d => d.BorrowTicketId == t.Id)
+                    .Select(d =>
+                    {
+                        bookDict.TryGetValue(d.BookId, out var book);
+
+                        return new BorrowTicketDetailDto
+                        {
+                            Id = d.Id,
+                            BorrowTicketId = d.BorrowTicketId,
+                            BookId = d.BookId,
+                            BookTitle = book?.Title,
+                            BookCover = book?.CoverImage,
+                            Quantity = d.Quantity,
+                            ReturnDate = d.ReturnDate,
+                            Status = d.Status
+                        };
+                    }).ToList();
 
                 return new BorrowTicketDto
                 {
@@ -122,17 +137,7 @@ namespace InternProject.Library.BorrowTickets
                     DueDate = t.DueDate,
                     Status = t.Status,
                     Note = t.Note,
-                    Details = ticketDetails.Select(d => new BorrowTicketDetailDto
-                    {
-                        Id = d.Id,
-                        BorrowTicketId = d.BorrowTicketId,
-                        BookId = d.BookId,
-                        BookTitle = books.FirstOrDefault(b => b.Id == d.BookId)?.Title,
-                        BookCover = books.FirstOrDefault(b => b.Id == d.BookId)?.CoverImage,
-                        Quantity = d.Quantity,
-                        ReturnDate = d.ReturnDate,
-                        Status = d.Status
-                    }).ToList()
+                    Details = ticketDetails
                 };
             }).ToList();
         }
@@ -141,47 +146,56 @@ namespace InternProject.Library.BorrowTickets
         [AbpAuthorize]
         public async Task CreateAsync(BorrowTicketCreateInput input)
         {
+            // validate input
             if (input.Details == null || !input.Details.Any())
                 throw new UserFriendlyException("Phiếu mượn phải có ít nhất 1 cuốn sách!");
 
             var reader = await _readerRepository.GetAsync(input.ReaderId);
+
             if (!reader.IsActive)
                 throw new UserFriendlyException("Thẻ đã bị khóa!");
+
             if (reader.CardExpiryDate.Date < DateTime.Now.Date)
                 throw new UserFriendlyException("Thẻ độc giả đã hết hạn!");
 
-            var duplicateBook = input.Details
-                .GroupBy(d => d.BookId)
-                .FirstOrDefault(g => g.Count() > 1);
-            if (duplicateBook != null)
+            if (input.Details.Select(x => x.BookId).Distinct().Count() != input.Details.Count)
                 throw new UserFriendlyException("Không thể mượn 2 cuốn sách giống nhau!");
 
             var totalQuantity = input.Details.Sum(d => d.Quantity);
+
             if (totalQuantity > 5)
                 throw new UserFriendlyException("Tổng số sách mượn không được quá 5 cuốn!");
 
-            var currentTickets = await _borrowTicketRepository
-                .GetAllListAsync(t => t.ReaderId == input.ReaderId
-                                   && (t.Status == BorrowStatus.Borrowing
-                                    || t.Status == BorrowStatus.Overdue));
+            // get phieeus muownj
+            var currentTickets = await _borrowTicketRepository.GetAllListAsync(t =>
+                t.ReaderId == input.ReaderId &&
+                (t.Status == BorrowStatus.Borrowing ||
+                 t.Status == BorrowStatus.Overdue));
 
-            var allDetails = await _borrowTicketDetailRepository.GetAllListAsync();
-            var activeBorrowDetails = allDetails
-                .Where(d => currentTickets.Any(t => t.Id == d.BorrowTicketId)
-                         && d.Status != BorrowStatus.Returned
-                         && d.Status != BorrowStatus.ReturnedLate
-                         && d.Status != BorrowStatus.Damaged
-                         && d.Status != BorrowStatus.Lost)
-                .ToList();
+            var ticketIds = currentTickets.Select(t => t.Id).ToList();
+
+            // details
+            var activeBorrowDetails =
+                await _borrowTicketDetailRepository.GetAllListAsync(d =>
+                    ticketIds.Contains(d.BorrowTicketId) &&
+                    d.Status != BorrowStatus.Returned &&
+                    d.Status != BorrowStatus.ReturnedLate &&
+                    d.Status != BorrowStatus.Damaged &&
+                    d.Status != BorrowStatus.Lost);
 
             var currentBorrowingCount = activeBorrowDetails.Sum(d => d.Quantity);
+
             if (currentBorrowingCount + totalQuantity > 5)
                 throw new UserFriendlyException(
                     $"Độc giả đang mượn {currentBorrowingCount} cuốn, " +
                     $"chỉ được mượn thêm tối đa {5 - currentBorrowingCount} cuốn!");
 
-            var currentBorrowingBookIds = activeBorrowDetails.Select(d => d.BookId).ToList();
+            // check sachs
+            var currentBorrowingBookIds =
+                activeBorrowDetails.Select(d => d.BookId).ToList();
+
             var bookIds = input.Details.Select(d => d.BookId).ToList();
+
             var books = await _bookRepository.GetAllListAsync(b => bookIds.Contains(b.Id));
             var bookDict = books.ToDictionary(b => b.Id);
 
@@ -189,12 +203,17 @@ namespace InternProject.Library.BorrowTickets
             {
                 if (!bookDict.TryGetValue(detail.BookId, out var book))
                     throw new UserFriendlyException("Không tìm thấy sách!");
+
                 if (currentBorrowingBookIds.Contains(detail.BookId))
-                    throw new UserFriendlyException($"Độc giả đang mượn cuốn '{book.Title}' rồi!");
+                    throw new UserFriendlyException(
+                        $"Độc giả đang mượn cuốn '{book.Title}' rồi!");
+
                 if (book.TotalBooks < detail.Quantity)
-                    throw new UserFriendlyException($"Sách '{book.Title}' không đủ số lượng!");
+                    throw new UserFriendlyException(
+                        $"Sách '{book.Title}' không đủ số lượng!");
             }
 
+            // taoj phieeus
             var ticket = new BorrowTicket
             {
                 ReaderId = input.ReaderId,
@@ -206,6 +225,7 @@ namespace InternProject.Library.BorrowTickets
 
             var ticketId = await _borrowTicketRepository.InsertAndGetIdAsync(ticket);
 
+            // taoj detail vaf update so luong sach
             foreach (var detail in input.Details)
             {
                 await _borrowTicketDetailRepository.InsertAsync(new BorrowTicketDetail
@@ -218,14 +238,17 @@ namespace InternProject.Library.BorrowTickets
 
                 var book = bookDict[detail.BookId];
                 book.TotalBooks -= detail.Quantity;
-                await _bookRepository.UpdateAsync(book);
             }
+
+            // thong bao
             await _notificationRepository.InsertAsync(new Notification
             {
                 ReaderId = input.ReaderId,
                 Type = "Success",
                 Title = "Mượn sách thành công",
-                Content = $"Admin vừa xác nhận cho bạn mượn sách. Mã phiếu: #{ticketId}. Hạn trả là {input.DueDate:dd/MM/yyyy}.",
+                Content =
+                    $"Admin vừa xác nhận cho bạn mượn sách. " +
+                    $"Mã phiếu: #{ticketId}. Hạn trả là {input.DueDate:dd/MM/yyyy}.",
                 IsRead = false,
                 CreatedDate = DateTime.Now
             });
@@ -269,11 +292,34 @@ namespace InternProject.Library.BorrowTickets
                 ticket.Note = input.Note;
 
             await _borrowTicketRepository.UpdateAsync(ticket);
-            string notiTitle = ticket.Status == BorrowStatus.ReturnedLate ? "Trả sách trễ hạn" : "Trả sách thành công";
-            string notiType = ticket.Status == BorrowStatus.ReturnedLate ? "Warning" : "Success";
-            string notiContent = ticket.Status == BorrowStatus.ReturnedLate
-                ? $"Phiếu mượn #{ticket.Id} đã được trả nhưng bị TRỄ HẠN. Vui lòng chú ý thời gian mượn lần sau."
-                : $"Cảm ơn bạn! Phiếu mượn #{ticket.Id} đã hoàn tất trả sách thành công.";
+            string notiTitle = "";
+            string notiType = "";
+            string notiContent = "";
+
+            switch (ticket.Status)
+            {
+                case BorrowStatus.Returned:
+                    notiTitle = "Trả sách thành công";
+                    notiType = "Success";
+                    notiContent = $"Cảm ơn bạn! Phiếu mượn #{ticket.Id} đã hoàn tất trả sách thành công.";
+                    break;
+                case BorrowStatus.ReturnedLate:
+                    notiTitle = "Trả sách trễ hạn";
+                    notiType = "Warning";
+                    notiContent = $"Phiếu mượn #{ticket.Id} đã được trả nhưng bị TRỄ HẠN. Vui lòng chú ý thời gian mượn lần sau.";
+                    break;
+                case BorrowStatus.Damaged:
+                case BorrowStatus.Lost:
+                    notiTitle = "Phiếu mượn có vi phạm";
+                    notiType = "Danger";
+                    notiContent = $"Phiếu mượn #{ticket.Id} đã đóng nhưng có sách bị Hỏng hoặc Mất. Vui lòng kiểm tra lại các khoản phạt.";
+                    break;
+                default:
+                    notiTitle = "Cập nhật phiếu mượn";
+                    notiType = "Info";
+                    notiContent = $"Phiếu mượn #{ticket.Id} đã được cập nhật.";
+                    break;
+            }
 
             await _notificationRepository.InsertAsync(new Notification
             {

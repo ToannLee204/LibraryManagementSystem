@@ -20,5 +20,6 @@ namespace InternProject.Library.Books
         Task UpdateTotalBooksAsync(BookUpdateTotalBooksInput input);  // Cập nhật số lượng
         Task DeleteAsync(int id);
         Task RemoveCoverAsync(int id);
+
     }
 }

@@ -193,7 +193,7 @@
         var id = parseInt($(this).data('id'));
         var name = $(this).data('name');
         abp.message.confirm(
-            `Xóa độc giả "${name}" sẽ xóa theo:\n- Tất cả phiếu mượn/trả\n- Tất cả chi tiết phiếu mượn\n- Tất cả tiền phạt liên quan\n- Tất cả đặt sách trước\n- Tất cả thông báo`,
+            `Xóa độc giả "${name}" sẽ xóa theo:\n- Tất cả phiếu mượn/trả\n- Tất cả chi tiết phiếu mượn\n- Tất cả tiền phạt liên quan\n- Tất cả thông báo`,
             'Xác nhận xóa',
             function (isConfirmed) {
                 if (isConfirmed) {

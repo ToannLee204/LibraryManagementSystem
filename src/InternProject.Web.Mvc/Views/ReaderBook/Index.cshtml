@@ -1,0 +1,262 @@
+﻿@using InternProject.Library.Books.Dto
+@using InternProject.Library.Categories.Dto
+@model List<BookDto>
+@{
+    ViewData["Title"] = "Tất cả sách";
+    var categories = ViewBag.Categories as List<CategoryDto>;
+    var input = ViewBag.Input as BookInput;
+    ViewBag.CurrentPageName = "ReaderBook";
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+@section Styles {
+    <style>
+        .category-scroll-container {
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            scroll-behavior: smooth;
+        }
+
+            .category-scroll-container::-webkit-scrollbar {
+                display: none;
+            }
+
+        .scroll-arrow {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+        }
+
+
+        .card-book {
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-radius: 12px;
+        }
+
+            .card-book:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+            }
+
+        .book-cover-img {
+            width: 120px;
+            height: 192px; /* 120 * 1.6 */
+            object-fit: cover;
+            border-radius: 6px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin: 0 auto;
+        }
+
+        .category-badge {
+            background-color: #d35400;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border-radius: 20px;
+            padding: 4px 10px;
+            text-transform: uppercase;
+        }
+
+        .popover {
+            max-width: 700px !important;
+            width: max-content;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-radius: 15px;
+        }
+
+        .popover-header {
+            background-color: #f8fafc;
+            font-weight: bold;
+            color: #1a1a2e;
+            border-bottom: 1px solid #f1f5f9;
+            border-radius: 15px 15px 0 0;
+            padding: 10px 15px;
+        }
+
+        .popover-cover-img {
+            width: 160px !important;
+            height: 256px !important;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .popover-description {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 5;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: #4b5563;
+            text-align: justify;
+        }
+    </style>
+}
+
+<div class="archive-container px-4 py-3 bg-white w-100">
+    <div class="mb-4 border-bottom pb-3">
+        <h2 class="fw-bold text-dark mb-1" style="font-family: 'Playfair Display', serif;">Thư viện sách</h2>
+        <p class="text-muted small">Khám phá không gian tri thức dành riêng cho bạn</p>
+    </div>
+
+    <form id="frmBookFilter" method="get" action="/ReaderBook/Index">
+        <input type="hidden" id="CategoryId" name="CategoryId" value="@input.CategoryId" />
+
+        <div class="row mb-4 align-items-center">
+            <div class="col-md-4 mb-3 mb-md-0">
+                <div class="input-group shadow-sm rounded-pill overflow-hidden border">
+                    <span class="input-group-text bg-white border-0 text-muted px-3">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" id="search-input" class="form-control border-0 px-2 bg-white"
+                           placeholder="Tìm nhanh sách, tác giả...">
+                </div>
+            </div>
+
+            <div class="col-md-8 d-flex justify-content-md-end">
+                <div class="d-flex align-items-center bg-light rounded-pill p-1 shadow-sm" style="max-width: 750px; width: 100%;">
+
+                    <button type="button" id="btn-scroll-left" class="btn btn-white bg-white rounded-circle shadow-sm scroll-arrow flex-shrink-0">
+                        <i class="fas fa-chevron-left text-muted small"></i>
+                    </button>
+
+                    <div id="category-container" class="category-scroll-container flex-grow-1 d-flex gap-2 px-2">
+                        <button type="button" data-id=""
+                                class="btn btn-category rounded-pill px-3 py-1 flex-shrink-0 small @(!input.CategoryId.HasValue ? "btn-primary" : "text-muted")">
+                            Tất cả
+                        </button>
+
+                        @if (categories != null)
+                        {
+                            foreach (var cat in categories)
+                            {
+                                <button type="button" data-id="@cat.Id"
+                                        class="btn btn-category rounded-pill px-3 py-1 flex-shrink-0 small @(input.CategoryId == cat.Id ? "btn-primary" : "text-muted")">
+                                    @cat.Name
+                                </button>
+                            }
+                        }
+                    </div>
+
+                    <button type="button" id="btn-scroll-right" class="btn btn-white bg-white rounded-circle shadow-sm scroll-arrow flex-shrink-0">
+                        <i class="fas fa-chevron-right text-muted small"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-4 mb-5" id="book-grid">
+        @if (!Model.Any())
+        {
+            <div class="col-12 text-center py-5"><p class="text-muted">Không tìm thấy sách nào.</p></div>
+        }
+        @foreach (var book in Model)
+        {
+            var categoryList = book.CategoryNames != null ? string.Join(", ", book.CategoryNames) : "---";
+            var safeDesc = !string.IsNullOrEmpty(book.Description) ? book.Description.Replace("'", "&#39;") : "Chưa có mô tả.";
+
+            var popoverHtml = $@"
+                <div class='d-flex gap-3' style='width: 550px;'>
+                <img src='{book.CoverImage}' class='popover-cover-img'>
+                <div style='flex: 1;'>
+                <div style='font-size: 0.95rem; line-height: 1.8;'>
+                <div><strong>Tác giả:</strong> {book.AuthorName}</div>
+                <div><strong>NXB:</strong> {book.PublisherName}</div>
+                <div><strong>Thể loại:</strong> {categoryList}</div>
+                <div class='text-success mt-1'><strong>Hiện có:</strong> <span class='badge bg-success'>{book.TotalBooks}</span> cuốn</div>
+                </div>
+                <div class='popover-description'><strong>Mô tả:</strong> {safeDesc}</div>
+                </div>
+                </div>";
+
+            <div class="col book-item">
+                <div class="card h-100 card-book shadow-sm p-2"
+                     data-bs-toggle="popover" data-bs-trigger="hover" data-bs-placement="right"
+                     data-bs-html="true" data-bs-content="@popoverHtml"
+                     title="<i class='fas fa-info-circle me-1'></i> @book.Title">
+
+                    <div class="text-center pt-2">
+                        <img src="@book.CoverImage" class="book-cover-img" alt="@book.Title">
+                    </div>
+
+                    <div class="card-body text-center d-flex flex-column p-2 mt-2">
+                        <div class="text-warning mb-1" style="font-size: 0.7rem;">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <h6 class="card-title fw-bold text-truncate book-title small mb-1" title="@book.Title">@book.Title</h6>
+                        <p class="card-text text-muted mb-2 book-author" style="font-size: 0.75rem;">@book.AuthorName</p>
+
+                        <div class="mt-auto d-flex flex-wrap justify-content-center gap-1">
+                            @if (book.CategoryNames != null)
+                            {
+                                foreach (var catName in book.CategoryNames.Take(2))
+                                {
+                                    <span class="badge category-badge">@catName</span>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            const _$form = $('#frmBookFilter');
+            const scrollContainer = $('#category-container');
+            const scrollAmount = 200;
+
+            function initPopovers() {
+                var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+                popoverTriggerList.map(function (el) {
+                    return new bootstrap.Popover(el, { sanitize: false, container: 'body' });
+                });
+            }
+            initPopovers();
+
+            var savedPos = sessionStorage.getItem('categoryScrollPos');
+            if (savedPos) scrollContainer.scrollLeft(savedPos);
+
+            // Xử lý bấm Thể loại
+            $('.btn-category').click(function () {
+                sessionStorage.setItem('categoryScrollPos', scrollContainer.scrollLeft());
+                $('#CategoryId').val($(this).attr('data-id'));
+                _$form.submit();
+            });
+
+            // Live Search 
+            $('#search-input').on('input', function () {
+                var keyword = $(this).val().toLowerCase().trim();
+                $('.book-item').each(function () {
+                    var title = $(this).find('.book-title').text().toLowerCase();
+                    var author = $(this).find('.book-author').text().toLowerCase();
+                    $(this).toggle(title.includes(keyword) || author.includes(keyword));
+                });
+            }).on('keypress', e => { if(e.which === 13) e.preventDefault(); });
+
+            // Mũi tên trượt
+            $('#btn-scroll-left').click(() => {
+                scrollContainer.animate({ scrollLeft: '-=' + scrollAmount }, 200);
+                setTimeout(() => sessionStorage.setItem('categoryScrollPos', scrollContainer.scrollLeft()), 250);
+            });
+            $('#btn-scroll-right').click(() => {
+                scrollContainer.animate({ scrollLeft: '+=' + scrollAmount }, 200);
+                setTimeout(() => sessionStorage.setItem('categoryScrollPos', scrollContainer.scrollLeft()), 250);
+            });
+        });
+    </script>
+}

@@ -10,8 +10,10 @@
         switch (status) {
             case 'Borrowing': return '<span class="badge-borrowing">Đang mượn</span>';
             case 'Returned': return '<span class="badge-returned">Đã trả</span>';
-            case 'ReturnedLate': return '<span class="badge-returnedlate">Trả muộn</span>'; 
+            case 'ReturnedLate': return '<span class="badge-returnedlate">Trả muộn</span>';
             case 'Overdue': return '<span class="badge-overdue">Quá hạn</span>';
+            case 'Damaged': return '<span class="badge-damaged">Hỏng sách</span>';
+            case 'Lost': return '<span class="badge-lost">Mất sách</span>';
             default: return status;
         }
     }
@@ -30,8 +32,15 @@
                 status: $('#StatusFilter').val(),
                 fromDate: $('#FromDate').val() || null,
                 toDate: $('#ToDate').val() || null,
-                skipCount: 0
+                skipCount: 0,
+                
             }).done(function (result) {
+                var sortValue = $('#SortFilter').val();
+                result.sort(function (a, b) {
+                    var dateA = new Date(a.borrowDate).getTime();
+                    var dateB = new Date(b.borrowDate).getTime();
+                    return sortValue === 'desc' ? (dateB - dateA) : (dateA - dateB);
+                });
                 _allTickets = result;
                 _currentPage = 1;
                 renderTable();
@@ -64,7 +73,7 @@
                     <td>${ticket.cardNumber || '---'}</td>
                     <td>${formatDate(ticket.borrowDate)}</td>
                     <td>${formatDate(ticket.dueDate)}</td>
-                    <td class="text-center fw-bold">${ticket.details ? ticket.details.reduce((sum, d) => sum + d.quantity, 0) : 0}</td>
+                    <td class="fw-bold">${ticket.details ? ticket.details.reduce((sum, d) => sum + d.quantity, 0) : 0}</td>
                     <td>${getStatusBadge(ticket.status)}</td>
                     <td>
                         <div class="d-flex align-items-center gap-1">
@@ -139,13 +148,21 @@
         });
     });
 
-    // Trả toàn bộ
+    // Trả toàn bộ 
     $(document).on('click', '.return-ticket', function () {
         var id = parseInt($(this).data('id'));
-        abp.message.confirm('Trả toàn bộ sách trong phiếu này?', 'Xác nhận', function (isConfirmed) {
-            if (isConfirmed) {
+        Swal.fire({
+            title: 'Xác nhận trả sách',
+            text: 'Bạn có chắc chắn muốn trả toàn bộ sách trong phiếu này?',
+            icon: 'question', 
+            showCancelButton: true,
+            confirmButtonColor: '#2563eb', 
+            confirmButtonText: 'Có, trả sách',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
                 _borrowTicketService.return({ id: id }).done(function () {
-                    loadTickets();
+                    loadTickets(); 
                     abp.notify.success('Trả sách thành công!');
                 });
             }
@@ -175,7 +192,7 @@
     $('#SearchInput').on('input', function () { if ($(this).val() === '') loadTickets(''); });
 
     // Lọc
-    $('#StatusFilter, #FromDate, #ToDate').on('change', function () {
+    $('#StatusFilter, #FromDate, #ToDate, #SortFilter').on('change', function () {
         loadTickets($('#SearchInput').val());
     });
 
