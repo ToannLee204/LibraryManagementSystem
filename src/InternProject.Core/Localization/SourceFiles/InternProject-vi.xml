@@ -1,0 +1,328 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<localizationDictionary culture="vi">
+	<texts>
+		<!-- ================= AUTHOR PAGE ================= -->
+		<text name="AuthorManagementTitle" value="Quản lý tác giả" />
+		<text name="AuthorManagementDescription" value="Danh sách tất cả các tác giả hiện có trong thư viện." />
+		<text name="AddNewAuthor" value="Thêm tác giả mới" />
+		<text name="SearchAuthorPlaceholder" value="Tìm theo tên tác giả..." />
+		<text name="AuthorName" value="Tên tác giả" />
+		<text name="AuthorBiography" value="Tiểu sử" />
+		<text name="BookCount" value="Số lượng đầu sách" />
+		<text name="Actions" value="Thao tác" />
+		<text name="LoadingData" value="Đang tải..." />
+		<text name="CreateAuthorTitle" value="Thêm Tác giả" />
+		<text name="AuthorNameLabel" value="Tên tác giả" />
+		<text name="AuthorDescriptionLabel" value="Tiểu sử" />
+		<text name="Cancel" value="Hủy" />
+		<text name="Save" value="Lưu lại" />
+		<text name="EditAuthor" value="Cập nhật Tác giả" />
+		<text name="Note" value="Ghi chú" />
+		<text name="Update" value="Cập nhật" />
+		<text name="NoAuthors" value="Không có tác giả nào." />
+		<text name="NoBiography" value="Chưa có tiểu sử" />
+		<text name="Books" value="sách" />
+		<text name="Edit" value="Sửa" />
+		<text name="Delete" value="Xóa" />
+		<text name="ShowingAuthors" value="Hiển thị {0} - {1} trong số {2} tác giả" />
+		<text name="AuthorAdded" value="Đã thêm tác giả!" />
+		<text name="AuthorDeleteWarningMessage" value="Xóa tác giả &quot;{0}&quot; sẽ xóa theo:&#10;- Tất cả sách của tác giả&#10;- Tất cả thể loại liên quan" />
+		<text name="ConfirmDelete" value="Xác nhận xóa" />
+		<text name="AuthorDeleted" value="Đã xóa tác giả!" />
+		<text name="SuccessfullyUpdated" value="Đã cập nhật!" />
+
+
+		<text name="CategoryManagement" value="Quản lý Thể loại" />
+		<text name="ManageBookCategories" value="Quản lý thể loại sách" />
+		<text name="BookCategoriesListDescription" value="Danh sách tất cả các thể loại sách hiện có trong thư viện." />
+		<text name="AddNewCategory" value="Thêm thể loại mới" />
+		<text name="SearchByCategoryName" value="Tìm theo tên thể loại..." />
+		<text name="CategoryName" value="Tên thể loại" />
+		<text name="Description" value="Mô tả" />
+		<text name="Loading" value="Đang tải..." />
+		<text name="AddCategory" value="Thêm Thể loại" />
+		<text name="CategoryDescriptionPlaceholder" value="Mô tả ngắn về thể loại..." />
+		<text name="UpdateCategory" value="Cập nhật Thể loại" />
+		<text name="NoCategories" value="Không có thể loại nào." />
+		<text name="NoDescription" value="Chưa có mô tả" />
+		<text name="ShowingCategories" value="Hiển thị {0} - {1} trong số {2} thể loại" />
+		<text name="CategoryAdded" value="Đã thêm thể loại!" />
+		<text name="CategoryDeleteWarningMessage" value="Xóa thể loại &quot;{0}&quot; sẽ xóa theo:&#10;- Tất cả liên kết sách thuộc thể loại này" />
+
+
+		<text name="PublisherManagement" value="Quản lý Nhà xuất bản" />
+		<text name="PublisherListDescription" value="Danh sách tất cả các nhà xuất bản hiện có trong thư viện." />
+		<text name="AddNewPublisher" value="Thêm nhà xuất bản mới" />
+		<text name="SearchByPublisherName" value="Tìm theo tên nhà xuất bản..." />
+		<text name="PublisherName" value="Tên nhà xuất bản" />
+		<text name="PhoneNumber" value="Số điện thoại" />
+		<text name="Address" value="Địa chỉ" />
+		<text name="AddPublisher" value="Thêm Nhà xuất bản" />
+		<text name="PhoneNumberPlaceholder" value="Số điện thoại ..." />
+		<text name="AddressPlaceholder" value="Địa chỉ trụ sở..." />
+		<text name="UpdatePublisher" value="Cập nhật NXB" />
+		<text name="NoPublishers" value="Không có nhà xuất bản nào." />
+		<text name="NotAvailable" value="Chưa có" />
+		<text name="ShowingPublishers" value="Hiển thị {0} - {1} trong số {2} nhà xuất bản" />
+		<text name="PublisherAdded" value="Đã thêm nhà xuất bản!" />
+		<text name="PublisherDeleteWarningMessage" value="Xóa nhà xuất bản &quot;{0}&quot; sẽ xóa theo:&#10;- Tất cả sách của nhà xuất bản&#10;- Tất cả thể loại liên quan đến sách" />
+		
+		<!--Reader-->
+		<text name="ReaderManagement" value="Quản lý Độc giả" />
+		<text name="ReaderListDescription" value="Danh sách tất cả độc giả hiện có trong thư viện." />
+		<text name="AddNewReader" value="Thêm độc giả mới" />
+		<text name="SearchByReaderInfo" value="Tìm theo tên độc giả, số thẻ..." />
+		<text name="All" value="Tất cả" />
+		<text name="Active" value="Hoạt động" />
+		<text name="Expired" value="Hết hạn" />
+		<text name="Locked" value="Đã khóa" />
+		<text name="Reader" value="Độc giả" />
+		<text name="CardNumber" value="Số thẻ" />
+		<text name="CardExpiry" value="Hạn thẻ" />
+		<text name="Status" value="Trạng thái" />
+		<text name="AddReader" value="Thêm Độc giả" />
+		<text name="FullName" value="Họ và tên" />
+		<text name="DateOfBirth" value="Ngày sinh" />
+		<text name="Gender" value="Giới tính" />
+		<text name="Male" value="Nam" />
+		<text name="Female" value="Nữ" />
+		<text name="Other" value="Khác" />
+		<text name="IdCard" value="CCCD/CMND" />
+		<text name="CardIssuedDate" value="Ngày cấp thẻ" />
+		<text name="CardExpiryDate" value="Ngày hết hạn" />
+		<text name="RenewCard" value="Gia hạn thẻ" />
+		<text name="CurrentInfo" value="THÔNG TIN HIỆN TẠI" />
+		<text name="RegistrationDate" value="Ngày đăng ký" />
+		<text name="CurrentExpiry" value="Hạn hiện tại" />
+		<text name="ExtendBy" value="Gia hạn thêm" />
+		<text name="Months" value="tháng" />
+		<text name="Days" value="ngày" />
+		<text name="NewExpiryDate" value="Ngày hết hạn mới" />
+		<text name="ExpiresOn" value="Hết hạn vào:" />
+		<text name="Renew" value="Gia hạn" />
+		<text name="UpdateInformation" value="Cập nhật thông tin" />
+		<text name="NoReaders" value="Không có độc giả nào." />
+		<text name="LessThanOneDayLeft" value="Còn &lt;1 ngày" />
+		<text name="DaysLeft" value="Còn {0} ngày" />
+		<text name="ShowingReaders" value="Hiển thị {0} - {1} trong số {2} độc giả" />
+		<text name="EditInformation" value="Sửa thông tin" />
+		<text name="LockCard" value="Khóa thẻ" />
+		<text name="UnlockCard" value="Mở thẻ" />
+		<text name="ConfirmLockCard" value="Khóa thẻ độc giả này?" />
+		<text name="ConfirmUnlockCard" value="Mở thẻ độc giả này?" />
+		<text name="Confirm" value="Xác nhận" />
+		<text name="CardLockedSuccessfully" value="Đã khóa thẻ!" />
+		<text name="CardUnlockedSuccessfully" value="Đã mở thẻ!" />
+		<text name="ReaderAdded" value="Đã thêm độc giả!" />
+		<text name="ReaderDeleteWarningMessage" value="Xóa độc giả &quot;{0}&quot; sẽ xóa theo:&#10;- Tất cả phiếu mượn/trả&#10;- Tất cả chi tiết phiếu mượn&#10;- Tất cả tiền phạt liên quan&#10;- Tất cả thông báo" />
+		<text name="CardRenewedSuccessfully" value="Gia hạn thẻ thành công!" />
+		
+		<!--Books-->
+		<text name="BookManagement" value="Quản lý Sách" />
+		<text name="BookListDescription" value="Danh sách tất cả các sách hiện có trong thư viện." />
+		<text name="AddNewBook" value="Thêm sách mới" />
+		<text name="SearchByBookInfo" value="Tìm theo tên, ISBN..." />
+		<text name="AllAuthors" value="Tất cả tác giả" />
+		<text name="AllPublishers" value="Tất cả NXB" />
+		<text name="AllCategories" value="Tất cả thể loại" />
+		<text name="Book" value="Sách" />
+		<text name="Author" value="Tác giả" />
+		<text name="Publisher" value="NXB" />
+		<text name="Category" value="Thể loại" />
+		<text name="PublishYear" value="Năm XB" />
+		<text name="Quantity" value="Số lượng" />
+		<text name="AddBook" value="Thêm Sách mới" />
+		<text name="BookTitle" value="Tên sách" />
+		<text name="SelectAuthor" value="-- Chọn tác giả --" />
+		<text name="SelectPublisher" value="-- Chọn NXB --" />
+		<text name="BarcodePlaceholder" value="Mã vạch..." />
+		<text name="CoverImage" value="Ảnh bìa" />
+		<text name="UpdateBook" value="Cập nhật Sách" />
+		<text name="CurrentQuantity" value="Hiện có" />
+		<text name="AddMoreQuantity" value="Nhập thêm" />
+		<text name="QuantityExample" value="VD: 20, -5" />
+		<text name="SearchCategoryPlaceholder" value="-- Chọn hoặc gõ tìm thể loại --" />
+		<text name="RemoveCover" value="Gỡ ảnh bìa" />
+		<text name="NoBooks" value="Không có sách nào." />
+		<text name="Copies" value="cuốn" />
+		<text name="NoBookDescription" value="Chưa có mô tả cho cuốn sách này." />
+		<text name="ShowingBooks" value="Hiển thị {0} - {1} trong số {2} sách" />
+		<text name="BookAdded" value="Đã thêm sách!" />
+		<text name="BookDeleteWarningMessage" value="Xóa sách &quot;{0}&quot; sẽ xóa theo:&#10;- Tất cả thể loại liên quan" />
+		<text name="ConfirmRemoveCover" value="Gỡ ảnh bìa sách này?" />
+		<text name="CoverRemoved" value="Đã gỡ ảnh bìa!" />
+		<text name="TotalAfterUpdate" value="=&gt; Tổng sau cập nhật:" />
+		<!--Phieu muon tra-->
+		<text name="BorrowTicketManagement" value="Quản lý Phiếu mượn" />
+		<text name="BorrowTicketListDescription" value="Danh sách tất cả các phiếu mượn sách trong thư viện." />
+		<text name="CreateBorrowTicket" value="Tạo phiếu mượn" />
+		<text name="SearchByReaderOrCard" value="Tìm theo tên, số thẻ..." />
+		<text name="Borrowing" value="Đang mượn" />
+		<text name="Returned" value="Đã trả" />
+		<text name="ReturnedLate" value="Trả muộn" />
+		<text name="Overdue" value="Quá hạn" />
+		<text name="Damaged" value="Hỏng sách" />
+		<text name="Lost" value="Mất sách" />
+		<text name="FromDate" value="Từ ngày" />
+		<text name="ToDate" value="Đến ngày" />
+		<text name="Newest" value="Mới nhất" />
+		<text name="Oldest" value="Cũ nhất" />
+		<text name="BorrowDate" value="Ngày mượn" />
+		<text name="DueDate" value="Hạn trả" />
+		<text name="BookQuantity" value="Số sách" />
+		<text name="BorrowTicketDetail" value="Chi tiết Phiếu mượn" />
+		<text name="BookList" value="Danh sách sách" />
+		<text name="ReturnDate" value="Ngày trả" />
+		<text name="DeletedBook" value="[Sách đã bị xóa]" />
+		<text name="ReturnThisBook" value="Trả cuốn này" />
+		<text name="ReportDamaged" value="Báo hỏng" />
+		<text name="ReportLost" value="Báo mất" />
+		<text name="Close" value="Đóng" />
+		<text name="ReturnAll" value="Trả tất cả" />
+		<text name="SelectReader" value="-- Chọn độc giả --" />
+		<text name="SearchBookName" value="Tìm theo tên sách..." />
+		<text name="SelectBook" value="-- Chọn sách --" />
+		<text name="AddBookTitle" value="Thêm sách" />
+		<text name="NoBooksAdded" value="Chưa có sách nào" />
+		<text name="CreateTicket" value="Tạo phiếu" />
+		<text name="QuantityAbbr" value="SL" />
+
+		<text name="NoBorrowTickets" value="Không có phiếu mượn nào." />
+		<text name="ShowingTickets" value="Hiển thị {0} - {1} trong số {2} phiếu" />
+		<text name="ViewDetail" value="Xem chi tiết" />
+		<text name="ReturnBookAction" value="Trả sách" />
+		<text name="ConfirmReturnBook" value="Xác nhận trả sách" />
+		<text name="ConfirmReturnAllBooks" value="Bạn có chắc chắn muốn trả toàn bộ sách trong phiếu này?" />
+		<text name="YesReturn" value="Có, trả sách" />
+		<text name="SuccessfullyReturned" value="Trả sách thành công!" />
+		<text name="BorrowTicketDeleteWarningMessage" value="Xóa phiếu mượn này sẽ xóa theo:&#10;- Tất cả chi tiết phiếu mượn&#10;- Tất cả tiền phạt liên quan" />
+		<text name="AutoLoadInfo" value="Đã tự động tải thông tin độc giả và sách đặt trước vào form!" />
+		<text name="ConfirmReturnThisBook" value="Bạn có chắc chắn muốn trả cuốn sách này?" />
+		<text name="ReportDamagedConfirmTitle" value="Báo hỏng sách &quot;{0}&quot;?" />
+		<text name="EnterFineAmount" value="Nhập số tiền phạt (VNĐ):" />
+		<text name="InvalidFineAmount" value="Vui lòng nhập số tiền phạt hợp lệ!" />
+		<text name="ReportDamagedSuccess" value="Đã báo hỏng sách &quot;{0}&quot;, tiền phạt: {1} VNĐ" />
+		<text name="ReportLostConfirmTitle" value="Báo mất sách &quot;{0}&quot;?" />
+		<text name="ReportLostSuccess" value="Đã báo mất sách &quot;{0}&quot;, tiền phạt: {1} VNĐ" />
+		<text name="ConfirmReturnAllPrompt" value="Trả toàn bộ sách trong phiếu này?" />
+		<text name="AvailableCopies" value="còn {0}" />
+		<text name="PleaseSelectBook" value="Vui lòng chọn sách!" />
+		<text name="QuantityGreaterThanZero" value="Số lượng phải lớn hơn 0!" />
+		<text name="OnlyBooksLeft" value="Sách chỉ còn {0} cuốn!" />
+		<text name="BookAlreadyAdded" value="Sách này đã được thêm!" />
+		<text name="PleaseSelectReader" value="Vui lòng chọn độc giả!" />
+		<text name="PleaseSelectDueDate" value="Vui lòng chọn hạn trả!" />
+		<text name="PleaseAddAtLeastOneBook" value="Vui lòng thêm ít nhất 1 cuốn sách!" />
+		<text name="TicketCreatedSuccessfully" value="Tạo phiếu mượn thành công!" />
+		
+		<!--Navbar-->
+		<text name="Menu_Books" value="Quản lý Sách" />
+		<text name="Menu_Readers" value="Quản lý Độc giả" />
+		<text name="Menu_BorrowTickets" value="Phiếu Mượn - Trả" />
+		<text name="Menu_Authors" value="Tác giả" />
+		<text name="Menu_Categories" value="Thể loại" />
+		<text name="Menu_Publishers" value="Nhà xuất bản" />
+		<text name="Menu_Fines" value="Quản lý phí phạt" />
+		<text name="Menu_ReaderPortal" value="Trang của tôi" />
+		<text name="Menu_ReaderBook" value="Tất cả sách" />
+		<text name="Menu_ReaderFines" value="Khoản phạt của tôi" />
+		<text name="Menu_Notifications" value="Thông báo" />
+		<text name="HomePage" value="Bảng điều khiển" />
+		<text name="About" value="Giới thiệu" />
+		<text name="Notifications" value="Thông báo" />
+		<text name="ViewAllNotifications" value="Xem tất cả thông báo" />
+		<text name="LibraryManagement" value="Quản lý thư viện" />
+		
+		<!--Dashboard-->
+		<text name="Dashboard" value="Dashboard" />
+		<text name="LibrarySystemOverview" value="Tổng quan hệ thống thư viện" />
+		<text name="TotalBooksRemaining" value="Tổng số sách còn lại" />
+		<text name="TotalReadersCount" value="Tổng độc giả" />
+		<text name="CurrentlyBorrowing" value="Đang mượn" />
+		<text name="BorrowsByMonth" value="Lượt mượn theo tháng" />
+		<text name="BooksByCategory" value="Sách theo thể loại" />
+		<text name="Top5MostBorrowedBooks" value="Top 5 sách mượn nhiều nhất" />
+		<text name="RecentActivities" value="Hoạt động gần đây" />
+		<text name="OverdueTickets" value="Phiếu quá hạn" />
+		<text name="ExpiringCards" value="Thẻ sắp hết hạn" />
+		<text name="LowStockBooks" value="Sách sắp hết" />
+		<text name="BorrowTicketCount" value="Số phiếu mượn" />
+		<text name="NoData" value="Chưa có dữ liệu" />
+		<text name="TimesBorrowed" value="{0} lượt" />
+		<text name="NoActivities" value="Chưa có hoạt động" />
+		<text name="NoOverdueTickets" value="Không có phiếu quá hạn" />
+		<text name="CopiesAbbr" value="cuốn" />
+		<text name="ExpiryDateAbbr" value="Hạn:" />
+		<text name="DaysOverdue" value="+{0} ngày" />
+		<text name="NoExpiringCards" value="Không có thẻ sắp hết hạn" />
+		<text name="NoLowStockBooks" value="Không có sách sắp hết" />
+		<text name="RemainingAmount" value="Còn {0}" />
+		<!--Fines-->
+		<text name="FineManagement" value="Quản lý Phí Phạt" />
+		<text name="FineManagementDescription" value="Theo dõi và thu tiền phạt sách hỏng, mất sách." />
+		<text name="AllStatuses" value="Tất cả trạng thái" />
+		<text name="UnpaidStatus" value="Chưa đóng (Unpaid)" />
+		<text name="PaidStatus" value="Đã đóng (Paid)" />
+		<text name="Filter" value="Lọc" />
+		<text name="TicketDetailId" value="Mã CT Phiếu" />
+		<text name="FineReason" value="Lý do phạt" />
+		<text name="AmountVND" value="Số tiền (VNĐ)" />
+		<text name="CreatedDate" value="Ngày tạo" />
+		<text name="PaidDate" value="Ngày đóng" />
+		<text name="NoFineData" value="Không có dữ liệu tiền phạt." />
+		<text name="CollectMoney" value="Thu tiền" />
+		<text name="Collected" value="Đã thu" />
+		<text name="Unpaid" value="Chưa đóng" />
+		<text name="Paid" value="Đã đóng" />
+		<text name="ConfirmPaymentAmount" value="Xác nhận độc giả đã thanh toán khoản phạt {0}?" />
+		<text name="ConfirmPayment" value="Xác nhận thu tiền" />
+		<text name="SuccessfullyCollected" value="Đã cập nhật trạng thái thu tiền thành công!" />
+		
+		<!--Thong bao-->
+		<text name="MyNotifications" value="Thông báo của tôi" />
+		<text name="MarkAllAsRead" value="Đánh dấu tất cả là đã đọc" />
+		<text name="LoadingNotifications" value="Đang tải danh sách thông báo..." />
+		<text name="LoadMoreNotifications" value="Xem thêm thông báo cũ" />
+		<text name="NoNotifications" value="Bạn không có thông báo nào" />
+		<text name="ConfirmMarkAllRead" value="Bạn có chắc muốn đánh dấu tất cả thông báo là đã đọc không?" />
+		<text name="SuccessfullyMarkedAllRead" value="Đã đánh dấu tất cả là đã đọc!" />
+		
+		
+		<!--reader UI-->
+		<text name="HelloReader" value="Xin chào, {0}!" />
+		<text name="ReaderPortalTitle" value="Cổng thông tin độc giả thư viện" />
+		<text name="ReaderCardInfo" value="Thông tin thẻ độc giả" />
+		<text name="ReaderNameLabel" value="Họ tên:" />
+		<text name="CardNumberLabel" value="Số thẻ:" />
+		<text name="PhoneLabel" value="Số điện thoại:" />
+		<text name="EmailLabel" value="Email:" />
+		<text name="CardIssuedDateLabel" value="Ngày cấp thẻ:" />
+		<text name="CardExpiryDateLabel" value="Ngày hết hạn:" />
+		<text name="CardStatusLabel" value="Trạng thái thẻ:" />
+		<text name="MyBorrowTickets" value="Phiếu mượn của tôi" />
+		<text name="ViewDetails" value="Chi tiết" />
+		<text name="NoBooksFound" value="Không tìm thấy sách nào" />
+		<text name="RemainingBooksCount" value="Còn {0} cuốn" />
+
+		<text name="AllBooks" value="Tất cả sách" />
+		<text name="BookLibrary" value="Thư viện sách" />
+		<text name="BookLibraryDescription" value="Khám phá không gian tri thức dành riêng cho bạn" />
+		<text name="QuickSearchPlaceholder" value="Tìm nhanh sách, tác giả..." />
+		
+		<!--reader fine-->
+		<text name="MyFines" value="Khoản phạt của tôi" />
+		<text name="MoMoPaymentSuccess" value="Đã thanh toán thành công qua Ví MoMo!" />
+		<text name="MoMoPaymentFailed" value="Thanh toán thất bại hoặc đã bị hủy!" />
+		<text name="ViolationHistory" value="Lịch sử vi phạm" />
+		<text name="PayWithMoMo" value="Thanh toán MoMo ({0} đ)" />
+		<text name="NoOutstandingDebt" value="Không có dư nợ" />
+		<text name="RecordedDate" value="Ngày ghi nhận" />
+		<text name="Reason" value="Lý do" />
+		<text name="NoViolationHistory" value="Bạn chưa có lịch sử vi phạm nào." />
+		<text name="PaidOn" value="Đã đóng ({0})" />
+		<text name="ConnectingToMoMo" value="Đang kết nối MoMo..." />
+		<text name="MoMoPaymentBtn" value="Thanh toán MoMo" />
+		<text name="MoMoTransactionError" value="Lỗi tạo giao dịch MoMo!" />
+		<text name="ServerError" value="Lỗi kết nối máy chủ!" />
+	</texts>
+</localizationDictionary>

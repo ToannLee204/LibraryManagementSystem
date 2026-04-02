@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var l = abp.localization.getSource('InternProject');
     var _categoryService = abp.services.app.category;
     var _$body = $('#CategoryTableBody');
     var _$form = $('#CategoryCreateForm');
@@ -36,7 +37,7 @@
             _$body.append(`
                 <tr>
                     <td colspan="4" class="text-center py-4 text-muted">
-                        Không có thể loại nào.
+                        ${l('NoCategories')}
                     </td>
                 </tr>`);
             $('#PaginationInfo').hide();
@@ -58,17 +59,17 @@
                             <span class="category-name">${category.name}</span>
                         </div>
                     </td>
-                    <td class="category-desc">${category.description || '<span class="text-muted fst-italic">Chưa có mô tả</span>'}</td>
+                    <td class="category-desc">${category.description || `<span class="text-muted fst-italic">${l('NoDescription')}</span>`}</td>
                     <td>
                         <span class="book-count-badge">
-                            ${(category.bookCount || 0).toLocaleString()} sách
+                            ${(category.bookCount || 0).toLocaleString()} ${l('Books')}
                         </span>
                     </td>
                     <td class="d-flex align-items-center gap-2">
-                        <button class="action-btn edit-category" data-id="${category.id}" title="Sửa">
+                        <button class="action-btn edit-category" data-id="${category.id}" title="${l('Edit')}">
                             <i class="fas fa-pencil-alt"></i>
                         </button>
-                        <button class="action-btn delete-category" data-id="${category.id}" data-name="${category.name}" title="Xóa">
+                        <button class="action-btn delete-category" data-id="${category.id}" data-name="${category.name}" title="${l('Delete')}">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -84,7 +85,7 @@
         var totalPages = Math.ceil(total / _pageSize);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(`Hiển thị ${start + 1} - ${end} trong số ${total} thể loại`);
+        $('#PaginationText').text(abp.utils.formatString(l('ShowingCategories'), start + 1, end, total));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -120,7 +121,7 @@
             bootstrap.Modal.getInstance($('#CategoryCreateModal')[0]).hide();
             _$form[0].reset();
             loadCategories();
-            abp.notify.success('Đã thêm thể loại!');
+            abp.notify.success(l('CategoryAdded'));
         });
     });
 
@@ -142,13 +143,13 @@
         var id = parseInt($(this).data('id'));
         var name = $(this).data('name');
         abp.message.confirm(
-            `Xóa thể loại "${name}" sẽ xóa theo:\n- Tất cả liên kết sách thuộc thể loại này`,
-            'Xác nhận xóa',
+            abp.utils.formatString(l('CategoryDeleteWarningMessage'), name),
+            l('ConfirmDelete'),
             function (isConfirmed) {
                 if (isConfirmed) {
                     _categoryService.delete(id).done(function () {
                         loadCategories();
-                        abp.notify.warn('Đã xóa!');
+                        abp.notify.warn(l('SuccessfullyDeleted'));
                     });
                 }
             }

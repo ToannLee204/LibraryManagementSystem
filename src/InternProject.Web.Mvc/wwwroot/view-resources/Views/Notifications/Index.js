@@ -1,6 +1,9 @@
 ﻿(function () {
     $(function () {
         var _notiService = abp.services.app.notification;
+        // Khai báo nguồn Localization
+        var l = abp.localization.getSource('InternProject');
+
         var skipCount = 0;
         var maxResultCount = 10;
         var isLoading = false;
@@ -15,7 +18,7 @@
                 $container.html(`
                     <div class="loading-state text-center p-5">
                         <i class="fas fa-circle-notch fa-spin fa-3x text-primary"></i>
-                        <p class="mt-3 text-muted">Đang tải danh sách thông báo...</p>
+                        <p class="mt-3 text-muted">${l('LoadingNotifications')}</p>
                     </div>
                 `);
             }
@@ -33,7 +36,7 @@
                 if (items.length === 0 && !isLoadMore) {
                     $container.html(`
                         <div class="p-5 text-center text-muted">
-                            <h4><i class="fas fa-ghost mb-3 d-block fa-2x"></i>Bạn không có thông báo nào</h4>
+                            <h4><i class="fas fa-ghost mb-3 d-block fa-2x"></i>${l('NoNotifications')}</h4>
                         </div>`);
                     $('#BtnLoadMore').hide();
                     return;
@@ -80,7 +83,7 @@
 
         // Click xem thêm
         $('#BtnLoadMore').click(function () {
-            skipCount += maxResultCount; 
+            skipCount += maxResultCount;
             renderNotifications(true);
         });
 
@@ -101,8 +104,8 @@
             e.preventDefault();
 
             abp.message.confirm(
-                "Bạn có chắc muốn đánh dấu tất cả thông báo là đã đọc không?",
-                "Xác nhận",
+                l('ConfirmMarkAllRead'),
+                l('Confirm'),
                 function (isConfirmed) {
                     if (isConfirmed) {
                         abp.ui.setBusy($('#FullNotificationList'));
@@ -111,9 +114,9 @@
                             $('.noti-full-item').removeClass('unread');
                             $('.noti-full-item h5').removeClass('font-weight-bold');
                             $('.notification-count').text('0').hide();
-                            $('.btn-read-noti').removeClass('bg-light'); 
+                            $('.btn-read-noti').removeClass('bg-light');
 
-                            abp.notify.success("Đã đánh dấu tất cả là đã đọc!");
+                            abp.notify.success(l('SuccessfullyMarkedAllRead'));
 
                         }).always(function () {
                             abp.ui.clearBusy($('#FullNotificationList'));

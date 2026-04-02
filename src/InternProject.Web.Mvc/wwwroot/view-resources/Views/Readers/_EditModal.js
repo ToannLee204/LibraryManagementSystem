@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var L = abp.localization.getSource('InternProject');
     var _readerService = abp.services.app.reader;
     var gender = $('#GenderSelect').data('gender');
     $('#GenderSelect').val(gender);
@@ -20,7 +21,7 @@
         };
 
         _readerService.updateInfo(input).done(function () {
-            abp.notify.success('Cập nhật thành công!');
+            abp.notify.success(L('SuccessfullyUpdated'));
             $('#ReaderEditModal').modal('hide');
             abp.event.trigger('app.readerUpdated');
         });

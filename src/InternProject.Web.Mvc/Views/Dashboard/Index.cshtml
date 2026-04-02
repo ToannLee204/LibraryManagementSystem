@@ -1,6 +1,6 @@
 ﻿@using InternProject.Web.Startup
 @{
-    ViewBag.Title = "Dashboard";
+    ViewBag.Title = L("Dashboard");
 }
 
 <style>
@@ -156,20 +156,18 @@
 </style>
 
 <div class="dashboard">
-    <!-- Header -->
     <div class="mb-4">
-        <h2 style="font-size: 1.6rem; font-weight: 700; color: #1a1a2e; margin: 0;">Dashboard</h2>
-        <p style="color: #6b7280; font-size: 0.9rem; margin: 4px 0 0;">Tổng quan hệ thống thư viện</p>
+        <h2 style="font-size: 1.6rem; font-weight: 700; color: #1a1a2e; margin: 0;">@L("Dashboard")</h2>
+        <p style="color: #6b7280; font-size: 0.9rem; margin: 4px 0 0;">@L("LibrarySystemOverview")</p>
     </div>
 
-    <!-- Stat Cards -->
     <div class="row g-3 mb-4">
         <div class="col-md-3">
             <div class="stat-card">
                 <div class="stat-icon blue"><i class="fas fa-book"></i></div>
                 <div>
                     <div class="stat-value" id="TotalBooks">--</div>
-                    <div class="stat-label">Tổng số sách còn lại</div>
+                    <div class="stat-label">@L("TotalBooksRemaining")</div>
                 </div>
             </div>
         </div>
@@ -178,7 +176,7 @@
                 <div class="stat-icon green"><i class="fas fa-users"></i></div>
                 <div>
                     <div class="stat-value" id="TotalReaders">--</div>
-                    <div class="stat-label">Tổng độc giả</div>
+                    <div class="stat-label">@L("TotalReadersCount")</div>
                 </div>
             </div>
         </div>
@@ -187,7 +185,7 @@
                 <div class="stat-icon yellow"><i class="fas fa-book-open"></i></div>
                 <div>
                     <div class="stat-value" id="TotalBorrowing">--</div>
-                    <div class="stat-label">Đang mượn</div>
+                    <div class="stat-label">@L("CurrentlyBorrowing")</div>
                 </div>
             </div>
         </div>
@@ -196,50 +194,47 @@
                 <div class="stat-icon red"><i class="fas fa-exclamation-circle"></i></div>
                 <div>
                     <div class="stat-value" id="TotalOverdue">--</div>
-                    <div class="stat-label">Quá hạn</div>
+                    <div class="stat-label">@L("Overdue")</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Biểu đồ -->
     <div class="row g-3 mb-4">
         <div class="col-md-8">
             <div class="section-card">
-                <div class="section-title">Lượt mượn theo tháng</div>
+                <div class="section-title">@L("BorrowsByMonth")</div>
                 <canvas id="BorrowByMonthChart" height="100"></canvas>
             </div>
         </div>
         <div class="col-md-4">
             <div class="section-card">
-                <div class="section-title">Sách theo thể loại</div>
+                <div class="section-title">@L("BooksByCategory")</div>
                 <canvas id="BookByCategoryChart"></canvas>
             </div>
         </div>
     </div>
 
-    <!-- Top sách + Hoạt động gần đây -->
     <div class="row g-3 mb-4">
         <div class="col-md-5">
             <div class="section-card">
-                <div class="section-title">Top 5 sách mượn nhiều nhất</div>
+                <div class="section-title">@L("Top5MostBorrowedBooks")</div>
                 <div id="TopBooksList"></div>
             </div>
         </div>
         <div class="col-md-7">
             <div class="section-card">
-                <div class="section-title">Hoạt động gần đây</div>
+                <div class="section-title">@L("RecentActivities")</div>
                 <div id="RecentActivitiesList"></div>
             </div>
         </div>
     </div>
 
-    <!-- Danh sách cần xử lý -->
     <div class="row g-3">
         <div class="col-md-4">
             <div class="section-card">
                 <div class="section-title text-danger">
-                    <i class="fas fa-exclamation-circle me-1"></i> Phiếu quá hạn
+                    <i class="fas fa-exclamation-circle me-1"></i> @L("OverdueTickets")
                 </div>
                 <div id="OverdueTicketsList"></div>
             </div>
@@ -247,7 +242,7 @@
         <div class="col-md-4">
             <div class="section-card">
                 <div class="section-title text-warning">
-                    <i class="fas fa-clock me-1"></i> Thẻ sắp hết hạn
+                    <i class="fas fa-clock me-1"></i> @L("ExpiringCards")
                 </div>
                 <div id="ExpiringReadersList"></div>
             </div>
@@ -255,7 +250,7 @@
         <div class="col-md-4">
             <div class="section-card">
                 <div class="section-title text-danger">
-                    <i class="fas fa-battery-quarter me-1"></i> Sách sắp hết
+                    <i class="fas fa-battery-quarter me-1"></i> @L("LowStockBooks")
                 </div>
                 <div id="LowStockBooksList"></div>
             </div>

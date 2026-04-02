@@ -1,6 +1,7 @@
 ﻿(function ($) {
     var _borrowTicketService = abp.services.app.borrowTicket;
     var _bookService = abp.services.app.book;
+    var l = abp.localization.getSource('InternProject');
 
     function formatDate(dateStr) {
         if (!dateStr) return '---';
@@ -10,12 +11,12 @@
 
     function getStatusBadge(status) {
         switch (status) {
-            case 'Borrowing': return '<span class="badge-borrowing">Đang mượn</span>';
-            case 'Returned': return '<span class="badge-returned">Đã trả</span>';
-            case 'ReturnedLate': return '<span class="badge-returnedlate">Trả muộn</span>';
-            case 'Overdue': return '<span class="badge-overdue">Quá hạn</span>';
-            case 'Damaged': return '<span class="badge-damaged">Hỏng sách</span>';
-            case 'Lost': return '<span class="badge-lost">Mất sách</span>';
+            case 'Borrowing': return `<span class="badge-borrowing">${l('Borrowing')}</span>`;
+            case 'Returned': return `<span class="badge-returned">${l('Returned')}</span>`;
+            case 'ReturnedLate': return `<span class="badge-returnedlate">${l('ReturnedLate')}</span>`;
+            case 'Overdue': return `<span class="badge-overdue">${l('Overdue')}</span>`;
+            case 'Damaged': return `<span class="badge-damaged">${l('Damaged')}</span>`;
+            case 'Lost': return `<span class="badge-lost">${l('Lost')}</span>`;
             default: return status;
         }
     }
@@ -28,7 +29,7 @@
             var $body = $('#TicketTableBody').empty();
 
             if (tickets.length === 0) {
-                $body.append(`<tr><td colspan="5" class="text-center text-muted fst-italic">Chưa có phiếu mượn nào</td></tr>`);
+                $body.append(`<tr><td colspan="5" class="text-center text-muted fst-italic">${l('NoBorrowTickets')}</td></tr>`);
                 return;
             }
 
@@ -47,7 +48,7 @@
                         <td>
                             <button class="btn btn-sm btn-outline-primary border-0 view-ticket"
                                     data-id="${ticket.id}">
-                                <i class="fas fa-eye"></i> Chi tiết
+                                <i class="fas fa-eye"></i> ${l('ViewDetails')}
                             </button>
                         </td>
                     </tr>`);
@@ -78,7 +79,7 @@
             var $list = $('#BookList').empty();
 
             if (books.length === 0) {
-                $list.append(`<p class="text-muted fst-italic">Không tìm thấy sách nào</p>`);
+                $list.append(`<p class="text-muted fst-italic">${l('NoBooksFound')}</p>`);
                 return;
             }
 
@@ -96,7 +97,7 @@
                                 <div class="text-muted" style="font-size:0.8rem;">${book.authorName || ''}</div>
                                 <div class="mt-1">
                                     <span class="badge-active" style="font-size:0.78rem;">
-                                        Còn ${book.totalBooks} cuốn
+                                        ${abp.utils.formatString(l('RemainingBooksCount'), book.totalBooks)}
                                     </span>
                                 </div>
                             </div>

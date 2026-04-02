@@ -38,31 +38,6 @@ namespace InternProject.Library.Books
         // GET = id
         public async Task<BookDto> GetAsync(EntityDto<int> input)
         {
-            //var book = await _bookRepository.GetAsync(input.Id);
-            //var author = await _authorRepository.GetAsync(book.AuthorId);
-            //var publisher = await _publisherRepository.GetAsync(book.PublisherId);
-            //var bookCategories = await _bookCategoryRepository
-            //    .GetAllListAsync(bc => bc.BookId == book.Id);
-            //var categories = await _categoryRepository.GetAllListAsync();
-
-            //return new BookDto
-            //{
-            //    Id = book.Id,
-            //    Title = book.Title,
-            //    Description = book.Description,
-            //    ISBN = book.ISBN,
-            //    AuthorId = book.AuthorId,
-            //    AuthorName = author.Name,
-            //    PublisherId = book.PublisherId,
-            //    PublisherName = publisher.Name,
-            //    PublishYear = book.PublishYear,
-            //    TotalBooks = book.TotalBooks,
-            //    CoverImage = book.CoverImage,
-            //    CategoryNames = categories
-            //        .Where(c => bookCategories.Any(bc => bc.CategoryId == c.Id))
-            //        .Select(c => c.Name)
-            //        .ToList()
-            //};
             var query =
                 from b in _bookRepository.GetAll()
                 join a in _authorRepository.GetAll() on b.AuthorId equals a.Id
@@ -107,70 +82,7 @@ namespace InternProject.Library.Books
 
         // GET list
         public async Task<List<BookDto>> GetListAsync(BookInput input)
-        {
-            //var books = await _bookRepository.GetAllListAsync();
-            //var authors = await _authorRepository.GetAllListAsync();
-            //var publishers = await _publisherRepository.GetAllListAsync();
-            //var bookCategories = await _bookCategoryRepository.GetAllListAsync();
-            //var categories = await _categoryRepository.GetAllListAsync();
-
-            //// search
-            //if (!string.IsNullOrEmpty(input.Search))
-            //{
-            //    var searchNormalized = RemoveDiacritics(input.Search.ToLower());
-            //    books = books
-            //        .Where(b => RemoveDiacritics(b.Title.ToLower()).Contains(searchNormalized)
-            //                 || (b.ISBN != null && b.ISBN.Contains(input.Search)))
-            //        .ToList();
-            //}
-
-            //// Lọc = tác giả
-            //if (input.AuthorId.HasValue)
-            //{
-            //    books = books
-            //        .Where(b => b.AuthorId == input.AuthorId.Value)
-            //        .ToList();
-            //}
-
-            //// Lọc = nhà xuất bản
-            //if (input.PublisherId.HasValue)
-            //{
-            //    books = books
-            //        .Where(b => b.PublisherId == input.PublisherId.Value)
-            //        .ToList();
-            //}
-
-            //// Lọc = thể loại
-            //if (input.CategoryId.HasValue)
-            //{
-            //    var bookIdsInCategory = bookCategories
-            //        .Where(bc => bc.CategoryId == input.CategoryId.Value)
-            //        .Select(bc => bc.BookId)
-            //        .ToList();
-            //    books = books
-            //        .Where(b => bookIdsInCategory.Contains(b.Id))
-            //        .ToList();
-            //}
-
-            //return books.Select(b => new BookDto
-            //{
-            //    Id = b.Id,
-            //    Title = b.Title,
-            //    Description = b.Description,
-            //    ISBN = b.ISBN,
-            //    AuthorId = b.AuthorId,
-            //    AuthorName = authors.FirstOrDefault(a => a.Id == b.AuthorId)?.Name,
-            //    PublisherId = b.PublisherId,
-            //    PublisherName = publishers.FirstOrDefault(p => p.Id == b.PublisherId)?.Name,
-            //    PublishYear = b.PublishYear,
-            //    TotalBooks = b.TotalBooks,
-            //    CoverImage = b.CoverImage,
-            //    CategoryNames = categories
-            //        .Where(c => bookCategories.Any(bc => bc.BookId == b.Id && bc.CategoryId == c.Id))
-            //        .Select(c => c.Name)
-            //        .ToList()
-            //}).ToList();
-
+        { 
             var query =
                 from b in _bookRepository.GetAll()
                 join a in _authorRepository.GetAll() on b.AuthorId equals a.Id

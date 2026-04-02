@@ -10,7 +10,7 @@ namespace InternProject.Library.BorrowTickets.Dto
     public class BorrowTicketDto : EntityDto<int>
     {
         public int ReaderId { get; set; }
-        public string ReaderName { get; set; }       // ← tên độc giả
+        public string FullName { get; set; }       // ← tên độc giả
         public string CardNumber { get; set; }        // ← số thẻ độc giả
         public DateTime BorrowDate { get; set; }
         public DateTime DueDate { get; set; }

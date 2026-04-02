@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var L = abp.localization.getSource('InternProject');
     var _readerService = abp.services.app.reader;
     var _$body = $('#ReaderTableBody');
     var _$form = $('#ReaderCreateForm');
@@ -9,20 +10,20 @@
 
     function getStatusBadge(reader) {
         if (!reader.isActive) {
-            return '<span class="badge-inactive"><i class="fas fa-lock me-1"></i>Đã khóa</span>';
+            return `<span class="badge-inactive"><i class="fas fa-lock me-1"></i>${L("Locked")}</span>`;
         }
         var expiry = new Date(reader.cardExpiryDate);
         var now = new Date();
         var diffDays = Math.ceil((expiry - now) / (1000 * 60 * 60 * 24));
 
         if (diffDays < 0) {
-            return '<span class="badge-inactive"><i class="fas fa-times-circle me-1"></i>Hết hạn</span>';
+            return `<span class="badge-inactive"><i class="fas fa-times-circle me-1"></i>${L("Expired")}</span>`;
         } else if (diffDays < 1) {
-            return `<span class="badge-expiring"><i class="fas fa-exclamation-circle me-1"></i>Còn <1 ngày</span>`;
-        } else if (diffDays <= 30) {
-        return `<span class="badge-expiring"><i class="fas fa-exclamation-circle me-1"></i>Còn ${diffDays} ngày</span>`;
+            return `<span class="badge-expiring"><i class="fas fa-exclamation-circle me-1"></i>${L("LessThanOneDayLeft")}</span>`;
+        } else if (diffDays <= 7) {
+            return `<span class="badge-expiring"><i class="fas fa-exclamation-circle me-1"></i>${abp.utils.formatString(L('DaysLeft'), diffDays)}</span>`;
         }
-        return '<span class="badge-active"><i class="fas fa-check-circle me-1"></i>Hoạt động</span>';
+        return `<span class="badge-active"><i class="fas fa-check-circle me-1"></i>${L('Active')}</span>`;
     }
 
     function formatDate(dateStr) {
@@ -51,7 +52,7 @@
             _$body.append(`
                 <tr>
                     <td colspan="6" class="text-center py-4 text-muted">
-                        Không có độc giả nào.
+                        ${L('NoReaders')}
                     </td>
                 </tr>`);
             $('#PaginationInfo').hide();
@@ -82,16 +83,16 @@
                     <td>${getStatusBadge(reader)}</td>
                     <td>
                         <div class="d-flex align-items-center gap-1">
-                            <button class="action-btn edit-reader border-0 bg-transparent" data-id="${reader.id}" title="Sửa thông tin">
+                            <button class="action-btn edit-reader border-0 bg-transparent" data-id="${reader.id}" title="${L('EditInformation')}">
                                 <i class="fas fa-pencil-alt"></i>
                             </button>
-                            <button class="action-btn renew-reader border-0 bg-transparent" data-id="${reader.id}" title="Gia hạn thẻ">
+                            <button class="action-btn renew-reader border-0 bg-transparent" data-id="${reader.id}" title="${L('RenewCard')}">
                                 <i class="fas fa-calendar-plus"></i>
                             </button>
-                            <button class="action-btn toggle-status border-0 bg-transparent" data-id="${reader.id}" data-active="${reader.isActive}" title="${reader.isActive ? 'Khóa thẻ' : 'Mở thẻ'}">
+                            <button class="action-btn toggle-status border-0 bg-transparent" data-id="${reader.id}" data-active="${reader.isActive}" title="${reader.isActive ? L('LockCard') : L('UnlockCard')}">
                                 <i class="fas ${reader.isActive ? 'fa-lock' : 'fa-lock-open'}"></i>
                             </button>
-                            <button class="action-btn delete-reader border-0 bg-transparent" data-id="${reader.id}" data-name="${reader.fullName}" title="Xóa">
+                            <button class="action-btn delete-reader border-0 bg-transparent" data-id="${reader.id}" data-name="${reader.fullName}" title="${'Delete'}">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -107,7 +108,7 @@
         var totalPages = Math.ceil(total / _pageSize);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(`Hiển thị ${start + 1} - ${end} trong số ${total} độc giả`);
+        $('#PaginationText').text(abp.utils.formatString(L('ShowingReaders'), start + 1, end, total));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -142,7 +143,7 @@
             bootstrap.Modal.getInstance($('#ReaderCreateModal')[0]).hide();
             _$form[0].reset();
             loadReaders();
-            abp.notify.success('Đã thêm độc giả!');
+            abp.notify.success(L('ReaderAdded'));
         });
     });
 
@@ -176,13 +177,13 @@
     $(document).on('click', '.toggle-status', function () {
         var id = parseInt($(this).data('id'));
         var isActive = $(this).data('active');
-        var action = isActive ? 'Khóa' : 'Mở';
+        var action = isActive ? L('ConfirmLockCard') : L('ConfirmUnlockCard');
 
-        abp.message.confirm(`${action} thẻ độc giả này?`, 'Xác nhận', function (isConfirmed) {
+        abp.message.confirm(`${action}`, L('Confirm'), function (isConfirmed) {
             if (isConfirmed) {
                 _readerService.changeStatus({ id: id, isActive: !isActive }).done(function () {
                     loadReaders();
-                    abp.notify.info(`Đã ${action.toLowerCase()} thẻ!`);
+                    abp.notify.info(isActive ? L('CardLockedSuccessfully') : L('CardUnlockedSuccessfully'));
                 });
             }
         });
@@ -193,13 +194,13 @@
         var id = parseInt($(this).data('id'));
         var name = $(this).data('name');
         abp.message.confirm(
-            `Xóa độc giả "${name}" sẽ xóa theo:\n- Tất cả phiếu mượn/trả\n- Tất cả chi tiết phiếu mượn\n- Tất cả tiền phạt liên quan\n- Tất cả thông báo`,
-            'Xác nhận xóa',
+            abp.utils.formatString(L('ReaderDeleteWarningMessage'), name),
+            L('ConfirmDelete'),
             function (isConfirmed) {
                 if (isConfirmed) {
                     _readerService.delete(id).done(function () {
                         loadReaders();
-                        abp.notify.warn('Đã xóa!');
+                        abp.notify.warn(L('SuccessfullyDeleted'));
                     });
                 }
             }
@@ -207,17 +208,15 @@
     });
 
     // Tìm kiếm
-    $('#SearchButton').on('click', function () {
-        loadReaders($('#SearchInput').val());
-    });
-    $('#StatusFilter').on('change', function () {
-        loadReaders($('#SearchInput').val());
-    });
-    $('#SearchInput').on('keypress', function (e) {
-        if (e.which === 13) loadReaders($(this).val());
-    });
+    let searchTimeout;
     $('#SearchInput').on('input', function () {
-        if ($(this).val() === '') loadReaders('');
+        clearTimeout(searchTimeout);
+
+        var value = $(this).val();
+
+        searchTimeout = setTimeout(function () {
+            loadReaders(value);
+        }, 300);
     });
 
     abp.event.on('app.readerUpdated', function () { loadReaders(); });

@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>
-    <text name="HomePage" value="Home page" />
+    <text name="HomePage" value="Dashboard" />
     <text name="About" value="About" />
     <text name="WelcomeMessage" value="Welcome to InternProject!" />
     <text name="FormIsNotValidMessage" value="Form is not valid. Please check and fix errors." />
@@ -120,5 +120,319 @@
     <text name="403PageHeader">Forbidden</text>
     <text name="403PageDescription">You don't have permission to access this resource. Please contact your administrator.</text>
     <text name="403PageButton">Go back to Dashboard</text>
+	  <!-- ================= AUTHOR PAGE ================= -->
+	  <text name="AuthorManagementTitle" value="Author Management" />
+	  <text name="AuthorManagementDescription" value="List of all authors available in the library." />
+	  <text name="AddNewAuthor" value="Add New Author" />
+	  <text name="SearchAuthorPlaceholder" value="Search by author name..." />
+	  <text name="AuthorName" value="Author Name" />
+	  <text name="AuthorBiography" value="Biography" />
+	  <text name="BookCount" value="Number of Books" />
+	  <text name="LoadingData" value="Loading..." />
+	  <text name="CreateAuthorTitle" value="Add Author" />
+	  <text name="AuthorNameLabel" value="Author Name" />
+	  <text name="AuthorDescriptionLabel" value="Biography" />
+	  <text name="EditAuthor" value="Edit Author" />
+	  <text name="Update" value="Update" />
+	  <text name="Note" value="Note" />
+	  <text name="NoAuthors" value="No authors found." />
+	  <text name="NoBiography" value="No biography" />
+	  <text name="Books" value="books" />
+
+	  <text name="ShowingAuthors" value="Showing {0} - {1} of {2} authors" />
+	  <text name="AuthorAdded" value="Author successfully added!" />
+	  <text name="AuthorDeleteWarningMessage" value="Deleting the author &quot;{0}&quot; will also delete:&#10;- All books by the author&#10;- All related categories" />
+	  <text name="ConfirmDelete" value="Confirm delete" />
+	  <text name="AuthorDeleted" value="Author successfully deleted!" />
+	  <text name="SuccessfullyUpdated" value="Successfully updated!" />
+	  
+	  <!-- Categories-->
+	  <text name="CategoryManagement" value="Category Management" />
+	  <text name="ManageBookCategories" value="Manage Book Categories" />
+	  <text name="BookCategoriesListDescription" value="List of all available book categories in the library." />
+	  <text name="AddNewCategory" value="Add New Category" />
+	  <text name="SearchByCategoryName" value="Search by category name..." />
+	  <text name="CategoryName" value="Category Name" />
+	  <text name="Description" value="Description" />
+	  <text name="Loading" value="Loading..." />
+	  <text name="AddCategory" value="Add Category" />
+	  <text name="CategoryDescriptionPlaceholder" value="Short description about the category..." />
+	  <text name="UpdateCategory" value="Update Category" />
+
+	  <text name="NoCategories" value="No categories found." />
+	  <text name="NoDescription" value="No description" />
+	  <text name="ShowingCategories" value="Showing {0} - {1} of {2} categories" />
+	  <text name="CategoryAdded" value="Category successfully added!" />
+	  <text name="CategoryDeleteWarningMessage" value="Deleting the category &quot;{0}&quot; will also delete:&#10;- All book links belonging to this category" />
+	  
+	  <!--Publishers-->
+	  <text name="PublisherManagement" value="Publisher Management" />
+	  <text name="PublisherListDescription" value="List of all available publishers in the library." />
+	  <text name="AddNewPublisher" value="Add New Publisher" />
+	  <text name="SearchByPublisherName" value="Search by publisher name..." />
+	  <text name="PublisherName" value="Publisher Name" />
+	  <text name="PhoneNumber" value="Phone Number" />
+	  <text name="Address" value="Address" />
+	  <text name="AddPublisher" value="Add Publisher" />
+	  <text name="PhoneNumberPlaceholder" value="Phone number ..." />
+	  <text name="AddressPlaceholder" value="Headquarters address..." />
+	  <text name="UpdatePublisher" value="Update Publisher" />
+	  <text name="NoPublishers" value="No publishers found." />
+	  <text name="NotAvailable" value="Not available" />
+	  <text name="ShowingPublishers" value="Showing {0} - {1} of {2} publishers" />
+	  <text name="PublisherAdded" value="Publisher successfully added!" />
+	  <text name="PublisherDeleteWarningMessage" value="Deleting the publisher &quot;{0}&quot; will also delete:&#10;- All books by the publisher&#10;- All related book categories" />
+	  
+	  <!--Reader-->
+	  <text name="ReaderManagement" value="Reader Management" />
+	  <text name="ReaderListDescription" value="List of all available readers in the library." />
+	  <text name="AddNewReader" value="Add New Reader" />
+	  <text name="SearchByReaderInfo" value="Search by reader name, card number..." />
+	  <text name="Active" value="Active" />
+	  <text name="Expired" value="Expired" />
+	  <text name="Locked" value="Locked" />
+	  <text name="Reader" value="Reader" />
+	  <text name="CardNumber" value="Card Number" />
+	  <text name="CardExpiry" value="Card Expiry" />
+	  <text name="Status" value="Status" />
+	  <text name="AddReader" value="Add Reader" />
+	  <text name="DateOfBirth" value="Date of Birth" />
+	  <text name="Gender" value="Gender" />
+	  <text name="Male" value="Male" />
+	  <text name="Female" value="Female" />
+	  <text name="Other" value="Other" />
+	  <text name="IdCard" value="ID Card" />
+	  <text name="CardIssuedDate" value="Card Issued Date" />
+	  <text name="CardExpiryDate" value="Expiry Date" />
+	  <text name="RenewCard" value="Renew Card" />
+	  <text name="CurrentInfo" value="CURRENT INFORMATION" />
+	  <text name="RegistrationDate" value="Registration Date" />
+	  <text name="CurrentExpiry" value="Current Expiry" />
+	  <text name="ExtendBy" value="Extend by" />
+	  <text name="Months" value="months" />
+	  <text name="Days" value="days" />
+	  <text name="NewExpiryDate" value="New Expiry Date" />
+	  <text name="ExpiresOn" value="Expires on:" />
+	  <text name="Renew" value="Renew" />
+	  <text name="UpdateInformation" value="Update Information" />
+	  <text name="NoReaders" value="No readers found." />
+	  <text name="LessThanOneDayLeft" value="&lt;1 day left" />
+	  <text name="DaysLeft" value="{0} days left" />
+	  <text name="ShowingReaders" value="Showing {0} - {1} of {2} readers" />
+	  <text name="EditInformation" value="Edit information" />
+	  <text name="LockCard" value="Lock card" />
+	  <text name="UnlockCard" value="Unlock card" />
+	  <text name="ConfirmLockCard" value="Lock this reader's card?" />
+	  <text name="ConfirmUnlockCard" value="Unlock this reader's card?" />
+	  <text name="Confirm" value="Confirm" />
+	  <text name="CardLockedSuccessfully" value="Card locked successfully!" />
+	  <text name="CardUnlockedSuccessfully" value="Card unlocked successfully!" />
+	  <text name="ReaderAdded" value="Reader successfully added!" />
+	  <text name="ReaderDeleteWarningMessage" value="Deleting the reader &quot;{0}&quot; will also delete:&#10;- All borrow/return slips&#10;- All borrow slip details&#10;- All related fines&#10;- All notifications" />
+	  <text name="CardRenewedSuccessfully" value="Card renewed successfully!" />
+	  
+	  <!--Books-->
+	  <text name="BookManagement" value="Book Management" />
+	  <text name="BookListDescription" value="List of all available books in the library." />
+	  <text name="AddNewBook" value="Add New Book" />
+	  <text name="SearchByBookInfo" value="Search by title, ISBN..." />
+	  <text name="AllAuthors" value="All Authors" />
+	  <text name="AllPublishers" value="All Publishers" />
+	  <text name="AllCategories" value="All Categories" />
+	  <text name="Book" value="Book" />
+	  <text name="Author" value="Author" />
+	  <text name="Publisher" value="Publisher" />
+	  <text name="Category" value="Category" />
+	  <text name="PublishYear" value="Publish Year" />
+	  <text name="Quantity" value="Quantity" />
+	  <text name="AddBook" value="Add New Book" />
+	  <text name="BookTitle" value="Book Title" />
+	  <text name="SelectAuthor" value="-- Select Author --" />
+	  <text name="SelectPublisher" value="-- Select Publisher --" />
+	  <text name="BarcodePlaceholder" value="Barcode..." />
+	  <text name="CoverImage" value="Cover Image" />
+	  <text name="UpdateBook" value="Update Book" />
+	  <text name="CurrentQuantity" value="Current" />
+	  <text name="AddMoreQuantity" value="Add More" />
+	  <text name="QuantityExample" value="Ex: 20, -5" />
+	  <text name="SearchCategoryPlaceholder" value="-- Select or type to search --" />
+	  <text name="RemoveCover" value="Remove Cover" />
+	  <text name="NoBooks" value="No books found." />
+	  <text name="Copies" value="copies" />
+	  <text name="NoBookDescription" value="No description available for this book." />
+	  <text name="ShowingBooks" value="Showing {0} - {1} of {2} books" />
+	  <text name="BookAdded" value="Book successfully added!" />
+	  <text name="BookDeleteWarningMessage" value="Deleting the book &quot;{0}&quot; will also delete:&#10;- All related categories" />
+	  <text name="ConfirmRemoveCover" value="Remove this book's cover image?" />
+	  <text name="CoverRemoved" value="Cover image removed!" />
+	  <text name="TotalAfterUpdate" value="=&gt; Total after update:" />
+	  
+	  <!--BorrowTicket-->
+	  <text name="BorrowTicketManagement" value="Borrow Ticket Management" />
+	  <text name="BorrowTicketListDescription" value="List of all book borrow tickets in the library." />
+	  <text name="CreateBorrowTicket" value="Create Borrow Ticket" />
+	  <text name="SearchByReaderOrCard" value="Search by reader name, card number..." />
+	  <text name="Borrowing" value="Borrowing" />
+	  <text name="Returned" value="Returned" />
+	  <text name="ReturnedLate" value="Returned Late" />
+	  <text name="Overdue" value="Overdue" />
+	  <text name="Damaged" value="Damaged" />
+	  <text name="Lost" value="Lost" />
+	  <text name="FromDate" value="From Date" />
+	  <text name="ToDate" value="To Date" />
+	  <text name="Newest" value="Newest" />
+	  <text name="Oldest" value="Oldest" />
+	  <text name="BorrowDate" value="Borrow Date" />
+	  <text name="DueDate" value="Due Date" />
+	  <text name="BookQuantity" value="Number of Books" />
+	  <text name="BorrowTicketDetail" value="Borrow Ticket Details" />
+	  <text name="BookList" value="Book List" />
+	  <text name="ReturnDate" value="Return Date" />
+	  <text name="DeletedBook" value="[Deleted Book]" />
+	  <text name="ReturnThisBook" value="Return this book" />
+	  <text name="ReportDamaged" value="Report Damaged" />
+	  <text name="ReportLost" value="Report Lost" />
+	  <text name="Close" value="Close" />
+	  <text name="ReturnAll" value="Return All" />
+	  <text name="SelectReader" value="-- Select Reader --" />
+	  <text name="SearchBookName" value="Search by book title..." />
+	  <text name="SelectBook" value="-- Select Book --" />
+	  <text name="AddBookTitle" value="Add Book" />
+	  <text name="NoBooksAdded" value="No books added yet" />
+	  <text name="CreateTicket" value="Create Ticket" />
+	  <text name="QuantityAbbr" value="Qty" />
+
+	  <text name="NoBorrowTickets" value="No borrow tickets found." />
+	  <text name="ShowingTickets" value="Showing {0} - {1} of {2} tickets" />
+	  <text name="ViewDetail" value="View detail" />
+	  <text name="ReturnBookAction" value="Return book" />
+	  <text name="ConfirmReturnBook" value="Confirm Book Return" />
+	  <text name="ConfirmReturnAllBooks" value="Are you sure you want to return all books in this ticket?" />
+	  <text name="YesReturn" value="Yes, return" />
+	  <text name="SuccessfullyReturned" value="Book successfully returned!" />
+	  <text name="BorrowTicketDeleteWarningMessage" value="Deleting this borrow ticket will also delete:&#10;- All borrow ticket details&#10;- All related fines" />
+	  <text name="AutoLoadInfo" value="Automatically loaded reader and reserved book info into the form!" />
+	  <text name="ConfirmReturnThisBook" value="Are you sure you want to return this book?" />
+	  <text name="ReportDamagedConfirmTitle" value="Report damaged book &quot;{0}&quot;?" />
+	  <text name="EnterFineAmount" value="Enter fine amount (VND):" />
+	  <text name="InvalidFineAmount" value="Please enter a valid fine amount!" />
+	  <text name="ReportDamagedSuccess" value="Reported damaged book &quot;{0}&quot;, fine: {1} VND" />
+	  <text name="ReportLostConfirmTitle" value="Report lost book &quot;{0}&quot;?" />
+	  <text name="ReportLostSuccess" value="Reported lost book &quot;{0}&quot;, fine: {1} VND" />
+	  <text name="ConfirmReturnAllPrompt" value="Return all books in this ticket?" />
+	  <text name="AvailableCopies" value="{0} left" />
+	  <text name="PleaseSelectBook" value="Please select a book!" />
+	  <text name="QuantityGreaterThanZero" value="Quantity must be greater than 0!" />
+	  <text name="OnlyBooksLeft" value="Only {0} books left!" />
+	  <text name="BookAlreadyAdded" value="This book is already added!" />
+	  <text name="PleaseSelectReader" value="Please select a reader!" />
+	  <text name="PleaseSelectDueDate" value="Please select a due date!" />
+	  <text name="PleaseAddAtLeastOneBook" value="Please add at least 1 book!" />
+	  <text name="TicketCreatedSuccessfully" value="Borrow ticket created successfully!" />
+	  <!--Navbar-->
+	  <text name="Menu_Books" value="Book Management" />
+	  <text name="Menu_Readers" value="Reader Management" />
+	  <text name="Menu_BorrowTickets" value="Borrow - Return Tickets" />
+	  <text name="Menu_Authors" value="Authors" />
+	  <text name="Menu_Categories" value="Categories" />
+	  <text name="Menu_Publishers" value="Publishers" />
+	  <text name="Menu_Fines" value="Fine Management" />
+	  <text name="Menu_ReaderPortal" value="My Page" />
+	  <text name="Menu_ReaderBook" value="All Books" />
+	  <text name="Menu_ReaderFines" value="My Fines" />
+	  <text name="Menu_Notifications" value="Notifications" />
+	  <text name="Notifications" value="Notifications" />
+	  <text name="ViewAllNotifications" value="View all notifications" />
+	  <text name="LibraryManagement" value="Library Management" />
+	  
+	  <!--Dashboard-->
+	  <text name="Dashboard" value="Dashboard" />
+	  <text name="LibrarySystemOverview" value="Library System Overview" />
+	  <text name="TotalBooksRemaining" value="Total Books Remaining" />
+	  <text name="TotalReadersCount" value="Total Readers" />
+	  <text name="CurrentlyBorrowing" value="Currently Borrowing" />
+	  <text name="BorrowsByMonth" value="Borrows by Month" />
+	  <text name="BooksByCategory" value="Books by Category" />
+	  <text name="Top5MostBorrowedBooks" value="Top 5 Most Borrowed Books" />
+	  <text name="RecentActivities" value="Recent Activities" />
+	  <text name="OverdueTickets" value="Overdue Tickets" />
+	  <text name="ExpiringCards" value="Expiring Cards" />
+	  <text name="LowStockBooks" value="Low Stock Books" />
+	  <text name="BorrowTicketCount" value="Borrow Tickets" />
+	  <text name="NoData" value="No data available" />
+	  <text name="TimesBorrowed" value="{0} times" />
+	  <text name="NoActivities" value="No recent activities" />
+	  <text name="NoOverdueTickets" value="No overdue tickets" />
+	  <text name="CopiesAbbr" value="copies" />
+	  <text name="ExpiryDateAbbr" value="Due:" />
+	  <text name="DaysOverdue" value="+{0} days" />
+	  <text name="NoExpiringCards" value="No cards expiring soon" />
+	  <text name="NoLowStockBooks" value="No low stock books" />
+	  <text name="RemainingAmount" value="{0} left" />
+	  
+	  <!--Fine-->
+	  <text name="FineManagement" value="Fine Management" />
+	  <text name="FineManagementDescription" value="Track and collect fines for damaged or lost books." />
+	  <text name="AllStatuses" value="All Statuses" />
+	  <text name="UnpaidStatus" value="Unpaid" />
+	  <text name="PaidStatus" value="Paid" />
+	  <text name="TicketDetailId" value="Ticket Detail ID" />
+	  <text name="FineReason" value="Fine Reason" />
+	  <text name="AmountVND" value="Amount (VND)" />
+	  <text name="CreatedDate" value="Created Date" />
+	  <text name="PaidDate" value="Paid Date" />
+	  <text name="NoFineData" value="No fine data available." />
+	  <text name="CollectMoney" value="Collect" />
+	  <text name="Collected" value="Collected" />
+	  <text name="Unpaid" value="Unpaid" />
+	  <text name="Paid" value="Paid" />
+	  <text name="ConfirmPaymentAmount" value="Confirm reader has paid the fine of {0}?" />
+	  <text name="ConfirmPayment" value="Confirm Payment" />
+	  <text name="SuccessfullyCollected" value="Payment status updated successfully!" />
+	  <!--Thogn bao-->
+	  <text name="MyNotifications" value="My Notifications" />
+	  <text name="MarkAllAsRead" value="Mark all as read" />
+	  <text name="LoadingNotifications" value="Loading notifications..." />
+	  <text name="LoadMoreNotifications" value="Load older notifications" />
+	  <text name="NoNotifications" value="You have no notifications" />
+	  <text name="ConfirmMarkAllRead" value="Are you sure you want to mark all notifications as read?" />
+	  <text name="SuccessfullyMarkedAllRead" value="Successfully marked all as read!" />
+	  
+	  <!--reader ui-->
+	  <text name="HelloReader" value="Hello, {0}!" />
+	  <text name="ReaderPortalTitle" value="Library Reader Portal" />
+	  <text name="ReaderCardInfo" value="Reader Card Information" />
+	  <text name="ReaderNameLabel" value="Full Name:" />
+	  <text name="CardNumberLabel" value="Card Number:" />
+	  <text name="PhoneLabel" value="Phone Number:" />
+	  <text name="EmailLabel" value="Email:" />
+	  <text name="CardIssuedDateLabel" value="Card Issued Date:" />
+	  <text name="CardExpiryDateLabel" value="Card Expiry Date:" />
+	  <text name="CardStatusLabel" value="Card Status:" />
+	  <text name="MyBorrowTickets" value="My Borrow Tickets" />
+	  <text name="ViewDetails" value="Details" />
+	  <text name="NoBooksFound" value="No books found" />
+	  <text name="RemainingBooksCount" value="{0} copies left" />
+
+	  <text name="AllBooks" value="All Books" />
+	  <text name="BookLibrary" value="Book Library" />
+	  <text name="BookLibraryDescription" value="Explore the knowledge space tailored for you" />
+	  <text name="QuickSearchPlaceholder" value="Quick search books, authors..." />
+	  
+	  <!--reader fine-->
+	  <text name="MyFines" value="My Fines" />
+	  <text name="MoMoPaymentSuccess" value="Payment successful via MoMo!" />
+	  <text name="MoMoPaymentFailed" value="Payment failed or was canceled!" />
+	  <text name="ViolationHistory" value="Violation History" />
+	  <text name="PayWithMoMo" value="Pay with MoMo ({0} VND)" />
+	  <text name="NoOutstandingDebt" value="No outstanding debt" />
+	  <text name="RecordedDate" value="Recorded Date" />
+	  <text name="Reason" value="Reason" />
+	  <text name="NoViolationHistory" value="You have no violation history." />
+	  <text name="PaidOn" value="Paid on ({0})" />
+	  <text name="ConnectingToMoMo" value="Connecting to MoMo..." />
+	  <text name="MoMoPaymentBtn" value="Pay with MoMo" />
+	  <text name="MoMoTransactionError" value="Error creating MoMo transaction!" />
+	  <text name="ServerError" value="Server connection error!" />
   </texts>
 </localizationDictionary>

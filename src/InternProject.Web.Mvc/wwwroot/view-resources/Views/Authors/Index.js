@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var l = abp.localization.getSource('InternProject');
     var _authorService = abp.services.app.author;
     var _$body = $('#AuthorTableBody');
     var _$form = $('#AuthorCreateForm');
@@ -29,7 +30,7 @@
             _$body.append(`
                 <tr>
                     <td colspan="4" class="text-center py-4 text-muted">
-                        Không có tác giả nào.
+                        ${l('NoAuthors')}
                     </td>
                 </tr>`);
             $('#PaginationInfo').hide();
@@ -51,18 +52,18 @@
                             <span class="author-name">${author.name}</span>
                         </div>
                     </td>
-                    <td class="author-desc">${author.description || '<span class="text-muted fst-italic">Chưa có tiểu sử</span>'}</td>
+                    <td class="author-desc">${author.description || `<span class="text-muted fst-italic">${l('NoBiography')}</span>`}</td>
                     <td>
                         <span class="book-count-badge">
-                            ${(author.bookCount || 0).toLocaleString()} sách
+                            ${(author.bookCount || 0).toLocaleString()} ${l('Books')}
                         </span>
                     </td>
                     <td>
                         <div class="d-flex align-items-center gap-1">
-                            <button class="action-btn edit-author border-0 bg-transparent" data-id="${author.id}" title="Sửa">
+                            <button class="action-btn edit-author border-0 bg-transparent" data-id="${author.id}" title="${l('Edit')}">
                                 <i class="fas fa-pencil-alt"></i>
                             </button>
-                            <button class="action-btn delete-author border-0 bg-transparent" data-id="${author.id}" data-name="${author.name}" title="Xóa">
+                            <button class="action-btn delete-author border-0 bg-transparent" data-id="${author.id}" data-name="${author.name}" title="${l('Delete')}">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -78,7 +79,7 @@
         var totalPages = Math.ceil(total / _pageSize);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(`Hiển thị ${start + 1} - ${end} trong số ${total} tác giả`);
+        $('#PaginationText').text(abp.utils.formatString(l('ShowingAuthors'), start + 1, end, total));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -114,7 +115,7 @@
             bootstrap.Modal.getInstance($('#AuthorCreateModal')[0]).hide();
             _$form[0].reset();
             loadAuthors();
-            abp.notify.success('Đã thêm tác giả!');
+            abp.notify.success(l('AuthorAdded'));
         });
     });
 
@@ -137,13 +138,13 @@
         var name = $(this).data('name');
 
         abp.message.confirm(
-            `Xóa tác giả "${name}" sẽ xóa theo:\n- Tất cả sách của tác giả\n- Tất cả thể loại liên quan`,
-            'Xác nhận xóa',
+            abp.utils.formatString(l('AuthorDeleteWarningMessage'), name),
+            l('ConfirmDelete'),
             function (isConfirmed) {
                 if (isConfirmed) {
                     _authorService.delete(id).done(function () {
                         loadAuthors();
-                        abp.notify.warn('Đã xóa tác giả!');
+                        abp.notify.warn(l('AuthorDeleted'));
                     });
                 }
             }

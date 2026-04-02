@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var l = abp.localization.getSource('InternProject');
     var _borrowTicketService = abp.services.app.borrowTicket;
     var _$body = $('#BorrowTableBody');
 
@@ -8,12 +9,12 @@
 
     function getStatusBadge(status) {
         switch (status) {
-            case 'Borrowing': return '<span class="badge-borrowing">Đang mượn</span>';
-            case 'Returned': return '<span class="badge-returned">Đã trả</span>';
-            case 'ReturnedLate': return '<span class="badge-returnedlate">Trả muộn</span>';
-            case 'Overdue': return '<span class="badge-overdue">Quá hạn</span>';
-            case 'Damaged': return '<span class="badge-damaged">Hỏng sách</span>';
-            case 'Lost': return '<span class="badge-lost">Mất sách</span>';
+            case 'Borrowing': return `<span class="badge-borrowing">${l('Borrowing')}</span>`;
+            case 'Returned': return `<span class="badge-returned">${l('Returned')}</span>`;
+            case 'ReturnedLate': return `<span class="badge-returnedlate">${l('ReturnedLate')}</span>`;
+            case 'Overdue': return `<span class="badge-overdue">${l('Overdue')}</span>`;
+            case 'Damaged': return `<span class="badge-damaged">${l('Damaged')}</span>`;
+            case 'Lost': return `<span class="badge-lost">${l('Lost')}</span>`;
             default: return status;
         }
     }
@@ -55,7 +56,7 @@
             _$body.append(`
                 <tr>
                     <td colspan="7" class="text-center py-4 text-muted">
-                        Không có phiếu mượn nào.
+                        ${l('NoBorrowTickets')}
                     </td>
                 </tr>`);
             $('#PaginationInfo').hide();
@@ -69,7 +70,7 @@
         pageItems.forEach(function (ticket) {
             _$body.append(`
                 <tr>
-                    <td class="fw-bold">${ticket.readerName || '---'}</td>
+                    <td class="fw-bold">${ticket.fullName || '---'}</td>
                     <td>${ticket.cardNumber || '---'}</td>
                     <td>${formatDate(ticket.borrowDate)}</td>
                     <td>${formatDate(ticket.dueDate)}</td>
@@ -77,15 +78,15 @@
                     <td>${getStatusBadge(ticket.status)}</td>
                     <td>
                         <div class="d-flex align-items-center gap-1">
-                            <button class="action-btn detail-ticket border-0 bg-transparent" data-id="${ticket.id}" title="Xem chi tiết">
+                            <button class="action-btn detail-ticket border-0 bg-transparent" data-id="${ticket.id}" title="${l('ViewDetail')}">
                                 <i class="fas fa-eye"></i>
                             </button>
                             ${ticket.status === 'Borrowing' || ticket.status === 'Overdue' ? `
-                            <button class="action-btn return-ticket border-0 bg-transparent" data-id="${ticket.id}" title="Trả sách">
+                            <button class="action-btn return-ticket border-0 bg-transparent" data-id="${ticket.id}" title="${l('ReturnBookAction')}">
                                 <i class="fas fa-undo"></i>
                             </button>` : ''}
                             ${ticket.status === 'Returned' || ticket.status === 'ReturnedLate' ? `
-                            <button class="action-btn delete-ticket border-0 bg-transparent" data-id="${ticket.id}" title="Xóa">
+                            <button class="action-btn delete-ticket border-0 bg-transparent" data-id="${ticket.id}" title="${l('Delete')}">
                                 <i class="fas fa-trash"></i>
                             </button>` : ''}
                         </div>
@@ -101,7 +102,7 @@
         var totalPages = Math.ceil(total / _pageSize);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(`Hiển thị ${start + 1} - ${end} trong số ${total} phiếu`);
+        $('#PaginationText').text(abp.utils.formatString(l('ShowingTickets'), start + 1, end, total));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -152,18 +153,18 @@
     $(document).on('click', '.return-ticket', function () {
         var id = parseInt($(this).data('id'));
         Swal.fire({
-            title: 'Xác nhận trả sách',
-            text: 'Bạn có chắc chắn muốn trả toàn bộ sách trong phiếu này?',
+            title: l('ConfirmReturnBook'),
+            text: l('ConfirmReturnAllBooks'),
             icon: 'question', 
             showCancelButton: true,
             confirmButtonColor: '#2563eb', 
-            confirmButtonText: 'Có, trả sách',
-            cancelButtonText: 'Hủy'
+            confirmButtonText: l('YesReturn'),
+            cancelButtonText: l('Cancel')
         }).then((result) => {
             if (result.isConfirmed) {
                 _borrowTicketService.return({ id: id }).done(function () {
                     loadTickets(); 
-                    abp.notify.success('Trả sách thành công!');
+                    abp.notify.success(l('SuccessfullyReturned'));
                 });
             }
         });
@@ -173,13 +174,13 @@
     $(document).on('click', '.delete-ticket', function () {
         var id = parseInt($(this).data('id'));
         abp.message.confirm(
-            `Xóa phiếu mượn này sẽ xóa theo:\n- Tất cả chi tiết phiếu mượn\n- Tất cả tiền phạt liên quan`,
-            'Xác nhận xóa',
+            l('BorrowTicketDeleteWarningMessage'),
+            L('ConfirmDelete'),
             function (isConfirmed) {
                 if (isConfirmed) {
                     _borrowTicketService.delete(id).done(function () {
                         loadTickets();
-                        abp.notify.warn('Đã xóa!');
+                        abp.notify.warn(l('SuccessfullyDeleted'));
                     });
                 }
             }
@@ -187,10 +188,20 @@
     });
 
     // Tìm kiếm
-    $('#SearchButton').on('click', function () { loadTickets($('#SearchInput').val()); });
-    $('#SearchInput').on('keypress', function (e) { if (e.which === 13) loadTickets($(this).val()); });
-    $('#SearchInput').on('input', function () { if ($(this).val() === '') loadTickets(''); });
+    //$('#SearchButton').on('click', function () { loadTickets($('#SearchInput').val()); });
+    //$('#SearchInput').on('keypress', function (e) { if (e.which === 13) loadTickets($(this).val()); });
+    //$('#SearchInput').on('input', function () { if ($(this).val() === '') loadTickets(''); });
+    // Tìm kiếm
+    let searchTimeout;
+    $('#SearchInput').on('input', function () {
+        clearTimeout(searchTimeout);
 
+        var value = $(this).val();
+
+        searchTimeout = setTimeout(function () {
+            loadTickets(value);
+        }, 300);
+    });
     // Lọc
     $('#StatusFilter, #FromDate, #ToDate, #SortFilter').on('change', function () {
         loadTickets($('#SearchInput').val());
@@ -216,7 +227,7 @@
             // Tự động bấm nút "+" để thêm sách vào lưới
             setTimeout(function () {
                 $('#AddBookBtn').click();
-                abp.notify.info('Đã tự động tải thông tin độc giả và sách đặt trước vào form!');
+                abp.notify.info(l('AutoLoadInfo'));
             }, 300);
 
             // Ghi nhớ cái ReservationId này (có thể nhét vào 1 thẻ hidden tạm)

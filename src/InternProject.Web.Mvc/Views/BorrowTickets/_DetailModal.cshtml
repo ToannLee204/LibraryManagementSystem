@@ -5,7 +5,7 @@
     <input type="hidden" id="TicketStatus" value="@Model.Status" />
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0">Chi tiết Phiếu mượn</h4>
+        <h4 class="fw-bold m-0">@L("BorrowTicketDetail")</h4>
         <button type="button" class="btn-close border-0" data-bs-dismiss="modal">
             <i class="fas fa-window-close"></i>
         </button>
@@ -16,50 +16,50 @@
         <div class="row">
             <div class="col-md-6">
                 <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">Độc giả:</span>
-                    <span class="fw-bold">@Model.ReaderName</span>
+                    <span class="text-muted">@L("Reader"):</span>
+                    <span class="fw-bold">@Model.FullName</span>
                 </div>
                 <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">Số thẻ:</span>
+                    <span class="text-muted">@L("CardNumber"):</span>
                     <span class="fw-bold">@Model.CardNumber</span>
                 </div>
                 <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">Ngày mượn:</span>
+                    <span class="text-muted">@L("BorrowDate"):</span>
                     <span class="fw-bold">@Model.BorrowDate.ToString("dd/MM/yyyy")</span>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">Hạn trả:</span>
+                    <span class="text-muted">@L("DueDate"):</span>
                     <span class="fw-bold @(Model.Status == "Overdue" ? "text-danger" : "")">
                         @Model.DueDate.ToString("dd/MM/yyyy")
                     </span>
                 </div>
                 <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">Trạng thái:</span>
+                    <span class="text-muted">@L("Status"):</span>
                     <span class="fw-bold">
                         @if (Model.Status == "Borrowing")
                         {
-                            <span class="badge-borrowing">Đang mượn</span>
+                            <span class="badge-borrowing">@L("Borrowing")</span>
                         }
                         else if (Model.Status == "Returned")
                         {
-                            <span class="badge-returned">Đã trả</span>
+                            <span class="badge-returned">@L("Returned")</span>
                         }
                         else if (Model.Status == "ReturnedLate")
                         {
-                            <span class="badge-returnedlate">Trả muộn</span>
+                            <span class="badge-returnedlate">@L("ReturnedLate")n</span>
                         }
                         else if (Model.Status == "Overdue")
                         {
-                            <span class="badge-overdue">Quá hạn</span>
+                            <span class="badge-overdue">@L("Overdue")</span>
                         }
                     </span>
                 </div>
                 @if (!string.IsNullOrEmpty(Model.Note))
                 {
                     <div class="d-flex justify-content-between mb-1">
-                        <span class="text-muted">Ghi chú:</span>
+                        <span class="text-muted">@L("Note"):</span>
                         <span>@Model.Note</span>
                     </div>
                 }
@@ -68,17 +68,17 @@
     </div>
 
     <!-- Danh sách sách -->
-    <h6 class="fw-bold mb-3">Danh sách sách</h6>
+    <h6 class="fw-bold mb-3">@L("BookList")</h6>
     <table class="table table-bordered table-sm">
         <thead class="table-light">
             <tr>
-                <th>Tên sách</th>
-                <th class="text-center">SL</th>
-                <th class="text-center">Ngày trả</th>
-                <th class="text-center">Trạng thái</th>
+                <th>@L("BookTitle")</th>
+                <th class="text-center">@L("QuantityAbbr")</th>
+                <th class="text-center">@L("ReturnDate")</th>
+                <th class="text-center">@L("Status")</th>
                 @if (Model.Status != "Returned" && Model.Status != "ReturnedLate")
                 {
-                    <th style="width: 120px;" class="text-center">Thao tác</th>
+                    <th style="width: 120px;" class="text-center">@L("Actions")</th>
                 }
             </tr>
         </thead>
@@ -98,7 +98,7 @@
                                     <i class="fas fa-book text-muted" style="font-size: 0.8rem;"></i>
                                 </div>
                             }
-                            <span class="@(detail.BookTitle == "[Sách đã bị xóa]" ? "text-muted fst-italic" : "")">
+                            <span class="@(detail.BookTitle == L("DeletedBook") ? "text-muted fst-italic" : "")">
                                 @detail.BookTitle
                             </span>
                         </div>
@@ -110,27 +110,27 @@
                     <td class="text-center">
                         @if (detail.Status == "Borrowing")
                         {
-                            <span class="badge-borrowing">Đang mượn</span>
+                            <span class="badge-borrowing">@L("Borrowing")</span>
                         }
                         else if (detail.Status == "Returned")
                         {
-                            <span class="badge-returned">Đã trả</span>
+                            <span class="badge-returned">@L("Returned")</span>
                         }
                         else if (detail.Status == "ReturnedLate")
                         {
-                            <span class="badge-returnedlate">Trả muộn</span>
+                            <span class="badge-returnedlate">@L("ReturnedLate")</span>
                         }
                         else if (detail.Status == "Overdue")
                         {
-                            <span class="badge-overdue">Quá hạn</span>
+                            <span class="badge-overdue">@L("Overdue")</span>
                         }
                         else if (detail.Status == "Damaged")
                         {
-                            <span class="badge-returnedlate">Hỏng sách</span>
+                            <span class="badge-returnedlate">@L("Dameged")</span>
                         }
                         else if (detail.Status == "Lost")
                         {
-                            <span class="badge-overdue">Mất sách</span>
+                            <span class="badge-overdue">@L("Lost")</span>
                         }
                     </td>
                     @if (Model.Status != "Returned" && Model.Status != "ReturnedLate")
@@ -140,15 +140,15 @@
                             {
                                 <div class="d-flex gap-1 justify-content-center">
                                     <button class="btn btn-sm btn-success border-0 return-detail"
-                                            data-id="@detail.Id" title="Trả cuốn này">
+                                            data-id="@detail.Id" title="@L("ReturnThisBook")">
                                         <i class="fas fa-undo"></i>
                                     </button>
                                     <button class="btn btn-sm btn-warning border-0 damaged-detail"
-                                            data-id="@detail.Id" data-title="@detail.BookTitle" title="Báo hỏng">
+                                            data-id="@detail.Id" data-title="@detail.BookTitle" title="@L("ReportDamaged")">
                                         <i class="fas fa-tools"></i>
                                     </button>
                                     <button class="btn btn-sm btn-danger border-0 lost-detail"
-                                            data-id="@detail.Id" data-title="@detail.BookTitle" title="Báo mất">
+                                            data-id="@detail.Id" data-title="@detail.BookTitle" title="@L("ReportLost")">
                                         <i class="fas fa-times-circle"></i>
                                     </button>
                                 </div>
@@ -161,11 +161,11 @@
     </table>
 
     <div class="d-flex gap-2 mt-3">
-        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Đóng</button>
+        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Close")</button>
         @if (Model.Status == "Borrowing" || Model.Status == "Overdue")
         {
             <button type="button" class="btn btn-primary w-100 py-2 fw-bold" id="BtnReturnAll">
-                <i class="fas fa-undo me-1"></i> Trả tất cả
+                <i class="fas fa-undo me-1"></i>@L("ReturnAll")
             </button>
         }
     </div>

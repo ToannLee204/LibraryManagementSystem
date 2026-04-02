@@ -1,6 +1,6 @@
 ﻿@using InternProject.Web.Startup
 @{
-    ViewBag.Title = "Quản lý Sách";
+    ViewBag.Title = L("BookManagement");
 }
 @section styles {
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -303,11 +303,11 @@
 <div class="book-page">
     <div class="page-header">
         <div>
-            <h2>Quản lý Sách</h2>
-            <p>Danh sách tất cả các sách hiện có trong thư viện.</p>
+            <h2>@L("BookManagement")</h2>
+            <p>@L("BookListDescription")</p>
         </div>
         <button class="btn-add" id="BtnOpenCreate">
-            <i class="fas fa-plus"></i> Thêm sách mới
+            <i class="fas fa-plus"></i> @L("AddNewBook")
         </button>
     </div>
 
@@ -315,19 +315,19 @@
     <div class="filter-bar">
         <div class="d-flex align-items-center gap-3 flex-wrap">
             <div class="input-group pr-2" style="max-width: 350px;">
-                <input type="text" id="SearchInput" class="form-control" placeholder="Tìm theo tên, ISBN...">
+                <input type="text" id="SearchInput" class="form-control" placeholder="@L("SearchByBookInfo")">
                 <button class="btn" id="SearchButton">
                     <i class="fas fa-search text-white"></i>
                 </button>
             </div>
             <select id="AuthorFilter" class="form-select " style="width: 180px;">
-                <option value="">Tất cả tác giả</option>
+                <option value="">@L("AllAuthors")</option>
             </select>
             <select id="PublisherFilter" class="form-select" style="width: 180px;">
-                <option value="">Tất cả NXB</option>
+                <option value="">@L("AllPublishers")</option>
             </select>
             <select id="CategoryFilter" class="form-select" style="width: 180px;">
-                <option value="">Tất cả thể loại</option>
+                <option value="">@L("AllCategories")</option>
             </select>
         </div>
     </div>
@@ -337,19 +337,19 @@
         <table class="table table-borderless">
             <thead>
                 <tr>
-                    <th>Sách</th>
-                    <th>Tác giả</th>
-                    <th>NXB</th>
-                    <th>Thể loại</th>
-                    <th class="text-center">Năm XB</th>
-                    <th class="text-center">Số lượng</th>
-                    <th style="width: 120px;">Thao tác</th>
+                    <th>@L("Book")</th>
+                    <th>@L("Author")</th>
+                    <th>@L("Publisher")</th>
+                    <th>@L("Category")</th>
+                    <th class="text-center">@L("PublishYear")</th>
+                    <th class="text-center">@L("Quantity")</th>
+                    <th style="width: 120px;">@L("Actions")</th>
                 </tr>
             </thead>
             <tbody id="BookTableBody">
                 <tr>
                     <td colspan="7" class="text-center py-4 text-muted">
-                        <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                        <i class="fas fa-spinner fa-spin"></i> @L("LoadingData")
                     </td>
                 </tr>
             </tbody>
@@ -367,7 +367,7 @@
         <div class="modal-content" style="border-radius: 15px; border: none;">
             <form id="BookCreateForm" class="p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4 class="fw-bold m-0">Thêm Sách mới</h4>
+                    <h4 class="fw-bold m-0">@L("AddBook")</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
                             style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
                         <i class="fas fa-times text-muted"></i>
@@ -377,19 +377,19 @@
                     <div class="col-md-8">
                         <div class="row">
                             <div class="col-md-12 mb-3">
-                                <label class="form-label text-muted small fw-bold">Tên sách: <span class="text-danger">*</span></label>
+                                <label class="form-label text-muted small fw-bold">@L("BookTitle"): <span class="text-danger">*</span></label>
                                 <input type="text" name="Title" class="form-control" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label text-muted small fw-bold">Tác giả: <span class="text-danger">*</span></label>
+                                <label class="form-label text-muted small fw-bold">@L("Author"): <span class="text-danger">*</span></label>
                                 <select name="AuthorId" id="CreateAuthorId" class="form-select" required>
-                                    <option value="">-- Chọn tác giả --</option>
+                                    <option value="">@L("SelectAuthor")</option>
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label text-muted small fw-bold">Nhà xuất bản: <span class="text-danger">*</span></label>
+                                <label class="form-label text-muted small fw-bold">@L("Publisher"): <span class="text-danger">*</span></label>
                                 <select name="PublisherId" id="CreatePublisherId" class="form-select" required>
-                                    <option value="">-- Chọn NXB --</option>
+                                    <option value="">@L("SelectPublisher")</option>
                                 </select>
                             </div>
                             @* <div class="col-md-6 mb-3">
@@ -413,32 +413,32 @@
                                 <div class="row">
                                     <div class="col-md-4">
                                         <label class="form-label text-muted small fw-bold">ISBN:</label>
-                                        <input type="text" name="ISBN" class="form-control" placeholder="Mã vạch...">
+                                        <input type="text" name="ISBN" class="form-control" placeholder="@L("BarcodePlaceholder")">
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="form-label text-muted small fw-bold">Năm XB:</label>
+                                        <label class="form-label text-muted small fw-bold">@L("PublishYear"):</label>
                                         <input type="number" name="PublishYear" class="form-control" value="2026">
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="form-label text-muted small fw-bold">Số lượng:</label>
+                                        <label class="form-label text-muted small fw-bold">@L("Quantity"):</label>
                                         <input type="number" name="TotalBooks" class="form-control" min="0" value="1">
                                     </div>
                                 </div>
                             </div>
 
                             <div class="col-md-12 mb-3">
-                                <label class="form-label text-muted small fw-bold">Thể loại:</label>
+                                <label class="form-label text-muted small fw-bold">@L("Category"):</label>
                                 <select id="CreateCategoryList" class="form-control select2" multiple="multiple" style="width: 100%;">
                                 </select>
                             </div>
                             <div class="col-md-12 mb-3">
-                                <label class="form-label text-muted small fw-bold">Mô tả:</label>
+                                <label class="form-label text-muted small fw-bold">@L("Description"):</label>
                                 <textarea name="Description" class="form-control" rows="3"></textarea>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label text-muted small fw-bold">Ảnh bìa:</label>
+                        <label class="form-label text-muted small fw-bold">@L("CoverImage"):</label>
                         <div class="text-center">
                             <img id="CreateCoverPreview" src="/uploads/books/default.png"
                                  class="mb-2 rounded" style="width: 120px; height: 160px; object-fit: cover;">
@@ -448,8 +448,8 @@
                     </div>
                 </div>
                 <div class="d-flex gap-2 mt-3">
-                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Lưu lại</button>
+                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel"):</button>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Save"):</button>
                 </div>
             </form>
         </div>

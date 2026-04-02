@@ -3,16 +3,16 @@
 @{
     var orderedMenuItems = Model.MainMenu.Items.Where(x => x.IsVisible).ToList();
 
-    // Khai báo mảng ở ngoài vòng lặp để tối ưu (không bị tạo lại nhiều lần)
-    var readerOnlyMenus = new[] { "ReaderPortal", "ReaderBook", "Notifications" };
-    var allowedReaderMenus = new[] { "HomePage", "ReaderPortal", "ReaderBook", "Notifications" };
+    var readerOnlyMenus = new[] { "ReaderPortal", "ReaderBook", "Notifications", "ReaderFines" };
+
+    var allowedReaderMenus = new[] { "HomePage", "ReaderPortal", "ReaderBook", "Notifications", "ReaderFines" };
 }
 
 <nav class="mt-2">
     <ul class="nav nav-pills nav-sidebar flex-column nav-flat" data-widget="treeview" role="menu" data-accordion="false">
         @foreach (var item in orderedMenuItems)
         {
-            // 1. Admin: Ẩn những trang dành riêng cho Reader (ReaderPortal, ReaderBook...)
+            // 1. Admin: Ẩn những trang dành riêng cho Reader
             if (User.IsInRole("Admin") && readerOnlyMenus.Contains(item.Name))
             {
                 continue;

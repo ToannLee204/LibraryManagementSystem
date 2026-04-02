@@ -2,7 +2,7 @@
 @using InternProject.Library.Categories.Dto
 @model List<BookDto>
 @{
-    ViewData["Title"] = "Tất cả sách";
+    ViewData["Title"] = L("AllBooks");
     var categories = ViewBag.Categories as List<CategoryDto>;
     var input = ViewBag.Input as BookInput;
     ViewBag.CurrentPageName = "ReaderBook";
@@ -105,8 +105,8 @@
 
 <div class="archive-container px-4 py-3 bg-white w-100">
     <div class="mb-4 border-bottom pb-3">
-        <h2 class="fw-bold text-dark mb-1" style="font-family: 'Playfair Display', serif;">Thư viện sách</h2>
-        <p class="text-muted small">Khám phá không gian tri thức dành riêng cho bạn</p>
+        <h2 class="fw-bold text-dark mb-1" style="font-family: 'Playfair Display', serif;">@L("BookLibrary")</h2>
+        <p class="text-muted small">@L("BookLibraryDescription")</p>
     </div>
 
     <form id="frmBookFilter" method="get" action="/ReaderBook/Index">
@@ -119,7 +119,7 @@
                         <i class="fas fa-search"></i>
                     </span>
                     <input type="text" id="search-input" class="form-control border-0 px-2 bg-white"
-                           placeholder="Tìm nhanh sách, tác giả...">
+                           placeholder="@L("QuickSearchPlaceholder")">
                 </div>
             </div>
 
@@ -133,7 +133,7 @@
                     <div id="category-container" class="category-scroll-container flex-grow-1 d-flex gap-2 px-2">
                         <button type="button" data-id=""
                                 class="btn btn-category rounded-pill px-3 py-1 flex-shrink-0 small @(!input.CategoryId.HasValue ? "btn-primary" : "text-muted")">
-                            Tất cả
+                            @L("AllCategories")
                         </button>
 
                         @if (categories != null)
@@ -159,24 +159,33 @@
     <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-4 mb-5" id="book-grid">
         @if (!Model.Any())
         {
-            <div class="col-12 text-center py-5"><p class="text-muted">Không tìm thấy sách nào.</p></div>
+            <div class="col-12 text-center py-5"><p class="text-muted">@L("NoBooksFound")</p></div>
         }
         @foreach (var book in Model)
         {
             var categoryList = book.CategoryNames != null ? string.Join(", ", book.CategoryNames) : "---";
-            var safeDesc = !string.IsNullOrEmpty(book.Description) ? book.Description.Replace("'", "&#39;") : "Chưa có mô tả.";
+            var safeDesc = !string.IsNullOrEmpty(book.Description) ? book.Description.Replace("'", "&#39;") : L("NoBookDescription").ToString();
+
+            var lblAuthor = L("Author");
+            var lblPublisher = L("Publisher");
+            var lblCategory = L("Category");
+            var lblQuantity = L("CurrentQuantity");
+            var lblCopies = L("Copies");
+            var lblDesc = L("Description");
 
             var popoverHtml = $@"
                 <div class='d-flex gap-3' style='width: 550px;'>
                 <img src='{book.CoverImage}' class='popover-cover-img'>
                 <div style='flex: 1;'>
                 <div style='font-size: 0.95rem; line-height: 1.8;'>
-                <div><strong>Tác giả:</strong> {book.AuthorName}</div>
-                <div><strong>NXB:</strong> {book.PublisherName}</div>
-                <div><strong>Thể loại:</strong> {categoryList}</div>
-                <div class='text-success mt-1'><strong>Hiện có:</strong> <span class='badge bg-success'>{book.TotalBooks}</span> cuốn</div>
+                <div><strong>{lblAuthor}:</strong> {book.AuthorName}</div>
+                <div><strong>{lblPublisher}:</strong> {book.PublisherName}</div>
+                <div><strong>{lblCategory}:</strong> {categoryList}</div>
+                <div class='text-success mt-1'>
+                <strong>{lblQuantity}:</strong> <span class='badge bg-success'>{book.TotalBooks}</span> {lblCopies}
                 </div>
-                <div class='popover-description'><strong>Mô tả:</strong> {safeDesc}</div>
+                </div>
+                <div class='popover-description'><strong>{lblDesc}:</strong> {safeDesc}</div>
                 </div>
                 </div>";
 

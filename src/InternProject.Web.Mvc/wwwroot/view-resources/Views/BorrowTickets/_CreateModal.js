@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var l = abp.localization.getSource('InternProject');
     var _borrowTicketService = abp.services.app.borrowTicket;
     var _readerService = abp.services.app.reader;
     var _bookService = abp.services.app.book;
@@ -13,7 +14,7 @@
             skipCount: 0,
             status: 'active'
         }).done(function (readers) {
-            $('#ReaderSelect').empty().append('<option value="">-- Chọn độc giả --</option>');
+            $('#ReaderSelect').empty().append(`<option value="">${l('SelectReader')}</option>`);
             readers.forEach(function (r) {
                 $('#ReaderSelect').append(`<option value="${r.id}">${r.fullName} - ${r.cardNumber}</option>`);
             });
@@ -27,13 +28,13 @@
             sorting: 'Title',
             skipCount: 0
         }).done(function (books) {
-            $('#BookSelect').empty().append('<option value="">-- Chọn sách --</option>');
+            $('#BookSelect').empty().append(`<option value="">${l('SelectBook')}</option>`);
             books.forEach(function (b) {
                 $('#BookSelect').append(
                     `<option value="${b.id}"
                              data-title="${b.title}"
                              data-total="${b.totalBooks}">
-                        ${b.title} - ${b.authorName} (còn ${b.totalBooks})
+                        ${b.title} - ${b.authorName} (${abp.utils.formatString(l('AvailableCopies'), b.totalBooks)})
                     </option>`
                 );
             });
@@ -58,12 +59,12 @@
         var totalBooks = parseInt($option.data('total'));
         var quantity = 1;
 
-        if (!bookId) { abp.notify.warn('Vui lòng chọn sách!'); return; }
-        if (quantity < 1) { abp.notify.warn('Số lượng phải lớn hơn 0!'); return; }
-        if (quantity > totalBooks) { abp.notify.warn(`Sách chỉ còn ${totalBooks} cuốn!`); return; }
+        if (!bookId) { abp.notify.warn(l('PleaseSelectBook')); return; }
+        if (quantity < 1) { abp.notify.warn(l('QuantityGreaterThanZero')); return; }
+        if (quantity > totalBooks) { abp.notify.warn(abp.utils.formatString(l('OnlyBooksLeft'), totalBooks)); return; }
 
         var existing = _selectedBooks.find(b => b.bookId === bookId);
-        if (existing) { abp.notify.warn('Sách này đã được thêm!'); return; }
+        if (existing) { abp.notify.warn(l('BookAlreadyAdded')); return; }
 
         _selectedBooks.push({ bookId, bookTitle, quantity });
         renderSelectedBooks();
@@ -76,7 +77,7 @@
         $body.empty();
 
         if (_selectedBooks.length === 0) {
-            $body.append(`<tr><td colspan="3" class="text-center text-muted fst-italic">Chưa có sách nào</td></tr>`);
+            $body.append(`<tr><td colspan="3" class="text-center text-muted fst-italic">${l('NoBooksAdded')}</td></tr>`);
             return;
         }
 
@@ -103,9 +104,9 @@
     $('form[name=borrowCreateForm]').on('submit', function (e) {
         e.preventDefault();
 
-        if (!$('#ReaderSelect').val()) { abp.notify.warn('Vui lòng chọn độc giả!'); return; }
-        if (!$('#DueDate').val()) { abp.notify.warn('Vui lòng chọn hạn trả!'); return; }
-        if (_selectedBooks.length === 0) { abp.notify.warn('Vui lòng thêm ít nhất 1 cuốn sách!'); return; }
+        if (!$('#ReaderSelect').val()) { abp.notify.warn(l('PleaseSelectReader')); return; }
+        if (!$('#DueDate').val()) { abp.notify.warn(l('PleaseSelectDueDate')); return; }
+        if (_selectedBooks.length === 0) { abp.notify.warn(l('PleaseAddAtLeastOneBook')); return; }
 
         var input = {
             readerId: parseInt($('#ReaderSelect').val()),
@@ -119,7 +120,7 @@
 
         _borrowTicketService.create(input).done(function () {
             bootstrap.Modal.getInstance($('#BorrowCreateModal')[0]).hide();
-            abp.notify.success('Tạo phiếu mượn thành công!');
+            abp.notify.success(l('TicketCreatedSuccessfully'));
             abp.event.trigger('app.borrowTicketUpdated');
         });
     });

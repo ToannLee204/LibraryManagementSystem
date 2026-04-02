@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var L = abp.localization.getSource('InternProject');
     var _publisherService = abp.services.app.publisher;
 
     $('form[name=publisherEditForm]').on('submit', function (e) {
@@ -12,7 +13,7 @@
         };
 
         _publisherService.update(input).done(function () {
-            abp.notify.success('Cập nhật thành công!');
+            abp.notify.success(L('SuccessfullyUpdated'));
             $('#PublisherEditModal').modal('hide');
             abp.event.trigger('app.publisherUpdated');
         });

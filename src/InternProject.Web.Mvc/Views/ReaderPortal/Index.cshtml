@@ -111,34 +111,33 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 style="font-size:1.6rem; font-weight:700; color:#1a1a2e; margin:0;">
-                Xin chào, @Model.FullName!
+                @L("HelloReader", Model.FullName)
             </h2>
             <p style="color:#6b7280; font-size:0.9rem; margin:4px 0 0;">
-                Cổng thông tin độc giả thư viện
+                @L("ReaderPortalTitle")
             </p>
         </div>
     </div>
 
-    <!-- Thông tin thẻ -->
     <div class="info-card">
-        <div class="section-title">Thông tin thẻ độc giả</div>
+        <div class="section-title">@L("ReaderCardInfo")</div>
         <div class="row">
             <div class="col-md-6">
                 <table class="table table-borderless">
                     <tr>
-                        <td class="text-muted" style="width:140px;">Họ tên:</td>
+                        <td class="text-muted" style="width:140px;">@L("ReaderNameLabel")</td>
                         <td class="fw-bold">@Model.FullName</td>
                     </tr>
                     <tr>
-                        <td class="text-muted">Số thẻ:</td>
+                        <td class="text-muted">@L("CardNumberLabel")</td>
                         <td class="fw-bold">@Model.CardNumber</td>
                     </tr>
                     <tr>
-                        <td class="text-muted">Số điện thoại:</td>
+                        <td class="text-muted">@L("PhoneLabel")</td>
                         <td>@(Model.PhoneNumber ?? "---")</td>
                     </tr>
                     <tr>
-                        <td class="text-muted">Email:</td>
+                        <td class="text-muted">@L("EmailLabel")</td>
                         <td>@(Model.Email ?? "---")</td>
                     </tr>
                 </table>
@@ -146,34 +145,34 @@
             <div class="col-md-6">
                 <table class="table table-borderless">
                     <tr>
-                        <td class="text-muted" style="width:140px;">Ngày cấp thẻ:</td>
+                        <td class="text-muted" style="width:140px;">@L("CardIssuedDateLabel")</td>
                         <td>@Model.CardIssuedDate.ToString("dd/MM/yyyy")</td>
                     </tr>
                     <tr>
-                        <td class="text-muted">Ngày hết hạn:</td>
+                        <td class="text-muted">@L("CardExpiryDateLabel")</td>
                         <td class="fw-bold">@Model.CardExpiryDate.ToString("dd/MM/yyyy")</td>
                     </tr>
                     <tr>
-                        <td class="text-muted">Trạng thái thẻ:</td>
+                        <td class="text-muted">@L("CardStatusLabel")</td>
                         <td>
                             @{
                                 var daysLeft = (Model.CardExpiryDate.Date - DateTime.Now.Date).Days;
                             }
                             @if (!Model.IsActive)
                             {
-                                <span class="badge-expired">Đã khóa</span>
+                                <span class="badge-expired">@L("Locked")</span>
                             }
                             else if (daysLeft < 0)
                             {
-                                <span class="badge-expired">Hết hạn</span>
+                                <span class="badge-expired">@L("Expired")</span>
                             }
                             else if (daysLeft <= 30)
                             {
-                                <span class="badge-expiring">Còn @daysLeft ngày</span>
+                                <span class="badge-expiring">@L("DaysLeft", daysLeft)</span>
                             }
                             else
                             {
-                                <span class="badge-active">Hoạt động</span>
+                                <span class="badge-active">@L("Active")</span>
                             }
                         </td>
                     </tr>
@@ -182,33 +181,30 @@
         </div>
     </div>
 
-    <!-- Phiếu mượn -->
     <div class="info-card">
-        <div class="section-title">Phiếu mượn của tôi</div>
+        <div class="section-title">@L("MyBorrowTickets")</div>
         <table class="table table-borderless">
             <thead style="background:#f8fafc;">
                 <tr class="text-muted text-uppercase" style="font-size:0.75rem;">
-                    <th>Ngày mượn</th>
-                    <th>Hạn trả</th>
-                    <th class="text-center">Số sách</th>
-                    <th>Trạng thái</th>
-                    <th>Chi tiết</th>
+                    <th>@L("BorrowDate")</th>
+                    <th>@L("DueDate")</th>
+                    <th class="text-center">@L("BookQuantity")</th>
+                    <th>@L("Status")</th>
+                    <th>@L("ViewDetails")</th>
                 </tr>
             </thead>
             <tbody id="TicketTableBody">
                 <tr>
                     <td colspan="5" class="text-center text-muted py-3">
-                        <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                        <i class="fas fa-spinner fa-spin"></i> @L("LoadingData")
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
 
-
 </div>
 
-<!-- Modal chi tiết phiếu -->
 <div class="modal fade" id="TicketDetailModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content" style="border-radius:15px; border:none;"></div>

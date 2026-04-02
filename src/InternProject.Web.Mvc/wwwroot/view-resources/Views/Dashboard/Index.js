@@ -1,5 +1,7 @@
 ﻿(function ($) {
     var _dashboardService = abp.services.app.dashboard;
+    // Khai báo nguồn đa ngôn ngữ
+    var l = abp.localization.getSource('InternProject');
 
     var borrowChart = null;
     var categoryChart = null;
@@ -43,7 +45,7 @@
             data: {
                 labels: data.map(d => d.month),
                 datasets: [{
-                    label: 'Số phiếu mượn',
+                    label: l('BorrowTicketCount'),
                     data: data.map(d => d.count),
                     backgroundColor: '#93c5fd',
                     borderColor: '#2563eb',
@@ -85,7 +87,7 @@
     function renderTopBooks(data) {
         var $list = $('#TopBooksList').empty();
         if (data.length === 0) {
-            $list.append('<p class="text-muted fst-italic">Chưa có dữ liệu</p>');
+            $list.append(`<p class="text-muted fst-italic">${l('NoData')}</p>`);
             return;
         }
         data.forEach(function (book, index) {
@@ -100,7 +102,7 @@
                     <div class="flex-grow-1">
                         <div class="fw-bold" style="font-size:0.9rem;">${book.bookTitle || '---'}</div>
                     </div>
-                    <span class="badge-overdue">${book.borrowCount} lượt</span>
+                    <span class="badge-overdue">${abp.utils.formatString(l('TimesBorrowed'), book.borrowCount)}</span>
                 </div>`);
         });
     }
@@ -109,7 +111,7 @@
     function renderRecentActivities(data) {
         var $list = $('#RecentActivitiesList').empty();
         if (data.length === 0) {
-            $list.append('<p class="text-muted fst-italic">Chưa có hoạt động</p>');
+            $list.append(`<p class="text-muted fst-italic">${l('NoActivities')}</p>`);
             return;
         }
         data.forEach(function (activity) {
@@ -130,7 +132,7 @@
     function renderOverdueTickets(data) {
         var $list = $('#OverdueTicketsList').empty();
         if (data.length === 0) {
-            $list.append('<p class="text-muted fst-italic">Không có phiếu quá hạn</p>');
+            $list.append(`<p class="text-muted fst-italic">${l('NoOverdueTickets')}</p>`);
             return;
         }
         data.forEach(function (ticket) {
@@ -138,10 +140,10 @@
                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
                     <div>
                         <div class="fw-bold" style="font-size:0.9rem;">${ticket.readerName}</div>
-                        <div class="text-muted" style="font-size:0.8rem;">${ticket.cardNumber} · ${ticket.bookCount} cuốn</div>
-                        <div class="text-muted" style="font-size:0.8rem;">Hạn: ${formatDate(ticket.dueDate)}</div>
+                        <div class="text-muted" style="font-size:0.8rem;">${ticket.cardNumber} · ${ticket.bookCount} ${l('CopiesAbbr')}</div>
+                        <div class="text-muted" style="font-size:0.8rem;">${l('ExpiryDateAbbr')} ${formatDate(ticket.dueDate)}</div>
                     </div>
-                    <span class="badge-overdue">+${ticket.overdueDays} ngày</span>
+                    <span class="badge-overdue">${abp.utils.formatString(l('DaysOverdue'), ticket.overdueDays)}</span>
                 </div>`);
         });
     }
@@ -150,7 +152,7 @@
     function renderExpiringReaders(data) {
         var $list = $('#ExpiringReadersList').empty();
         if (data.length === 0) {
-            $list.append('<p class="text-muted fst-italic">Không có thẻ sắp hết hạn</p>');
+            $list.append(`<p class="text-muted fst-italic">${l('NoExpiringCards')}</p>`);
             return;
         }
         data.forEach(function (reader) {
@@ -159,9 +161,9 @@
                     <div>
                         <div class="fw-bold" style="font-size:0.9rem;">${reader.fullName}</div>
                         <div class="text-muted" style="font-size:0.8rem;">${reader.cardNumber}</div>
-                        <div class="text-muted" style="font-size:0.8rem;">Hạn: ${formatDate(reader.cardExpiryDate)}</div>
+                        <div class="text-muted" style="font-size:0.8rem;">${l('ExpiryDateAbbr')} ${formatDate(reader.cardExpiryDate)}</div>
                     </div>
-                    <span class="badge-expiring">Còn ${reader.daysLeft} ngày</span>
+                    <span class="badge-expiring">${abp.utils.formatString(l('DaysLeft'), reader.daysLeft)}</span>
                 </div>`);
         });
     }
@@ -170,7 +172,7 @@
     function renderLowStockBooks(data) {
         var $list = $('#LowStockBooksList').empty();
         if (data.length === 0) {
-            $list.append('<p class="text-muted fst-italic">Không có sách sắp hết</p>');
+            $list.append(`<p class="text-muted fst-italic">${l('NoLowStockBooks')}</p>`);
             return;
         }
         data.forEach(function (book) {
@@ -184,7 +186,7 @@
                         ${coverHtml}
                         <div class="fw-bold" style="font-size:0.9rem;">${book.title}</div>
                     </div>
-                    <span class="badge-low">Còn ${book.totalBooks}</span>
+                    <span class="badge-low">${abp.utils.formatString(l('RemainingAmount'), book.totalBooks)}</span>
                 </div>`);
         });
     }

@@ -1,6 +1,6 @@
 ﻿@using InternProject.Web.Startup
 @{
-    ViewBag.Title = "Quản lý Độc giả";
+    ViewBag.Title = L("ReaderManagement");
 }
 
 <style>
@@ -38,11 +38,11 @@
     <!-- Header -->
     <div class="page-header">
         <div>
-            <h2>Quản lý Độc giả</h2>
-            <p>Danh sách tất cả độc giả hiện có trong thư viện.</p>
+            <h2>@L("ReaderManagement")</h2>
+            <p>@L("ReaderListDescription")</p>
         </div>
         <button class="btn-add" id="BtnOpenCreate">
-            <i class="fas fa-plus"></i> Thêm độc giả mới
+            <i class="fas fa-plus"></i> @L("AddNewReader")
         </button>
     </div>
 
@@ -50,18 +50,17 @@
     <div class="search-bar">
         <div class="d-flex align-items-center gap-3">
             <div class="input-group mr-2" style="max-width: 400px;">
-                <input type="text" id="SearchInput" class="form-control" placeholder="Tìm theo tên độc giả, số thẻ...">
+                <input type="text" id="SearchInput" class="form-control" placeholder="@L("SearchByReaderInfo")">
                 <button class="btn" id="SearchButton">
                     <i class="fas fa-search text-white"></i>
                 </button>
             </div>
             <select id="StatusFilter" class="form-control" style="width: 180px; border-radius: 10px;">
-                <option value="">Tất cả</option>
-                <option value="active">Hoạt động</option>
-                <option value="expired">Hết hạn</option>
-                <option value="locked">Đã khóa</option>
+                <option value="">@L("All")</option>
+                <option value="active">@L("Active")</option>
+                <option value="expired">@L("Expired")</option>
+                <option value="locked">@L("Locked")</option>
             </select>
-
         </div>
     </div>
 
@@ -70,12 +69,12 @@
         <table class="table table-borderless">
             <thead>
                 <tr >
-                    <th class="pl-4">Độc giả</th>
-                    <th>Số thẻ</th>
-                    <th>Số điện thoại</th>
-                    <th>Hạn thẻ</th>
-                    <th>Trạng thái</th>
-                    <th style="width: 140px;" class="text-center">Thao tác</th>
+                    <th class="pl-4">@L("Reader")</th>
+                    <th>@L("CardNumber")</th>
+                    <th>@L("PhoneNumber")</th>
+                    <th>@L("CardExpiry")</th>
+                    <th>@L("Status")</th>
+                    <th style="width: 140px;" class="text-center">@L("Actions")</th>
                 </tr>
             </thead>
             <tbody id="ReaderTableBody">
@@ -99,7 +98,7 @@
         <div class="modal-content" style="border-radius: 15px; border: none;">
             <form id="ReaderCreateForm" class="p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4 class="fw-bold m-0">Thêm Độc giả</h4>
+                    <h4 class="fw-bold m-0">@L("AddReader")</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
                             style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
                         <i class="fas fa-times text-muted"></i>
@@ -107,23 +106,23 @@
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">Họ và tên: <span class="text-danger">*</span></label>
+                        <label class="form-label text-muted small fw-bold">@L("FullName"): <span class="text-danger">*</span></label>
                         <input type="text" name="FullName" class="form-control" required>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">Ngày sinh: <span class="text-danger">*</span></label>
+                        <label class="form-label text-muted small fw-bold">@L("DateOfBirth"): <span class="text-danger">*</span></label>
                         <input type="date" name="DateOfBirth" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">Giới tính: <span class="text-danger">*</span></label>
+                        <label class="form-label text-muted small fw-bold">@L("Gender"): <span class="text-danger">*</span></label>
                         <select name="Gender" class="form-control">
-                            <option value="Nam">Nam</option>
-                            <option value="Nữ">Nữ</option>
-                            <option value="Khác">Khác</option>
+                            <option value="Nam">@L("Male")</option>
+                            <option value="Nữ">@L("Female")</option>
+                            <option value="Khác">@L("Other")</option>
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">Số điện thoại: <span class="text-danger">*</span></label>
+                        <label class="form-label text-muted small fw-bold">@L("PhoneNumber"): <span class="text-danger">*</span></label>
                         <input type="text" name="PhoneNumber" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
@@ -131,11 +130,11 @@
                         <input type="email" name="Email" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">CCCD/CMND: <span class="text-danger">*</span></label>
+                        <label class="form-label text-muted small fw-bold">@L("IdCard"):<span class="text-danger">*</span></label>
                         <input type="text" name="IdCard" class="form-control">
                     </div>
                     <div class="col-md-12 mb-3">
-                        <label class="form-label text-muted small fw-bold">Địa chỉ:</label>
+                        <label class="form-label text-muted small fw-bold">@L("Address"):</label>
                         <input type="text" name="Address" class="form-control">
                     </div>
                     @* <div class="col-md-4 mb-3">
@@ -143,18 +142,18 @@
                         <input type="text" name="CardNumber" class="form-control" required>
                     </div> *@
                     <div class="col-md-4 mb-3">
-                        <label class="form-label text-muted small fw-bold">Ngày cấp thẻ: <span class="text-danger">*</span></label>
+                        <label class="form-label text-muted small fw-bold">@L("CardIssuedDate"):<span class="text-danger">*</span></label>
                         <input type="date" name="CardIssuedDate" class="form-control"
                                value="@DateTime.Now.ToString("yyyy-MM-dd")">
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label class="form-label text-muted small fw-bold">Ngày hết hạn: <span class="text-danger">*</span></label>
+                        <label class="form-label text-muted small fw-bold">@L("CardExpiryDate"): <span class="text-danger">*</span></label>
                         <input type="date" name="CardExpiryDate" class="form-control">
                     </div>
                 </div>
                 <div class="d-flex gap-2 mt-3">
-                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Lưu lại</button>
+                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel"):</button>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Save"):</button>
                 </div>
             </form>
         </div>

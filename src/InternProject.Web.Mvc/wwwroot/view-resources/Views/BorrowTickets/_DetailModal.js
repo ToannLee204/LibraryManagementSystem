@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var l = abp.localization.getSource('InternProject');
     $(document).on('focusin', function (e) {
         if ($(e.target).closest('.swal2-container').length) {
             e.stopImmediatePropagation();
@@ -26,16 +27,16 @@
         Swal.fire({
             target: document.getElementById('BorrowDetailModal'),
             customClass: { backdrop: 'blur-backdrop' },
-            title: 'Xác nhận',
-            text: 'Bạn có chắc chắn muốn trả cuốn sách này?',
+            title: l('Confirm'),
+            text: l('ConfirmReturnThisBook'),
             icon: 'question', 
             showCancelButton: true,
-            confirmButtonText: 'Có, trả sách',
-            cancelButtonText: 'Hủy'
+            confirmButtonText: l('YesReturn'),
+            cancelButtonText: l('Cancel')
         }).then((result) => {
             if (result.isConfirmed) {
                 _borrowTicketDetailService.returnDetail({ detailId: detailId }).done(function () {
-                    abp.notify.success('Trả sách thành công!');
+                    abp.notify.success(l('SuccessfullyReturned'));
                     abp.event.trigger('app.borrowTicketUpdated');
                     reloadModal();
                 });
@@ -54,23 +55,23 @@
                 backdrop: 'blur-backdrop' 
             },
             position: 'top',
-            title: `Báo hỏng sách "${title}"?`,
-            text: "Nhập số tiền phạt (VNĐ):",
+            title: abp.utils.formatString(l('ReportDamagedConfirmTitle'), title),
+            text: l('EnterFineAmount'),
             input: 'number',
             inputValue: 50000,
             showCancelButton: true,
-            confirmButtonText: 'Xác nhận',
-            cancelButtonText: 'Hủy',
+            confirmButtonText: l('Confirm'),
+            cancelButtonText: l('Cancel'),
             inputValidator: (value) => {
                 if (!value || value < 0) {
-                    return 'Vui lòng nhập số tiền phạt hợp lệ!'
+                    return l('InvalidFineAmount');
                 }
             }
         }).then((result) => {
             if (result.isConfirmed) {
                 var fineAmount = parseFloat(result.value) || 0;
                 _borrowTicketDetailService.reportDamaged(detailId, fineAmount, '').done(function () {
-                    abp.notify.warn(`Đã báo hỏng sách "${title}", tiền phạt: ${fineAmount.toLocaleString()} VNĐ`);
+                    abp.notify.warn: abp.utils.formatString(l('ReportDamagedSuccess'), title, fineAmount.toLocaleString());
                     abp.event.trigger('app.borrowTicketUpdated');
                     reloadModal();
                 });
@@ -89,23 +90,23 @@
                 backdrop: 'blur-backdrop' 
             },
             position:'top',
-            title: `Báo mất sách "${title}"?`,
-            text: "Nhập số tiền phạt (VNĐ):",
+            title: abp.utils.formatString(l('ReportLostConfirmTitle'), title),
+            text: l('EnterFineAmount'),
             input: 'number',
             inputValue: 200000,
             showCancelButton: true,
-            confirmButtonText: 'Xác nhận',
-            cancelButtonText: 'Hủy',
+            confirmButtonText: l('Confirm'),
+            cancelButtonText: l('Cancel'),
             inputValidator: (value) => {
                 if (!value || value < 0) {
-                    return 'Vui lòng nhập số tiền phạt hợp lệ!'
+                    return l('InvalidFineAmount');
                 }
             }
         }).then((result) => {
             if (result.isConfirmed) {
                 var fineAmount = parseFloat(result.value) || 0;
                 _borrowTicketDetailService.reportLost(detailId, fineAmount, '').done(function () {
-                    abp.notify.warn(`Đã báo mất sách "${title}", tiền phạt: ${fineAmount.toLocaleString()} VNĐ`);
+                    abp.notify.warn: abp.utils.formatString(l('ReportLostSuccess'), title, fineAmount.toLocaleString())
                     abp.event.trigger('app.borrowTicketUpdated');
                     reloadModal();
                 });
@@ -115,10 +116,10 @@
 
     // Trả tất cả
     $('#BtnReturnAll').on('click', function () {
-        abp.message.confirm('Trả toàn bộ sách trong phiếu này?', 'Xác nhận', function (isConfirmed) {
+        abp.message.confirm: l('ConfirmReturnAllPrompt'), l('Confirm'), function (isConfirmed) {
             if (isConfirmed) {
                 _borrowTicketService.return({ id: ticketId }).done(function () {
-                    abp.notify.success('Trả sách thành công!');
+                    abp.notify.success: l('SuccessfullyReturned')
                     $('#BorrowDetailModal').modal('hide');
                     abp.event.trigger('app.borrowTicketUpdated');
                 });

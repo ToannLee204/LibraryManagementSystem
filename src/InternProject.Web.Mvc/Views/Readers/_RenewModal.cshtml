@@ -3,7 +3,7 @@
 <form name="readerRenewForm" role="form" class="p-4">
     <input type="hidden" name="Id" value="@Model.Id" />
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0">Gia hạn thẻ</h4>
+        <h4 class="fw-bold m-0">@L("RenewCard")</h4>
         <button type="button" class="btn-close" data-bs-dismiss="modal"
                 style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
             <i class="fas fa-times text-muted"></i>
@@ -12,45 +12,45 @@
 
     <!-- Thông tin hiện tại -->
     <div class="p-3 mb-4 rounded" style="background: #f8fafc; border: 1px solid #e5e7eb;">
-        <div class="text-muted small fw-bold mb-2">THÔNG TIN HIỆN TẠI</div>
+        <div class="text-muted small fw-bold mb-2">@L("CurrentInfo")</div>
         <div class="d-flex justify-content-between">
-            <span class="text-muted">Độc giả:</span>
+            <span class="text-muted">@L("Reader"):</span>
             <span class="fw-bold">@Model.FullName</span>
         </div>
         <div class="d-flex justify-content-between mt-1">
-            <span class="text-muted">Số thẻ:</span>
+            <span class="text-muted">@L("CardNumber"):</span>
             <span class="fw-bold">@Model.CardNumber</span>
         </div>
         <div class="d-flex justify-content-between mt-1">
-            <span class="text-muted">Ngày đăng ký:</span>
+            <span class="text-muted">@L("RegistrationDate"):</span></span>
             <span class="fw-bold">@Model.CardIssuedDate.ToString("dd/MM/yyyy")</span> 
         </div>
         <div class="d-flex justify-content-between mt-1">
-            <span class="text-muted">Hạn hiện tại:</span>
+            <span class="text-muted">@L("CurrentExpiry"):</span>
             <span class="fw-bold text-danger">@Model.CardExpiryDate.ToString("dd/MM/yyyy")</span>
         </div>
     </div>
     <div class="mb-3">
-        <label class="form-label text-muted small fw-bold">Gia hạn thêm</label>
+        <label class="form-label text-muted small fw-bold">@L("ExtendBy")</label>
         <div class="d-flex gap-2">
             <div class="input-group">
                 <input type="number" id="AddMonths" class="form-control" placeholder="0" min="0">
-                <span class="input-group-text">tháng</span>
+                <span class="input-group-text">@L("Months")</span>
             </div>
             <div class="input-group">
                 <input type="number" id="AddDays" class="form-control" placeholder="0" min="0">
-                <span class="input-group-text">ngày</span>
+                <span class="input-group-text">@L("Days")</span>
             </div>
         </div>
     </div>
 
     <div class="mb-3">
-        <label class="form-label text-muted small fw-bold">Ngày hết hạn mới</label>
+        <label class="form-label text-muted small fw-bold">@L("NewExpiryDate")</label>
         <input type="date" name="CardExpiryDate" id="CardExpiryDate" class="form-control" required
                min="@DateTime.Now.ToString("yyyy-MM-dd")">
         <div id="ExpiryPreview" class="mt-2 text-primary fw-bold small" style="display:none;">
             <i class="fas fa-calendar-check me-1"></i>
-            Hết hạn vào: <span id="ExpiryText"></span>
+            @L("ExpiresOn") <span id="ExpiryText"></span>
         </div>
     </div>
 
@@ -61,8 +61,8 @@
     </div> *@
 
     <div class="d-flex gap-2 mt-4">
-        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
-        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Gia hạn</button>
+        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel")</button>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Renew")</button>
     </div>
 </form>
 @* <script src="~/view-resources/Views/Readers/_RenewModal.js" asp-append-version="true"></script> *@
@@ -115,7 +115,7 @@
             };
 
             _readerService.renewCard(input).done(function () {
-                abp.notify.success('Gia hạn thẻ thành công!');
+                abp.notify.success('@L("CardRenewedSuccessfully")');
                 $('#ReaderRenewModal').modal('hide');
                 abp.event.trigger('app.readerUpdated');
             });

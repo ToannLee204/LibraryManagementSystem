@@ -18,7 +18,8 @@
     "InternProject.Web": {
       "commandName": "Project",
       "launchBrowser": true,
-      "applicationUrl": "https://localhost:44312",
+      //"applicationUrl": "https://localhost:44312",
+      "applicationUrl": "http://0.0.0.0:44312",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }

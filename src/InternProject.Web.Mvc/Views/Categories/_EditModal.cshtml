@@ -3,23 +3,23 @@
 <form name="categoryEditForm" role="form" class="p-4">
     <input type="hidden" name="Id" value="@Model.Id" />
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0">Cập nhật Thể loại</h4>
+        <h4 class="fw-bold m-0">@L("UpdateCategory")</h4>
         <button type="button" class="btn-close" data-bs-dismiss="modal"
                 style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
             <i class="fas fa-times text-muted"></i>
         </button>
     </div>
     <div class="mb-3">
-        <label class="form-label text-muted small fw-bold">Tên thể loại: <span class="text-danger">*</span></label>
+        <label class="form-label text-muted small fw-bold">@L("CategoryName"):<span class="text-danger">*</span></label>
         <input type="text" name="Name" value="@Model.Name" class="form-control" required>
     </div>
     <div class="mb-3">
-        <label class="form-label text-muted small fw-bold">Mô tả:</label>
+        <label class="form-label text-muted small fw-bold">@L("Description"):</label>
         <textarea name="Description" class="form-control" rows="3">@Model.Description</textarea>
     </div>
     <div class="d-flex gap-2 mt-4">
-        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
-        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Cập nhật</button>
+        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel")</button>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Update")</button>
     </div>
 </form>
 <script src="~/view-resources/Views/Categories/_EditModal.js" asp-append-version="true"></script>

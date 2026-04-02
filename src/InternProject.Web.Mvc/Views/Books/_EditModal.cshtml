@@ -7,7 +7,7 @@
     <input type="hidden" id="CurrentCategoryNames" value="@string.Join(",", Model.CategoryNames ?? new List<string>())" />
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0">Cập nhật Sách</h4>
+        <h4 class="fw-bold m-0">@L("UpdateBook")</h4>
         <button type="button" class="btn-close" data-bs-dismiss="modal"
                 style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
             <i class="fas fa-times text-muted"></i>
@@ -17,17 +17,17 @@
         <div class="col-md-8">
             <div class="row">
                 <div class="col-md-12 mb-3">
-                    <label class="form-label text-muted small fw-bold">Tên sách: <span class="text-danger">*</span></label>
+                    <label class="form-label text-muted small fw-bold">@L("BookTitle"): <span class="text-danger">*</span></label>
                     <input type="text" name="Title" value="@Model.Title" class="form-control" required>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label text-muted small fw-bold">Tác giả: <span class="text-danger">*</span></label>
+                    <label class="form-label text-muted small fw-bold">@L("Author"): <span class="text-danger">*</span></label>
                     <select name="AuthorId" id="EditAuthorId" class="form-select" required>
                         <option value="">-- Chọn tác giả --</option>
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label text-muted small fw-bold">Nhà xuất bản: <span class="text-danger">*</span></label>
+                    <label class="form-label text-muted small fw-bold">@L("Publisher"): <span class="text-danger">*</span></label>
                     <select name="PublisherId" id="EditPublisherId" class="form-select" required>
                         <option value="">-- Chọn NXB --</option>
                     </select>
@@ -37,36 +37,36 @@
                     <input type="text" name="ISBN" value="@Model.ISBN" class="form-control">
                 </div>
                 <div class="col-md-3 mb-3">
-                    <label class="form-label text-muted small fw-bold">Năm XB:</label>
+                    <label class="form-label text-muted small fw-bold">@L("PublishYear")::</label>
                     <input type="number" name="PublishYear" value="@Model.PublishYear" class="form-control">
                 </div>
                 <div class="col-md-5 mb-3">
                     <div class="row gx-2">
                         <div class="col-6">
-                            <label class="form-label text-muted small fw-bold">Hiện có</label>
+                            <label class="form-label text-muted small fw-bold">@L("CurrentQuantity")</label>
                             <input type="number" id="CurrentQuantity" value="@Model.TotalBooks" class="form-control bg-light" readonly tabindex="-1">
                             <input type="hidden" name="TotalBooks" id="FinalTotalBooks" value="@Model.TotalBooks">
                         </div>
                         <div class="col-6">
-                            <label class="form-label text-primary small fw-bold">Nhập thêm</label>
-                            <input type="number" id="QuantityChange" class="form-control" placeholder="VD: 20, -5">
+                            <label class="form-label text-primary small fw-bold">@L("AddMoreQuantity")</label>
+                            <input type="number" id="QuantityChange" class="form-control" placeholder="@L("QuantityExample")">
                         </div>
                     </div>
                     <small class="text-success mt-1 fw-bold" id="QuantityPreview" style="display:none;"></small>
                 </div>
                 <div class="col-md-12 mb-3">
-                    <label class="form-label text-muted small fw-bold">Thể loại: </label>
-                    <select id="EditCategoryList" class="form-control select2" multiple="multiple" data-placeholder="-- Chọn hoặc gõ tìm thể loại --" style="width: 100%;">
+                    <label class="form-label text-muted small fw-bold">@L("Category"):</label>
+                    <select id="EditCategoryList" class="form-control select2" multiple="multiple" data-placeholder="@L("SearchCategoryPlaceholder")" style="width: 100%;">
                     </select>
                 </div>
                 <div class="col-md-12 mb-3">
-                    <label class="form-label text-muted small fw-bold">Mô tả:</label>
+                    <label class="form-label text-muted small fw-bold">@L("Description")</label>
                     <textarea name="Description" class="form-control" rows="3">@Model.Description</textarea>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <label class="form-label text-muted small fw-bold">Ảnh bìa:</label>
+            <label class="form-label text-muted small fw-bold">@L("CoverImage"):</label>
             <div class="text-center">
                 <img id="EditCoverPreview" src="@(Model.CoverImage ?? "/uploads/books/default.png")"
                      class="mb-2 rounded" style="width: 120px; height: 160px; object-fit: cover;">
@@ -75,15 +75,15 @@
                 @if (!string.IsNullOrEmpty(Model.CoverImage))
                 {
                     <button type="button" class="btn btn-sm btn-outline-danger w-100" id="BtnRemoveCover">
-                        <i class="fas fa-times me-1"></i> Gỡ ảnh bìa
+                        <i class="fas fa-times me-1"></i> @L("RemoveCover")
                     </button>
                 }
             </div>
         </div>
     </div>
     <div class="d-flex gap-2 mt-3">
-        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
-        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Cập nhật</button>
+        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel")</button>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Update")</button>
     </div>
 </form>
 <script src="~/view-resources/Views/Books/_EditModal.js" asp-append-version="true"></script>

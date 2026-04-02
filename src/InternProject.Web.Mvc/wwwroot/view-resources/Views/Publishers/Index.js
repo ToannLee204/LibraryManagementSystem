@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var L = abp.localization.getSource('InternProject');
     var _publisherService = abp.services.app.publisher;
     var _$body = $('#PublisherTableBody');
     var _$form = $('#PublisherCreateForm');
@@ -33,7 +34,7 @@
             _$body.append(`
                 <tr>
                     <td colspan="5" class="text-center py-4 text-muted">
-                        Không có nhà xuất bản nào.
+                        ${L('NoPublishers')}
                     </td>
                 </tr>`);
             $('#PaginationInfo').hide();
@@ -55,19 +56,19 @@
                             <span class="publisher-name">${publisher.name}</span>
                         </div>
                     </td>
-                    <td>${publisher.phoneNumber || '<span class="text-muted fst-italic">Chưa có</span>'}</td>
-                    <td>${publisher.address || '<span class="text-muted fst-italic">Chưa có</span>'}</td>
+                    <td>${publisher.phoneNumber || `<span class="text-muted fst-italic">${L('NotAvailable')}</span>`}</td>
+                    <td>${publisher.address || `<span class="text-muted fst-italic">${L('NotAvailable')}</span>`}</td>
                     <td>
                         <span class="book-count-badge">
-                            ${(publisher.bookCount || 0).toLocaleString()} sách
+                            ${(publisher.bookCount || 0).toLocaleString()} ${L('Books')}
                         </span>
                     </td>
                     <td>
                         <div class="d-flex align-items-center gap-1">
-                            <button class="action-btn edit-publisher border-0 bg-transparent" data-id="${publisher.id}" title="Sửa">
+                            <button class="action-btn edit-publisher border-0 bg-transparent" data-id="${publisher.id}" title="${L('Edit')}">
                                 <i class="fas fa-pencil-alt"></i>
                             </button>
-                            <button class="action-btn delete-publisher border-0 bg-transparent" data-id="${publisher.id}" data-name="${publisher.name}" title="Xóa">
+                            <button class="action-btn delete-publisher border-0 bg-transparent" data-id="${publisher.id}" data-name="${publisher.name}" title="${L('Delete')}">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -83,7 +84,7 @@
         var totalPages = Math.ceil(total / _pageSize);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(`Hiển thị ${start + 1} - ${end} trong số ${total} nhà xuất bản`);
+        $('#PaginationText').text(abp.utils.formatString(L('ShowingPublishers'), start + 1, end, total));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -119,7 +120,7 @@
             bootstrap.Modal.getInstance($('#PublisherCreateModal')[0]).hide();
             _$form[0].reset();
             loadPublishers();
-            abp.notify.success('Đã thêm nhà xuất bản!');
+            abp.notify.success(L('PublisherAdded'));
         });
     });
 
@@ -141,13 +142,13 @@
         var id = parseInt($(this).data('id'));
         var name = $(this).data('name');
         abp.message.confirm(
-            `Xóa nhà xuất bản "${name}" sẽ xóa theo:\n- Tất cả sách của nhà xuất bản\n- Tất cả thể loại liên quan đến sách`,
-            'Xác nhận xóa',
+            abp.utils.formatString(L('PublisherDeleteWarningMessage'), name),
+            L('ConfirmDelete'),
             function (isConfirmed) {
                 if (isConfirmed) {
                     _publisherService.delete(id).done(function () {
                         loadPublishers();
-                        abp.notify.warn('Đã xóa!');
+                        abp.notify.warn(L('SuccessfullyDeleted'));
                     });
                 }
             }

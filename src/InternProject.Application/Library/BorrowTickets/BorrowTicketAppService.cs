@@ -52,7 +52,7 @@ namespace InternProject.Library.BorrowTickets
             {
                 Id = ticket.Id,
                 ReaderId = ticket.ReaderId,
-                ReaderName = reader.FullName,
+                FullName = reader.FullName,
                 CardNumber = reader.CardNumber,
                 BorrowDate = ticket.BorrowDate,
                 DueDate = ticket.DueDate,
@@ -76,6 +76,18 @@ namespace InternProject.Library.BorrowTickets
         public async Task<List<BorrowTicketDto>> GetListAsync(BorrowTicketInput input)
         {
             var query = _borrowTicketRepository.GetAll();
+
+            if (!string.IsNullOrWhiteSpace(input.Search))
+            {
+                query = query.Where(x =>
+                    EF.Functions.Collate(
+                        x.Reader.FullName,
+                        "SQL_Latin1_General_CP1_CI_AI"
+                    ).Contains(input.Search)
+                    ||
+                    (x.Reader.CardNumber != null && x.Reader.CardNumber.Contains(input.Search))
+                );
+            }
 
             if (!string.IsNullOrEmpty(input.Status))
                 query = query.Where(x => x.Status == input.Status);
@@ -131,7 +143,7 @@ namespace InternProject.Library.BorrowTickets
                 {
                     Id = t.Id,
                     ReaderId = t.ReaderId,
-                    ReaderName = reader?.FullName,
+                    FullName = reader?.FullName,
                     CardNumber = reader?.CardNumber,
                     BorrowDate = t.BorrowDate,
                     DueDate = t.DueDate,

@@ -1,18 +1,19 @@
 ﻿(function ($) {
-    var _fineService = abp.services.app.libraryFine; // Tên AppService của ông
+    var _fineService = abp.services.app.libraryFine; // Tên AppService của bạn
     var _$body = $('#FineTableBody');
+    var l = abp.localization.getSource('InternProject');
 
     function loadFines() {
         var status = $('#StatusFilter').val();
 
-        _$body.html('<tr><td colspan="7" class="text-center py-4"><i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>');
+        _$body.html(`<tr><td colspan="8" class="text-center py-4"><i class="fas fa-spinner fa-spin"></i> ${l('LoadingData')}</td></tr>`);
 
         // Gọi API lấy danh sách
         _fineService.getList({ status: status }).done(function (result) {
             _$body.empty();
 
             if (result.length === 0) {
-                _$body.append('<tr><td colspan="7" class="text-center text-muted py-4">Không có dữ liệu tiền phạt.</td></tr>');
+                _$body.append(`<tr><td colspan="8" class="text-center text-muted py-4">${l('NoFineData')}</td></tr>`);
                 return;
             }
 
@@ -26,12 +27,12 @@
 
                 // Nút thu tiền chỉ bật khi Unpaid
                 var btnHtml = fine.status === 'Unpaid'
-                    ? `<button class="btn-pay mark-paid-btn" data-id="${fine.id}" data-amount="${formattedAmount}"><i class="fas fa-check-circle me-1"></i> Thu tiền</button>`
-                    : `<button class="btn-pay" disabled><i class="fas fa-check"></i> Đã thu</button>`;
+                    ? `<button class="btn-pay mark-paid-btn" data-id="${fine.id}" data-amount="${formattedAmount}"><i class="fas fa-check-circle me-1"></i> ${l('CollectMoney')}</button>`
+                    : `<button class="btn-pay" disabled><i class="fas fa-check"></i> ${l('Collected')}</button>`;
 
                 var statusBadge = fine.status === 'Unpaid'
-                    ? `<span class="badge-unpaid">Chưa đóng</span>`
-                    : `<span class="badge-paid">Đã đóng</span>`;
+                    ? `<span class="badge-unpaid">${l('Unpaid')}</span>`
+                    : `<span class="badge-paid">${l('Paid')}</span>`;
 
                 _$body.append(`
                     <tr>
@@ -57,12 +58,12 @@
         var amount = $(this).data('amount');
 
         abp.message.confirm(
-            `Xác nhận độc giả đã thanh toán khoản phạt ${amount}?`,
-            'Xác nhận thu tiền', 
+            abp.utils.formatString(l('ConfirmPaymentAmount'), amount),
+            l('ConfirmPayment'),
             function (isConfirmed) {
                 if (isConfirmed) {
                     _fineService.markAsPaid({ id: fineId }).done(function () {
-                        abp.notify.success('Đã cập nhật trạng thái thu tiền thành công!');
+                        abp.notify.success(l('SuccessfullyCollected'));
                         loadFines();
                     });
                 }

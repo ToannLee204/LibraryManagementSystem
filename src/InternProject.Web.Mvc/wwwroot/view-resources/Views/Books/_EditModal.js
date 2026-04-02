@@ -51,14 +51,14 @@
 
     // Gỡ ảnh bìa 
     $('#BtnRemoveCover').on('click', function () {
-        abp.message.confirm('Gỡ ảnh bìa sách này?', 'Xác nhận', function (isConfirmed) {
+        abp.message.confirm(L('ConfirmRemoveCover'), L('Confirm'), function (isConfirmed) {
             if (isConfirmed) {
                 var id = parseInt($('input[name=Id]').val());
                 _bookService.removeCover(id).done(function () {
                     $('#EditCoverPreview').attr('src', '/uploads/books/default.png');
                     $('#EditCoverImage').val('');
                     $('#BtnRemoveCover').hide();
-                    abp.notify.success('Đã gỡ ảnh bìa!');
+                    abp.notify.success(L('CoverRemoved'));
                 });
             }
         });
@@ -96,7 +96,7 @@
                         id: id,
                         coverImage: coverImagePath
                     }).done(function () {
-                        abp.notify.success('Cập nhật thành công!');
+                        abp.notify.success(L('SuccessfullyUpdated'));
 
                         var modalEl = document.getElementById('BookEditModal');
                         if (modalEl) {
@@ -149,7 +149,7 @@
 
         if (change !== 0) {
             $('#QuantityPreview')
-                .text('=> Tổng sau cập nhật: ' + finalQty)
+                .text(L('TotalAfterUpdate') + ' ' + finalQty)
                 .removeClass('text-danger text-success')
                 .addClass(change > 0 ? 'text-success' : 'text-danger') 
                 .show();

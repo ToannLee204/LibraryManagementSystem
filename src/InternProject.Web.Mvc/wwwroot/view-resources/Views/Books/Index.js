@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var L = abp.localization.getSource('InternProject');
     var _bookService = abp.services.app.book;
     var _authorService = abp.services.app.author;
     var _publisherService = abp.services.app.publisher;
@@ -66,7 +67,7 @@
             _$body.append(`
                 <tr>
                     <td colspan="7" class="text-center py-4 text-muted">
-                        Không có sách nào.
+                        ${L('NoBooks')}
                     </td>
                 </tr>`);
             $('#PaginationInfo').hide();
@@ -92,16 +93,16 @@
                     
                     <div style="flex: 1; min-width: 0;">
                         <div style="font-size: 1.2rem; line-height: 1.8;">
-                            <div class="text-truncate"><strong>Tác giả:</strong> ${book.authorName || '---'}</div>
-                            <div class="text-truncate"><strong>NXB:</strong> ${book.publisherName || '---'}</div>
-                            <div class="text-truncate"><strong>Thể loại:</strong> ${(book.categoryNames || []).join(', ') || '---'}</div>
+                            <div class="text-truncate"><strong>${L('Author')}:</strong> ${book.authorName || '---'}</div>
+                            <div class="text-truncate"><strong>${L('Publisher')}:</strong> ${book.publisherName || '---'}</div>
+                            <div class="text-truncate"><strong>${L('Category')}:</strong> ${(book.categoryNames || []).join(', ') || '---'}</div>
                             <div class="text-success mt-2">
-                                <strong>Hiện có:</strong> <span class="badge bg-success" style="font-size: 1.1rem;">${book.totalBooks || 0}</span> cuốn
+                                <strong>${L('CurrentQuantity')}:</strong> <span class="badge bg-success" style="font-size: 1.1rem;">${book.totalBooks || 0}</span> cuốn
                             </div>
                         </div>
 
                         <div class="popover-description">
-                            <strong>Mô tả:</strong> ${book.description || '<span class="text-muted fst-italic">Chưa có mô tả cho cuốn sách này.</span>'}
+                            <strong>${L('Description')}:</strong> ${book.description || '<span class="text-muted fst-italic">Chưa có mô tả cho cuốn sách này.</span>'}
                         </div>
                     </div>
                 </div>
@@ -131,15 +132,15 @@
                     </td>
                     <td>${book.authorName || '---'}</td>
                     <td>${book.publisherName || '---'}</td>
-                    <td>${categoriesHtml || '<span class="text-muted fst-italic">Chưa có</span>'}</td>
+                    <td>${categoriesHtml || `<span class="text-muted fst-italic">${L('NotAvailable')}</span>`}</td>
                     <td class="text-center">${book.publishYear || '---'}</td>
                     <td class="text-center fw-bold text-primary">${book.totalBooks || 0}</td>
                     <td>
                         <div class="d-flex align-items-center gap-1">
-                            <button class="action-btn edit-book border-0 bg-transparent" data-id="${book.id}" title="Sửa">
+                            <button class="action-btn edit-book border-0 bg-transparent" data-id="${book.id}" title="${L('Edit')}">
                                 <i class="fas fa-pencil-alt"></i>
                             </button>
-                            <button class="action-btn delete-book border-0 bg-transparent" data-id="${book.id}" data-title="${book.title}" title="Xóa">
+                            <button class="action-btn delete-book border-0 bg-transparent" data-id="${book.id}" data-title="${book.title}" title="${L('Delete')}">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -160,7 +161,7 @@
         var totalPages = Math.ceil(total / _pageSize);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(`Hiển thị ${start + 1} - ${end} trong số ${total} sách`);
+        $('#PaginationText').text(abp.utils.formatString(L('ShowingBooks'), start + 1, end, total));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -224,7 +225,7 @@
                 $('#CreateCoverPreview').attr('src', '').hide();
                 $('#CreateCategoryList').val(null).trigger('change');
                 loadBooks();
-                abp.notify.success('Đã thêm sách!');
+                abp.notify.success(L('BookAdded'));
             });
         }
 
@@ -272,13 +273,13 @@
         var id = parseInt($(this).data('id'));
         var title = $(this).data('title');
         abp.message.confirm(
-            `Xóa sách "${title}" sẽ xóa theo:\n- Tất cả thể loại liên quan`,
-            'Xác nhận xóa',
+            abp.utils.formatString(L('BookDeleteWarningMessage'), title),
+            L('ConfirmDelete'),
             function (isConfirmed) {
                 if (isConfirmed) {
                     _bookService.delete(id).done(function () {
                         loadBooks();
-                        abp.notify.warn('Đã xóa!');
+                        abp.notify.warn(L('SuccessfullyDeleted'));
                     });
                 }
             }

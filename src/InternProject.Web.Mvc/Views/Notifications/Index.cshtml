@@ -7,11 +7,11 @@
     <div class="container-fluid">
         <div class="row mb-3">
             <div class="col-sm-6">
-                <h1 class="font-weight-bold"><i class="fas fa-bell mr-2"></i>Thông báo của tôi</h1>
+                <h1 class="font-weight-bold"><i class="fas fa-bell mr-2"></i>@L("MyNotifications")</h1>
             </div>
             <div class="col-sm-6 text-right">
                 <button id="BtnMarkAllRead" class="btn btn-primary btn-sm shadow-sm">
-                    <i class="fas fa-check-double mr-1"></i> Đánh dấu tất cả là đã đọc
+                    <i class="fas fa-check-double mr-1"></i> @L("MarkAllAsRead")
                 </button>
             </div>
         </div>
@@ -26,13 +26,13 @@
                 <div id="FullNotificationList">
                     <div class="loading-state text-center p-5">
                         <i class="fas fa-circle-notch fa-spin fa-3x text-primary"></i>
-                        <p class="mt-3 text-muted">Đang tải danh sách thông báo...</p>
+                        <p class="mt-3 text-muted">@L("LoadingNotifications")</p>
                     </div>
                 </div>
             </div>
             <div class="card-footer bg-white text-center p-3">
                 <button id="BtnLoadMore" class="btn btn-outline-primary btn-sm font-weight-bold" style="display:none; border-radius: 20px; padding: 5px 30px;">
-                    Xem thêm thông báo cũ
+                    @L("LoadMoreNotifications")
                 </button>
             </div>
         </div>

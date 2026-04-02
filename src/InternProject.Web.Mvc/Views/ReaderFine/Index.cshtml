@@ -1,0 +1,127 @@
+﻿@using InternProject.Library.Fine.Dto
+@model List<FineDto>
+@{
+    ViewBag.Title = L("MyFines");
+    ViewBag.CurrentPageName = "ReaderFines";
+    // Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var totalUnpaid = Model.Where(x => x.Status == "Unpaid").Sum(x => x.Amount);
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1>@L("MyFines")</h1>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+
+        @if (Context.Request.Query["success"] == "true")
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle me-2"></i> @L("MoMoPaymentSuccess")
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        }
+        @if (Context.Request.Query["error"] == "true")
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-times-circle me-2"></i> @L("MoMoPaymentFailed")
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">@L("ViolationHistory")</h3>
+
+                @if (totalUnpaid > 0)
+                {
+                    <button id="btnPayMoMo" class="btn text-white font-weight-bold ml-auto" style="background-color: #A50064; border-color: #A50064;">
+                        <i class="fas fa-wallet mr-1"></i> @L("PayWithMoMo", totalUnpaid.ToString("N0"))
+                    </button>
+                }
+                else
+                {
+                    <span class="badge badge-success ml-auto p-2"><i class="fas fa-check"></i> @L("NoOutstandingDebt")</span>
+                }
+            </div>
+
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>@L("BookTitle")</th>
+                            <th>@L("Reason")</th>
+                            <th>@L("RecordedDate")</th>
+                            <th>@L("AmountVND")</th>
+                            <th class="text-center">@L("Status")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">@L("NoViolationHistory")</td></tr>
+                        }
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="font-weight-bold text-primary">@item.BookTitle</td>
+                                <td>@item.Reason</td>
+                                <td>@item.CreationTime.ToString("dd/MM/yyyy")</td>
+                                <td class="text-danger font-weight-bold">@item.Amount.ToString("N0")</td>
+                                <td class="text-center">
+                                    @if (item.Status == "Paid")
+                                    {
+                                        <span class="badge badge-success">@L("PaidOn", item.PaidDate?.ToString("dd/MM"))</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger">@L("Unpaid")</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('#btnPayMoMo').click(function () {
+                var btn = $(this);
+                // Đổi nút thành trạng thái xoay vòng
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> @Html.Raw(L("ConnectingToMoMo"))');
+
+                $.post('/ReaderFine/GetMoMoUrl', function (res) {
+                    var data = res.result || res; 
+
+                    if (data.success && data.url) {
+                        // CHUYỂN HƯỚNG SANG TRANG CỦA MOMO 
+                        window.location.href = data.url;
+                    } else {
+                        btn.prop('disabled', false).html('<i class="fas fa-wallet mr-1"></i> @Html.Raw(L("MoMoPaymentBtn"))');
+                        abp.notify.error(data.message || "@Html.Raw(L("MoMoTransactionError"))");
+                    }
+                }).fail(function() {
+                    btn.prop('disabled', false).html('<i class="fas fa-wallet mr-1"></i> @Html.Raw(L("MoMoPaymentBtn"))');
+                    abp.notify.error("@Html.Raw(L("ServerError"))");
+                });
+            });
+        });
+    </script>
+}

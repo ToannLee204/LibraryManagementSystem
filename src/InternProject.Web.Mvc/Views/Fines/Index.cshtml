@@ -1,6 +1,7 @@
-﻿@{
-    ViewBag.Title = "Quản lý Phí Phạt";
-    ViewBag.CurrentPageName = "Fines"; 
+﻿@using InternProject.Web.Startup
+@{
+    ViewBag.Title = L("FineManagement");
+    ViewBag.CurrentPageName = "Fines";
 }
 
 <style>
@@ -62,19 +63,19 @@
 <div class="fine-page">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="fw-bold mb-1" style="color: #1a1a2e;font-weight: 700">Quản lý Phí Phạt</h4>
-            <p class="text-muted m-0">Theo dõi và thu tiền phạt sách hỏng, mất sách.</p>
+            <h4 class="fw-bold mb-1" style="color: #1a1a2e;font-weight: 700">@L("FineManagement")</h4>
+            <p class="text-muted m-0">@L("FineManagementDescription")</p>
         </div>
     </div>
 
     <div class="d-flex gap-3 mb-4">
         <select id="StatusFilter" class="form-select" style="width: 200px; border-radius: 10px;">
-            <option value="">Tất cả trạng thái</option>
-            <option value="Unpaid" selected>Chưa đóng (Unpaid)</option>
-            <option value="Paid">Đã đóng (Paid)</option>
+            <option value="">@L("AllStatuses")</option>
+            <option value="Unpaid" selected>@L("UnpaidStatus")</option>
+            <option value="Paid">@L("PaidStatus")</option>
         </select>
         <button class="btn btn-primary px-4" id="BtnFilter" style="border-radius: 10px;">
-            <i class="fas fa-filter me-2"></i> Lọc
+            <i class="fas fa-filter me-2"></i> @L("Filter")
         </button>
     </div>
 
@@ -82,19 +83,19 @@
         <table class="table table-hover align-middle">
             <thead class="table-light">
                 <tr class="text-muted text-uppercase" style="font-size: 0.8rem;">
-                    <th>Mã CT Phiếu</th>
-                    <th>Tên sách</th>
-                    <th>Lý do phạt</th>
-                    <th class="text-end">Số tiền (VNĐ)</th>
-                    <th class="text-center">Ngày tạo</th>
-                    <th class="text-center">Trạng thái</th>
-                    <th class="text-center">Ngày đóng</th>
-                    <th class="text-center">Thao tác</th>
+                    <th>@L("TicketDetailId")</th>
+                    <th>@L("BookTitle")</th>
+                    <th>@L("FineReason")</th>
+                    <th class="text-end">@L("AmountVND")</th>
+                    <th class="text-center">@L("CreatedDate")</th>
+                    <th class="text-center">@L("Status")</th>
+                    <th class="text-center">@L("PaidDate")</th>
+                    <th class="text-center">@L("Actions")</th>
                 </tr>
             </thead>
             <tbody id="FineTableBody">
                 <tr>
-                    <td colspan="7" class="text-center text-muted py-4">Đang tải dữ liệu...</td>
+                    <td colspan="8" class="text-center text-muted py-4">@L("LoadingData")</td>
                 </tr>
             </tbody>
         </table>

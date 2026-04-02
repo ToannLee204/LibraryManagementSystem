@@ -1,6 +1,6 @@
 ﻿@using InternProject.Web.Startup
 @{
-    ViewBag.Title = "Quản lý Phiếu mượn";
+    ViewBag.Title = L("BorrowTicketManagement");
 }
 
 <style>
@@ -229,11 +229,11 @@
 <div class="borrow-page">
     <div class="page-header">
         <div>
-            <h2>Quản lý Phiếu mượn</h2>
-            <p>Danh sách tất cả các phiếu mượn sách trong thư viện.</p>
+            <h2>@L("BorrowTicketManagement")</h2>
+            <p>@L("BorrowTicketListDescription")</p>
         </div>
         <button class="btn-add" id="BtnOpenCreate">
-            <i class="fas fa-plus"></i> Tạo phiếu mượn
+            <i class="fas fa-plus"></i> @L("CreateBorrowTicket")
         </button>
     </div>
 
@@ -241,25 +241,25 @@
     <div class="filter-bar">
         <div class="d-flex align-items-center gap-3 flex-wrap">
             <div class="input-group" style="max-width: 350px;">
-                <input type="text" id="SearchInput" class="form-control" placeholder="Tìm theo tên, số thẻ...">
+                <input type="text" id="SearchInput" class="form-control" placeholder="@L("SearchByReaderOrCard")">
                 <button class="btn" id="SearchButton">
                     <i class="fas fa-search text-white"></i>
                 </button>
             </div>
             <select id="StatusFilter" class="form-select flex-shrink-0" style="width: 160px;">
-                <option value="">Tất cả</option>
-                <option value="Borrowing">Đang mượn</option>
-                <option value="Returned">Đã trả</option>
-                <option value="ReturnedLate">Trả muộn</option>
-                <option value="Overdue">Quá hạn</option>
-                <option value="Damaged">Hỏng sách</option>
-                <option value="Lost">Mất sách</option>
+                <option value="">@L("All")</option>
+                <option value="Borrowing">@L("Borrowing")</option>
+                <option value="Returned">@L("Returned")</option>
+                <option value="ReturnedLate">@L("ReturnedLate")</option>
+                <option value="Overdue">@L("Overdue")</option>
+                <option value="Damaged">@L("Damaged")</option>
+                <option value="Lost">@L("Lost")</option>
             </select>
-            <input type="date" id="FromDate" class="form-control flex-shrink-0" style="width: 160px;" placeholder="Từ ngày">
-            <input type="date" id="ToDate" class="form-control flex-shrink-0" style="width: 160px;" placeholder="Đến ngày">
+            <input type="date" id="FromDate" class="form-control flex-shrink-0" style="width: 160px;" placeholder="@L("FromDate")">
+            <input type="date" id="ToDate" class="form-control flex-shrink-0" style="width: 160px;" placeholder="@L("ToDate")">
             <select id="SortFilter" class="form-select flex-shrink-0" style="width: 140px; border-color: #2563eb; color: #2563eb; font-weight: 600;">
-                <option value="desc">Mới nhất</option>
-                <option value="asc">Cũ nhất</option>
+                <option value="desc">@L("Newest")</option>
+                <option value="asc">@L("Oldest")</option>
             </select>
         </div>
     </div>
@@ -269,19 +269,19 @@
         <table class="table table-borderless">
             <thead>
                 <tr>
-                    <th>Độc giả</th>
-                    <th>Số thẻ</th>
-                    <th>Ngày mượn</th>
-                    <th>Hạn trả</th>
-                    <th>Số sách</th>
-                    <th>Trạng thái</th>
-                    <th style="width: 130px;">Thao tác</th>
+                    <th>@L("Reader")</th>
+                    <th>@L("CardNumber")</th>
+                    <th>@L("BorrowDate")</th>
+                    <th>@L("DueDate")</th>
+                    <th>@L("BookQuantity")</th>
+                    <th>@L("Status")</th>
+                    <th style="width: 130px;">@L("Actions")</th>
                 </tr>
             </thead>
             <tbody id="BorrowTableBody">
                 <tr>
                     <td colspan="7" class="text-center py-4 text-muted">
-                        <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                        <i class="fas fa-spinner fa-spin"></i> @L("LoadingData")
                     </td>
                 </tr>
             </tbody>

@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var l = abp.localization.getSource('InternProject');
     var _authorService = abp.services.app.author;
 
     $('form[name=authorEditForm]').on('submit', function (e) {
@@ -15,7 +16,7 @@
         console.log(input); 
 
         _authorService.update(input).done(function () {
-            abp.notify.success('Đã cập nhật!');
+            abp.notify.success(l('SuccessfullyUpdated'));
             $('#AuthorEditModal').modal('hide');
             abp.event.trigger('app.authorUpdated');
         });

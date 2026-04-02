@@ -1,6 +1,6 @@
 ﻿@using InternProject.Web.Startup
 @{
-    ViewBag.Title = "Quản lý Nhà xuất bản";
+    ViewBag.Title = L("PublisherManagement");
 }
 
 <style>
@@ -197,18 +197,18 @@
     <!-- Header -->
     <div class="page-header">
         <div>
-            <h2>Quản lý Nhà xuất bản</h2>
-            <p>Danh sách tất cả các nhà xuất bản hiện có trong thư viện.</p>
+            <h2>@L("PublisherManagement")</h2>
+            <p>@L("PublisherListDescription")</p>
         </div>
         <button class="btn-add" id="BtnOpenCreate">
-            <i class="fas fa-plus"></i> Thêm nhà xuất bản mới
+            <i class="fas fa-plus"></i> @L("AddNewPublisher")
         </button>
     </div>
 
     <!-- Thanh tìm kiếm -->
     <div class="search-bar">
         <div class="input-group" style="max-width: 400px;">
-            <input type="text" id="SearchInput" class="form-control" placeholder="Tìm theo tên nhà xuất bản...">
+            <input type="text" id="SearchInput" class="form-control" placeholder="@L("SearchByPublisherName")">
             <button class="btn" id="SearchButton">
                 <i class="fas fa-search text-white"></i>
             </button>
@@ -220,17 +220,17 @@
         <table class="table table-borderless">
             <thead>
                 <tr>
-                    <th>Tên nhà xuất bản</th>
-                    <th>Số điện thoại</th>
-                    <th>Địa chỉ</th>
-                    <th>Số lượng đầu sách</th>
-                    <th style="width: 120px;">Thao tác</th>
+                    <th>@L("PublisherName")</th>
+                    <th>@L("PhoneNumber")</th>
+                    <th>@L("Address")</th>
+                    <th>@L("BookCount")</th>
+                    <th style="width: 120px;">@L("Actions")</th>
                 </tr>
             </thead>
             <tbody id="PublisherTableBody">
                 <tr>
                     <td colspan="5" class="text-center py-4 text-muted">
-                        <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                        <i class="fas fa-spinner fa-spin"></i> @L("Loading")
                     </td>
                 </tr>
             </tbody>
@@ -248,27 +248,27 @@
         <div class="modal-content" style="border-radius: 15px; border: none;">
             <form id="PublisherCreateForm" class="p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4 class="fw-bold m-0">Thêm Nhà xuất bản</h4>
+                    <h4 class="fw-bold m-0">@L("AddPublisher")</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
                             style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
                         <i class="fas fa-times text-muted"></i>
                     </button>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label text-muted small fw-bold">Tên nhà xuất bản: <span class="text-danger">*</span></label>
-                    <input type="text" name="Name" class="form-control" placeholder="Tên nhà xuất bản" required>
+                    <label class="form-label text-muted small fw-bold">@L("PublisherName"): <span class="text-danger">*</span></label>
+                    <input type="text" name="Name" class="form-control" placeholder="@L("PublisherName")" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label text-muted small fw-bold">Số điện thoại:</label>
-                    <input type="text" name="PhoneNumber" class="form-control" placeholder="Số điện thoại ...">
+                    <label class="form-label text-muted small fw-bold">@L("PhoneNumber"):</label>
+                    <input type="text" name="PhoneNumber" class="form-control" placeholder="@L("PhoneNumberPlaceholder")">
                 </div>
                 <div class="mb-3">
-                    <label class="form-label text-muted small fw-bold">Địa chỉ:</label>
-                    <textarea name="Address" class="form-control" rows="3" placeholder="Địa chỉ trụ sở..."></textarea>
+                    <label class="form-label text-muted small fw-bold">@L("Address"):</label>
+                    <textarea name="Address" class="form-control" rows="3" placeholder="@L("AddressPlaceholder")"></textarea>
                 </div>
                 <div class="d-flex gap-2 mt-4">
-                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Lưu lại</button>
+                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Save")</button>
                 </div>
             </form>
         </div>

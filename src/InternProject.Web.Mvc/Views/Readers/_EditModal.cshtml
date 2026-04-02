@@ -3,7 +3,7 @@
 <form name="readerEditForm" role="form" class="p-4">
     <input type="hidden" name="Id" value="@Model.Id" />
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0">Cập nhật thông tin</h4>
+        <h4 class="fw-bold m-0">@L("UpdateInformation")</h4>
         <button type="button" class="btn-close" data-bs-dismiss="modal"
                 style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
             <i class="fas fa-times text-muted"></i>
@@ -11,26 +11,26 @@
     </div>
     <div class="row">
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Họ và tên: <span class="text-danger">*</span></label>
+            <label class="form-label text-muted small fw-bold">@L("Reader"):<span class="text-danger">*</span></label>
             <input type="text" name="FullName" value="@Model.FullName" class="form-control" required>
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Ngày sinh: <span class="text-danger">*</span></label>
+            <label class="form-label text-muted small fw-bold">@L("DateOfBirth"):<span class="text-danger">*</span></label>
             <input type="date" name="DateOfBirth" value="@Model.DateOfBirth.ToString("yyyy-MM-dd")" class="form-control">
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Giới tính: <span class="text-danger">*</span></label>
+            <label class="form-label text-muted small fw-bold">@L("Gender"): <span class="text-danger">*</span></label>
             <select name="Gender"
                     id="GenderSelect"
                     data-gender="@Model.Gender"
                     class="form-control">
-                <option value="Nam">Nam</option>
-                <option value="Nữ">Nữ</option>
-                <option value="Khác">Khác</option>
+                <option value="Nam">@L("Male")</option>
+                <option value="Nữ">@L("Female")</option>
+                <option value="Khác">@L("Other")</option>
             </select>
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Số điện thoại: <span class="text-danger">*</span></label>
+            <label class="form-label text-muted small fw-bold">@L("PhoneNumber"): <span class="text-danger">*</span></label>
             <input type="text" name="PhoneNumber" value="@Model.PhoneNumber" class="form-control">
         </div>
         <div class="col-md-6 mb-3">
@@ -38,17 +38,17 @@
             <input type="email" name="Email" value="@Model.Email" class="form-control">
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">CCCD/CMND: <span class="text-danger">*</span></label>
+            <label class="form-label text-muted small fw-bold">@L("IdCard"):<span class="text-danger">*</span></label>
             <input type="text" name="IdCard" value="@Model.IdCard" class="form-control">
         </div>
         <div class="col-md-12 mb-3">
-            <label class="form-label text-muted small fw-bold">Địa chỉ:</label>
+            <label class="form-label text-muted small fw-bold">@L("Address"):</label>
             <input type="text" name="Address" value="@Model.Address" class="form-control">
         </div>
     </div>
     <div class="d-flex gap-2 mt-3">
-        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
-        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Cập nhật</button>
+        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel"):</button>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Update"):</button>
     </div>
 </form>
 <script src="~/view-resources/Views/Readers/_EditModal.js" asp-append-version="true"></script>

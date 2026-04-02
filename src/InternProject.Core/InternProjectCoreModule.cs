@@ -37,6 +37,9 @@ public class InternProjectCoreModule : AbpModule
         Configuration.Settings.Providers.Add<AppSettingProvider>();
 
         Configuration.Localization.Languages.Add(new LanguageInfo("fa", "فارسی", "famfamfam-flags ir"));
+        Configuration.Localization.Languages.Add(
+            new LanguageInfo("vi", "Tiếng Việt", "famfamfam-flags vn")
+        );
 
         Configuration.Settings.SettingEncryptionConfiguration.DefaultPassPhrase = InternProjectConsts.DefaultPassPhrase;
         SimpleStringCipher.DefaultPassPhrase = InternProjectConsts.DefaultPassPhrase;

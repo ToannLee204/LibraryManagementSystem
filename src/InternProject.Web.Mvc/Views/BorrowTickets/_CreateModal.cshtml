@@ -3,37 +3,37 @@
 }
 <form name="borrowCreateForm" role="form" class="p-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0">Tạo Phiếu mượn</h4>
+        <h4 class="fw-bold m-0">@L("CreateBorrowTicket")</h4>
         <button type="button" class="btn-close border-0" data-bs-dismiss="modal"><i class="fas fa-window-close"></i></button>
     </div>
     <div class="row">
         <!-- Tìm và chọn độc giả -->
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Độc giả</label>
-            <input type="text" id="ReaderSearch" class="form-control mb-2" placeholder="Tìm theo tên, số thẻ...">
+            <label class="form-label text-muted small fw-bold">@L("Reader")</label>
+            <input type="text" id="ReaderSearch" class="form-control mb-2" placeholder="@L("SearchByReaderOrCard")">
             <select id="ReaderSelect" class="form-select" required>
-                <option value="">-- Chọn độc giả --</option>
+                <option value="">@L("SelectReader")</option>
             </select>
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label text-muted small fw-bold">Hạn trả</label>
+            <label class="form-label text-muted small fw-bold">@L("DueDate")</label>
             <input type="date" id="DueDate" class="form-control" required
                    min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")">
         </div>
         <div class="col-md-12 mb-3">
-            <label class="form-label text-muted small fw-bold">Ghi chú</label>
-            <input type="text" id="Note" class="form-control" placeholder="Ghi chú...">
+            <label class="form-label text-muted small fw-bold">@L("Note")</label>
+            <input type="text" id="Note" class="form-control" placeholder="@L("Note")">
         </div>
     </div>
 
     <!-- Thêm sách -->
     <div class="mb-3">
-        <label class="form-label text-muted small fw-bold">Thêm sách</label>
+        <label class="form-label text-muted small fw-bold">@L("AddBookTitle")</label>
         <!-- Tìm sách -->
-        <input type="text" id="BookSearch" class="form-control mb-2" placeholder="Tìm theo tên sách...">
+        <input type="text" id="BookSearch" class="form-control mb-2" placeholder="@L("SearchBookName")">
         <div class="d-flex gap-2 mb-2">
             <select id="BookSelect" class="form-select">
-                <option value="">-- Chọn sách --</option>
+                <option value="">@L("SelectBook")</option>
             </select>
             @* <input type="number" id="BookQuantity" class="form-control flex-shrink-0"
                    style="width: 80px;" value="1" min="1"> *@
@@ -46,22 +46,22 @@
         <table class="table table-bordered table-sm">
             <thead class="table-light">
                 <tr>
-                    <th>Tên sách</th>
-                    <th class="text-center" style="width: 80px;">SL</th>
+                    <th>@L("BookTitle")</th>
+                    <th class="text-center" style="width: 80px;">@L("QuantityAbbr")</th>
                     <th style="width: 50px;"></th>
                 </tr>
             </thead>
             <tbody id="SelectedBooksBody">
                 <tr>
-                    <td colspan="3" class="text-center text-muted fst-italic">Chưa có sách nào</td>
+                    <td colspan="3" class="text-center text-muted fst-italic">@L("NoBooksAdded")</td>
                 </tr>
             </tbody>
         </table>
     </div>
 
     <div class="d-flex gap-2 mt-3">
-        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
-        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Tạo phiếu</button>
+        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel")</button>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("CreateTicket")</button>
     </div>
 </form>
 <script src="~/view-resources/Views/BorrowTickets/_CreateModal.js" asp-append-version="true"></script>

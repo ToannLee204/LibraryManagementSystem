@@ -1,4 +1,5 @@
 ﻿@using InternProject.Web.Startup
+@using InternProject.Localization
 @{
     ViewBag.Title = "Quản lý Tác giả";
 }
@@ -202,18 +203,18 @@
     <!-- Header -->
     <div class="page-header">
         <div>
-            <h2>Quản lý tác giả</h2>
-            <p>Danh sách tất cả các tác giả hiện có trong thư viện.</p>
+            <h2>@L("AuthorManagementTitle")</h2>
+            <p>@L("AuthorManagementDescription")</p>
         </div>
         <button class="btn-add" id="BtnOpenCreate">
-            <i class="fas fa-plus"></i> Thêm tác giả mới
+            <i class="fas fa-plus"></i> @L("AddNewAuthor")
         </button>
     </div>
 
     <!-- Thanh tìm kiếm -->
     <div class="search-bar">
         <div class="input-group" style="max-width: 400px;">
-            <input type="text" id="SearchInput" class="form-control" placeholder="Tìm theo tên tác giả...">
+            <input type="text" id="SearchInput" class="form-control" placeholder="@L("SearchAuthorPlaceholder")">
             <button class="btn" id="SearchButton">
                 <i class="fas fa-search text-white"></i>
             </button>
@@ -225,16 +226,16 @@
         <table class="table table-borderless">
             <thead>
                 <tr>
-                    <th>Tên tác giả</th>
-                    <th>Tiểu sử</th>
-                    <th>Số lượng đầu sách</th>
-                    <th style="width: 120px;">Thao tác</th>
+                    <th>@L("AuthorName")</th>
+                    <th>@L("AuthorBiography")</th>
+                    <th>@L("BookCount")</th>
+                    <th>@L("Actions")</th>
                 </tr>
             </thead>
             <tbody id="AuthorTableBody">
                 <tr>
                     <td colspan="4" class="text-center py-4 text-muted">
-                        <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                        <i class="fas fa-spinner fa-spin"></i> @L("LoadingData")
                     </td>
                 </tr>
             </tbody>
@@ -252,23 +253,23 @@
         <div class="modal-content" style="border-radius: 15px; border: none;">
             <form id="AuthorCreateForm" class="p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4 class="fw-bold m-0">Thêm Tác giả</h4>
+                    <h4 class="fw-bold m-0"><h4>@L("CreateAuthorTitle")</h4></h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
                             style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
                         <i class="fas fa-times text-muted"></i>
                     </button>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label text-muted small fw-bold">Tên tác giả: <span class="text-danger">*</span></label>
-                    <input type="text" name="Name" class="form-control" placeholder="VD: Nguyễn Nhật Ánh" required>
+                    <label class="form-label text-muted small fw-bold">@L("AuthorName") : <span class="text-danger">*</span></label>
+                    <input type="text" name="Name" class="form-control" placeholder="@L("AuthorNameLabel")" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label text-muted small fw-bold">Tiểu sử:</label>
-                    <textarea name="Description" class="form-control" rows="3" placeholder="Tiểu sử tóm tắt..."></textarea>
+                    <label class="form-label text-muted small fw-bold">@L("AuthorBiography"):</label>
+                    <textarea name="Description" class="form-control" rows="3" placeholder="@L("AuthorDescriptionLabel")"></textarea>
                 </div>
                 <div class="d-flex gap-2 mt-4">
-                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Lưu lại</button>
+                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Save")</button>
                 </div>
             </form>
         </div>

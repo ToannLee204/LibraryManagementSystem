@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var L = abp.localization.getSource('InternProject');
     var _readerService = abp.services.app.reader;
 
     $('form[name=readerRenewForm]').on('submit', function (e) {
@@ -10,7 +11,7 @@
         };
 
         _readerService.renewCard(input).done(function () {
-            abp.notify.success('Gia hạn thẻ thành công!');
+            abp.notify.success(L('CardRenewedSuccessfully'));
             $('#ReaderRenewModal').modal('hide');
             abp.event.trigger('app.readerUpdated');
         });
