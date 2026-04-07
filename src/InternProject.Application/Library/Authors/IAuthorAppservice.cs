@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 public interface IAuthorAppService
 {
     Task<AuthorDto> GetAsync(EntityDto<int> input);
-    Task<List<AuthorDto>> GetListAsync(AuthorInput input);
+    Task<PagedResultDto<AuthorDto>> GetListAsync(AuthorInput input);
     Task CreateAsync(AuthorCreateInput input);
     Task UpdateAsync(AuthorUpdateInput input);
     Task DeleteAsync(int id);

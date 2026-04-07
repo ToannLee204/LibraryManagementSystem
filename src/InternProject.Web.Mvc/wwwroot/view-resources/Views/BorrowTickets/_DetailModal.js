@@ -6,8 +6,8 @@
         }
     });
 
+
     var _borrowTicketService = abp.services.app.borrowTicket;
-    var _borrowTicketDetailService = abp.services.app.borrowTicketDetail;
 
     var ticketId = parseInt($('#TicketId').val());
 
@@ -29,13 +29,14 @@
             customClass: { backdrop: 'blur-backdrop' },
             title: l('Confirm'),
             text: l('ConfirmReturnThisBook'),
-            icon: 'question', 
+            icon: 'question',
             showCancelButton: true,
             confirmButtonText: l('YesReturn'),
             cancelButtonText: l('Cancel')
         }).then((result) => {
             if (result.isConfirmed) {
-                _borrowTicketDetailService.returnDetail({ detailId: detailId }).done(function () {
+
+                _borrowTicketService.returnDetail({ detailId: detailId }).done(function () {
                     abp.notify.success(l('SuccessfullyReturned'));
                     abp.event.trigger('app.borrowTicketUpdated');
                     reloadModal();
@@ -51,9 +52,7 @@
 
         Swal.fire({
             target: document.getElementById('BorrowDetailModal'),
-            customClass: {
-                backdrop: 'blur-backdrop' 
-            },
+            customClass: { backdrop: 'blur-backdrop' },
             position: 'top',
             title: abp.utils.formatString(l('ReportDamagedConfirmTitle'), title),
             text: l('EnterFineAmount'),
@@ -70,8 +69,9 @@
         }).then((result) => {
             if (result.isConfirmed) {
                 var fineAmount = parseFloat(result.value) || 0;
-                _borrowTicketDetailService.reportDamaged(detailId, fineAmount, '').done(function () {
-                    abp.notify.warn: abp.utils.formatString(l('ReportDamagedSuccess'), title, fineAmount.toLocaleString());
+ 
+                _borrowTicketService.reportDamaged(detailId, fineAmount, '').done(function () {
+                    abp.notify.warn(abp.utils.formatString(l('ReportDamagedSuccess'), title, fineAmount.toLocaleString()));
                     abp.event.trigger('app.borrowTicketUpdated');
                     reloadModal();
                 });
@@ -85,11 +85,9 @@
         var title = $(this).data('title');
 
         Swal.fire({
-            target: document.getElementById('BorrowDetailModal'), 
-            customClass: {
-                backdrop: 'blur-backdrop' 
-            },
-            position:'top',
+            target: document.getElementById('BorrowDetailModal'),
+            customClass: { backdrop: 'blur-backdrop' },
+            position: 'top',
             title: abp.utils.formatString(l('ReportLostConfirmTitle'), title),
             text: l('EnterFineAmount'),
             input: 'number',
@@ -105,8 +103,9 @@
         }).then((result) => {
             if (result.isConfirmed) {
                 var fineAmount = parseFloat(result.value) || 0;
-                _borrowTicketDetailService.reportLost(detailId, fineAmount, '').done(function () {
-                    abp.notify.warn: abp.utils.formatString(l('ReportLostSuccess'), title, fineAmount.toLocaleString())
+
+                _borrowTicketService.reportLost(detailId, fineAmount, '').done(function () {
+                    abp.notify.warn(abp.utils.formatString(l('ReportLostSuccess'), title, fineAmount.toLocaleString()));
                     abp.event.trigger('app.borrowTicketUpdated');
                     reloadModal();
                 });
@@ -116,10 +115,10 @@
 
     // Trả tất cả
     $('#BtnReturnAll').on('click', function () {
-        abp.message.confirm: l('ConfirmReturnAllPrompt'), l('Confirm'), function (isConfirmed) {
+        abp.message.confirm(l('ConfirmReturnAllPrompt'), l('Confirm'), function (isConfirmed) {
             if (isConfirmed) {
                 _borrowTicketService.return({ id: ticketId }).done(function () {
-                    abp.notify.success: l('SuccessfullyReturned')
+                    abp.notify.success(l('SuccessfullyReturned'));
                     $('#BorrowDetailModal').modal('hide');
                     abp.event.trigger('app.borrowTicketUpdated');
                 });

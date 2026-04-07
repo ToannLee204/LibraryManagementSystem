@@ -31,6 +31,7 @@ namespace InternProject.Library.Authors
             _bookCategoryRepository = bookCategoryRepository;
 
         }
+        [AbpAuthorize("Pages.Authors.View")]
         public async Task<AuthorDto> GetAsync(EntityDto<int> input)
         {
             return await _authorRepository.GetAll()
@@ -43,8 +44,8 @@ namespace InternProject.Library.Authors
                 }).FirstOrDefaultAsync();
         }
 
-
-        public async Task<List<AuthorDto>> GetListAsync(AuthorInput input)
+        [AbpAuthorize("Pages.Authors.View")]
+        public async Task<PagedResultDto<AuthorDto>> GetListAsync(AuthorInput input)
         {
             var query =
                 from a in _authorRepository.GetAll()
@@ -60,19 +61,22 @@ namespace InternProject.Library.Authors
 
             if (!string.IsNullOrWhiteSpace(input.Search))
             {
-                query = query.Where(a =>
-                    EF.Functions.Collate(
-                        a.Name,
-                        "SQL_Latin1_General_CP1_CI_AI"
-                    ).Contains(input.Search));
+                var keyword = input.Search.ToLower();
+                query = query.Where(x => x.Name.ToLower().Contains(keyword));
             }
 
+            var totalCount = await query.CountAsync();
 
-            return await query.ToListAsync();
+            var authors = await query
+                .OrderByDescending(x => x.Name) 
+                .Skip(input.SkipCount)
+                .Take(input.MaxResultCount)
+                .ToListAsync();
+
+            return new PagedResultDto<AuthorDto>(totalCount, authors);
         }
 
-
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Authors.Create")]
         public async Task CreateAsync(AuthorCreateInput input)
         {
             Author author = new Author()
@@ -84,7 +88,7 @@ namespace InternProject.Library.Authors
 
         }
 
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Authors.Edit")]
         public async Task UpdateAsync(AuthorUpdateInput input)
         {
             var author = await _authorRepository.GetAsync(input.Id);
@@ -93,7 +97,7 @@ namespace InternProject.Library.Authors
             await _authorRepository.UpdateAsync(author);
         }
 
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Authors.Delete")]
         public async Task DeleteAsync(int id)
         {
             var bookIds = await _bookRepository.GetAll()

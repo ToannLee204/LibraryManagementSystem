@@ -39,7 +39,7 @@
                         <td class="fw-bold text-primary">#${fine.borrowTicketDetailId}</td>
                         
                         <td class="text-truncate fw-bold" style="max-width: 200px;" title="${fine.bookTitle}">${fine.bookTitle || '---'}</td> 
-                        
+                        <td class="fw-bold text-muted">${fine.cardNumber || '---'}</td>
                         <td class="fw-bold text-muted">${fine.reason}</td>
                         <td class="text-end fw-bold text-danger">${formattedAmount}</td>
                         <td class="text-center">${creationDate}</td>

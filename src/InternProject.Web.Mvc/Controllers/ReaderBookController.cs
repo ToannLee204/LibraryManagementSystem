@@ -6,6 +6,7 @@ using InternProject.Library.Categories;
 using InternProject.Library.Categories.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace InternProject.Web.Controllers
@@ -26,11 +27,16 @@ namespace InternProject.Web.Controllers
 
         public async Task<IActionResult> Index(BookInput input)
         {
-            var categories = await _categoryAppService.GetListAsync(new CategoryInput());
+            // Thiết lập mặc định nếu chưa có (ví dụ 10 cuốn 1 trang)
+            if (input.MaxResultCount <= 0) input.MaxResultCount = 10;
 
+            // Lấy danh sách thể loại nạp vào thanh cuộn (Lấy hết 1000 cái)
+            var categoryResult = await _categoryAppService.GetListAsync(new CategoryInput { MaxResultCount = 1000 });
+
+            // Lấy danh sách sách có phân trang
             var books = await _bookAppService.GetListAsync(input);
 
-            ViewBag.Categories = categories;
+            ViewBag.Categories = categoryResult.Items.ToList(); // Móc Items ra để gán cho List trong View
             ViewBag.Input = input;
 
             return View(books);

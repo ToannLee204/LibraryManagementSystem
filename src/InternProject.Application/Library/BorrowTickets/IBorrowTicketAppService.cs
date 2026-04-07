@@ -18,6 +18,11 @@ namespace InternProject.Library.BorrowTickets
         Task UpdateOverdueAsync();
         Task DeleteAsync(int id);
 
-        
+        Task<List<BorrowTicketDetailDto>> GetDetailListAsync(int borrowTicketId);
+        Task ReturnDetailAsync(BorrowTicketDetailReturnInput input);
+        Task AddDetailAsync(int borrowTicketId, BorrowTicketDetailCreateInput input);
+        Task RemoveDetailAsync(int detailId);
+
+
     }
 }

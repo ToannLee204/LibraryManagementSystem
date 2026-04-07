@@ -5,6 +5,7 @@ using Abp.Runtime.Security;
 using Abp.Timing;
 using Abp.Zero;
 using Abp.Zero.Configuration;
+using InternProject.Authorization;
 using InternProject.Authorization.Roles;
 using InternProject.Authorization.Users;
 using InternProject.Configuration;
@@ -20,6 +21,7 @@ public class InternProjectCoreModule : AbpModule
     public override void PreInitialize()
     {
         Configuration.Auditing.IsEnabledForAnonymousUsers = true;
+        Configuration.Authorization.Providers.Add<InternProjectAuthorizationProvider>();
 
         // Declare entity types
         Configuration.Modules.Zero().EntityTypes.Tenant = typeof(Tenant);
@@ -37,9 +39,7 @@ public class InternProjectCoreModule : AbpModule
         Configuration.Settings.Providers.Add<AppSettingProvider>();
 
         Configuration.Localization.Languages.Add(new LanguageInfo("fa", "فارسی", "famfamfam-flags ir"));
-        Configuration.Localization.Languages.Add(
-            new LanguageInfo("vi", "Tiếng Việt", "famfamfam-flags vn")
-        );
+
 
         Configuration.Settings.SettingEncryptionConfiguration.DefaultPassPhrase = InternProjectConsts.DefaultPassPhrase;
         SimpleStringCipher.DefaultPassPhrase = InternProjectConsts.DefaultPassPhrase;

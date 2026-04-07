@@ -101,7 +101,7 @@ namespace InternProject.Library.Fine
             return await Task.FromResult(query.FirstOrDefault());
         }
 
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Fines.Pay")]
         public async Task MarkAsPaidAsync(EntityDto<int> input)
         {
             var fine = await _fineRepository.GetAsync(input.Id);
@@ -115,7 +115,7 @@ namespace InternProject.Library.Fine
             await _fineRepository.UpdateAsync(fine);
         }
 
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Fines.Delete")]
         public async Task DeleteAsync(EntityDto<int> input)
         {
             await _fineRepository.DeleteAsync(input.Id);

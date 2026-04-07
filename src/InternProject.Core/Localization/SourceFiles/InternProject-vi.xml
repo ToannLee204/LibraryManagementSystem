@@ -219,9 +219,9 @@
 		<text name="Menu_Books" value="Quản lý Sách" />
 		<text name="Menu_Readers" value="Quản lý Độc giả" />
 		<text name="Menu_BorrowTickets" value="Phiếu Mượn - Trả" />
-		<text name="Menu_Authors" value="Tác giả" />
-		<text name="Menu_Categories" value="Thể loại" />
-		<text name="Menu_Publishers" value="Nhà xuất bản" />
+		<text name="Menu_Authors" value="Quản lý tác giả" />
+		<text name="Menu_Categories" value="Quản lý thể loại" />
+		<text name="Menu_Publishers" value="Quản lý nhà xuất bản" />
 		<text name="Menu_Fines" value="Quản lý phí phạt" />
 		<text name="Menu_ReaderPortal" value="Trang của tôi" />
 		<text name="Menu_ReaderBook" value="Tất cả sách" />
@@ -324,5 +324,39 @@
 		<text name="MoMoPaymentBtn" value="Thanh toán MoMo" />
 		<text name="MoMoTransactionError" value="Lỗi tạo giao dịch MoMo!" />
 		<text name="ServerError" value="Lỗi kết nối máy chủ!" />
+
+
+		<text name="Authors" value="Tác giả" />
+		<text name="CreateAuthor" value="Thêm tác giả" />
+
+		<text name="DeleteAuthor" value="Xóa tác giả" />
+
+
+		<text name="CreateBook" value="Thêm sách" />
+		<text name="EditBook" value="Sửa sách" />
+		<text name="DeleteBook" value="Xóa sách" />
+
+		<text name="Categories" value="Thể loại" />
+		<text name="CreateCategory" value="Thêm thể loại" />
+		<text name="EditCategory" value="Sửa thể loại" />
+		<text name="DeleteCategory" value="Xóa thể loại" />
+
+		<text name="Publishers" value="Nhà xuất bản" />
+		<text name="CreatePublisher" value="Thêm NXB" />
+		<text name="EditPublisher" value="Sửa NXB" />
+		<text name="DeletePublisher" value="Xóa NXB" />
+
+		<text name="Borrow" value="Mượn sách" />
+		<text name="CreateBorrow" value="Tạo phiếu mượn" />
+		<text name="ReturnBook" value="Trả sách" />
+		<text name="ApproveBorrow" value="Duyệt mượn" />
+
+		<text name="Readers" value="Độc giả" />
+		<text name="CreateReader" value="Thêm độc giả" />
+		<text name="EditReader" value="Sửa độc giả" />
+		<text name="DeleteReader" value="Xóa độc giả" />
+
+		<text name="Fines" value="Tiền phạt" />
+		<text name="PayFine" value="Thanh toán phạt" />
 	</texts>
 </localizationDictionary>

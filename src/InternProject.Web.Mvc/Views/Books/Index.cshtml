@@ -1,6 +1,10 @@
 ﻿@using InternProject.Web.Startup
+@using InternProject.Web.Models 
+@model BookIndexViewModel
+
 @{
     ViewBag.Title = L("BookManagement");
+    ViewBag.CurrentPageName = "Books";
 }
 @section styles {
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -219,13 +223,13 @@
 
     .select2-container .select2-selection--multiple {
         min-height: 40px;
-        border: 1px solid #ced4da; /* Đường viền giống input bootstrap */
+        border: 1px solid #ced4da;
         border-radius: 6px;
         padding-bottom: 4px;
     }
 
     .select2-container--default .select2-selection--multiple .select2-selection__choice {
-        background-color: #0d6efd; /* Màu xanh Blue nước biển */
+        background-color: #0d6efd;
         border: none;
         color: white;
         border-radius: 4px;
@@ -244,12 +248,13 @@
             color: #ffcccc;
             background: transparent;
         }
+
     .select2-container--open {
         z-index: 9999999 !important;
     }
 
     .popover {
-        max-width: 900px !important; 
+        max-width: 900px !important;
         width: max-content;
         border: none;
         box-shadow: 0 10px 30px rgba(0,0,0,0.2);
@@ -262,12 +267,12 @@
         color: #1a1a2e;
         border-bottom: 1px solid #f1f5f9;
         border-radius: 15px 15px 0 0;
-        font-size: 1.3rem; 
+        font-size: 1.3rem;
         padding: 12px 20px;
     }
 
     .popover-body {
-        padding: 20px; 
+        padding: 20px;
     }
 
     .popover-cover-img {
@@ -288,16 +293,14 @@
         padding-top: 15px;
         border-top: 1px dashed #e5e7eb;
         color: #4b5563;
-        font-size: 1.1rem; /* Chữ mô tả bé hơn tiêu đề một chút cho dễ nhìn */
+        font-size: 1.1rem;
         line-height: 1.6;
-        /* Giới hạn 6 dòng, quá 6 dòng hiện dấu ... */
         display: -webkit-box;
         -webkit-line-clamp: 6;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        text-align: justify; /* Căn đều hai bên cho chuyên nghiệp */
+        text-align: justify;
     }
-    
 </style>
 
 <div class="book-page">
@@ -306,12 +309,14 @@
             <h2>@L("BookManagement")</h2>
             <p>@L("BookListDescription")</p>
         </div>
-        <button class="btn-add" id="BtnOpenCreate">
-            <i class="fas fa-plus"></i> @L("AddNewBook")
-        </button>
+        @if (await PermissionChecker.IsGrantedAsync("Pages.Books.Create"))
+        {
+            <button class="btn-add" id="BtnOpenCreate">
+                <i class="fas fa-plus"></i> @L("AddNewBook")
+            </button>
+        }
     </div>
 
-    <!-- Thanh lọc -->
     <div class="filter-bar">
         <div class="d-flex align-items-center gap-3 flex-wrap">
             <div class="input-group pr-2" style="max-width: 350px;">
@@ -320,19 +325,39 @@
                     <i class="fas fa-search text-white"></i>
                 </button>
             </div>
-            <select id="AuthorFilter" class="form-select " style="width: 180px;">
+            @* <select id="AuthorFilter" class="form-select " style="width: 180px;">
                 <option value="">@L("AllAuthors")</option>
+                @if (Model?.Authors != null)
+                {
+                    foreach (var author in Model.Authors)
+                    {
+                        <option value="@author.Id">@author.Name</option>
+                    }
+                }
             </select>
             <select id="PublisherFilter" class="form-select" style="width: 180px;">
                 <option value="">@L("AllPublishers")</option>
+                @if (Model?.Publishers != null)
+                {
+                    foreach (var pub in Model.Publishers)
+                    {
+                        <option value="@pub.Id">@pub.Name</option>
+                    }
+                }
             </select>
             <select id="CategoryFilter" class="form-select" style="width: 180px;">
                 <option value="">@L("AllCategories")</option>
-            </select>
+                @if (Model?.Categories != null)
+                {
+                    foreach (var cat in Model.Categories)
+                    {
+                        <option value="@cat.Id">@cat.Name</option>
+                    }
+                }
+            </select> *@
         </div>
     </div>
 
-    <!-- Bảng danh sách -->
     <div class="table-card">
         <table class="table table-borderless">
             <thead>
@@ -343,7 +368,12 @@
                     <th>@L("Category")</th>
                     <th class="text-center">@L("PublishYear")</th>
                     <th class="text-center">@L("Quantity")</th>
-                    <th style="width: 120px;">@L("Actions")</th>
+                    <th style="width: 120px;">
+                        @if (await PermissionChecker.IsGrantedAsync("Pages.Books.Edit") || await PermissionChecker.IsGrantedAsync("Pages.Books.Delete"))
+                        {
+                            @L("Actions")
+                        }
+                    </th>
                 </tr>
             </thead>
             <tbody id="BookTableBody">
@@ -361,7 +391,6 @@
     </div>
 </div>
 
-<!-- Modal Tạo mới -->
 <div class="modal fade" id="BookCreateModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content" style="border-radius: 15px; border: none;">
@@ -384,31 +413,28 @@
                                 <label class="form-label text-muted small fw-bold">@L("Author"): <span class="text-danger">*</span></label>
                                 <select name="AuthorId" id="CreateAuthorId" class="form-select" required>
                                     <option value="">@L("SelectAuthor")</option>
+                                    @if (Model?.Authors != null)
+                                    {
+                                        foreach (var author in Model.Authors)
+                                        {
+                                            <option value="@author.Id">@author.Name</option>
+                                        }
+                                    }
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label text-muted small fw-bold">@L("Publisher"): <span class="text-danger">*</span></label>
                                 <select name="PublisherId" id="CreatePublisherId" class="form-select" required>
                                     <option value="">@L("SelectPublisher")</option>
+                                    @if (Model?.Publishers != null)
+                                    {
+                                        foreach (var pub in Model.Publishers)
+                                        {
+                                            <option value="@pub.Id">@pub.Name</option>
+                                        }
+                                    }
                                 </select>
                             </div>
-                            @* <div class="col-md-6 mb-3">
-                                <label class="form-label text-muted small fw-bold">ISBN</label>
-                                <input type="text" name="ISBN" class="form-control">
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label text-muted small fw-bold">Năm xuất bản</label>
-                                <input type="number" name="PublishYear" class="form-control" value="@DateTime.Now.Year">
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label text-muted small fw-bold">Số lượng</label>
-                                <input type="number" name="TotalBooks" class="form-control" min="0" value="1">
-                            </div>
-                            <div class="col-md-12 mb-3">
-                                <label class="form-label text-muted small fw-bold">Thể loại(Ctrl + click để chọn nhiều)</label>
-                                <select id="CreateCategoryList" class="form-control select2" multiple="multiple" data-placeholder="-- Chọn hoặc gõ tìm thể loại --" style="width: 100%;">
-                                </select>
-                            </div> *@
                             <div class="p-3 mb-3 bg-light border rounded">
                                 <div class="row">
                                     <div class="col-md-4">
@@ -429,6 +455,13 @@
                             <div class="col-md-12 mb-3">
                                 <label class="form-label text-muted small fw-bold">@L("Category"):</label>
                                 <select id="CreateCategoryList" class="form-control select2" multiple="multiple" style="width: 100%;">
+                                    @if (Model?.Categories != null)
+                                    {
+                                        foreach (var cat in Model.Categories)
+                                        {
+                                            <option value="@cat.Id">@cat.Name</option>
+                                        }
+                                    }
                                 </select>
                             </div>
                             <div class="col-md-12 mb-3">
@@ -456,7 +489,6 @@
     </div>
 </div>
 
-<!-- Modal Edit -->
 <div class="modal fade" id="BookEditModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content" style="border-radius: 15px; border: none;"></div>
@@ -464,6 +496,5 @@
 </div>
 @section scripts {
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
     <script src="~/view-resources/Views/Books/Index.js" asp-append-version="true"></script>
 }

@@ -434,5 +434,39 @@
 	  <text name="MoMoPaymentBtn" value="Pay with MoMo" />
 	  <text name="MoMoTransactionError" value="Error creating MoMo transaction!" />
 	  <text name="ServerError" value="Server connection error!" />
+	  
+	  
+	  <!--edit permission-->
+	  <text name="Authors" value="Authors" />
+	  <text name="CreateAuthor" value="Create Author" />
+
+	  <text name="DeleteAuthor" value="Delete Author" />
+
+	  <text name="CreateBook" value="Create Book" />
+	  <text name="EditBook" value="Edit Book" />
+	  <text name="DeleteBook" value="Delete Book" />
+
+	  <text name="Categories" value="Categories" />
+	  <text name="CreateCategory" value="Create Category" />
+	  <text name="EditCategory" value="Edit Category" />
+	  <text name="DeleteCategory" value="Delete Category" />
+
+	  <text name="Publishers" value="Publishers" />
+	  <text name="CreatePublisher" value="Create Publisher" />
+	  <text name="EditPublisher" value="Edit Publisher" />
+	  <text name="DeletePublisher" value="Delete Publisher" />
+
+	  <text name="Borrow" value="Borrow" />
+	  <text name="CreateBorrow" value="Create Borrow Ticket" />
+	  <text name="ReturnBook" value="Return Book" />
+	  <text name="ApproveBorrow" value="Approve Borrow" />
+
+	  <text name="Readers" value="Readers" />
+	  <text name="CreateReader" value="Create Reader" />
+	  <text name="EditReader" value="Edit Reader" />
+	  <text name="DeleteReader" value="Delete Reader" />
+
+	  <text name="Fines" value="Fines" />
+	  <text name="PayFine" value="Pay Fine" />
   </texts>
 </localizationDictionary>

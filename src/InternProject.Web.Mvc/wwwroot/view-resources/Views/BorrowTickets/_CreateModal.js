@@ -12,11 +12,15 @@
             search: keyword,
             sorting: 'FullName',
             skipCount: 0,
+            maxResultCount: 1000, 
             status: 'active'
-        }).done(function (readers) {
-            $('#ReaderSelect').empty().append(`<option value="">${l('SelectReader')}</option>`);
+        }).done(function (result) {
+            var $select = $('#ReaderSelect').empty().append(`<option value="">${l('SelectReader')}</option>`);
+
+            var readers = result.items || result;
+
             readers.forEach(function (r) {
-                $('#ReaderSelect').append(`<option value="${r.id}">${r.fullName} - ${r.cardNumber}</option>`);
+                $select.append(`<option value="${r.id}">${r.fullName} - ${r.cardNumber}</option>`);
             });
         });
     }
@@ -26,16 +30,20 @@
         _bookService.getList({
             search: keyword,
             sorting: 'Title',
-            skipCount: 0
-        }).done(function (books) {
-            $('#BookSelect').empty().append(`<option value="">${l('SelectBook')}</option>`);
+            skipCount: 0,
+            maxResultCount: 1000 
+        }).done(function (result) {
+            var $select = $('#BookSelect').empty().append(`<option value="">${l('SelectBook')}</option>`);
+
+            var books = result.items || result;
+
             books.forEach(function (b) {
-                $('#BookSelect').append(
+                $select.append(
                     `<option value="${b.id}"
-                             data-title="${b.title}"
-                             data-total="${b.totalBooks}">
-                        ${b.title} - ${b.authorName} (${abp.utils.formatString(l('AvailableCopies'), b.totalBooks)})
-                    </option>`
+                         data-title="${b.title}"
+                         data-total="${b.totalBooks}">
+                    ${b.title} - ${b.authorName} (${abp.utils.formatString(l('AvailableCopies'), b.totalBooks)})
+                </option>`
                 );
             });
         });

@@ -1,9 +1,7 @@
 ﻿(function ($) {
     var L = abp.localization.getSource('InternProject');
     var _bookService = abp.services.app.book;
-    var _authorService = abp.services.app.author;
-    var _publisherService = abp.services.app.publisher;
-    var _categoryService = abp.services.app.category;
+    var _totalCount = 0;
 
     var _$body = $('#BookTableBody');
     var _$form = $('#BookCreateForm');
@@ -11,49 +9,36 @@
     var _pageSize = 8;
     var _currentPage = 1;
     var _allBooks = [];
-    var _selectedCategoryIds = [];
 
-    // Load dropdown tác giả, NXB, thể loại
-    function loadDropdowns() {
-        _authorService.getList({ search: '', sorting: 'Name', skipCount: 0 }).done(function (authors) {
-            authors.forEach(function (a) {
-                $('#AuthorFilter, #CreateAuthorId').append(`<option value="${a.id}">${a.name}</option>`);
-            });
-        });
 
-        _publisherService.getList({ search: '', sorting: 'Name', skipCount: 0 }).done(function (publishers) {
-            publishers.forEach(function (p) {
-                $('#PublisherFilter, #CreatePublisherId').append(`<option value="${p.id}">${p.name}</option>`);
-            });
-        });
-
-        _categoryService.getList({ search: '', sorting: 'Name', skipCount: 0 }).done(function (categories) {
-            categories.forEach(function (c) {
-                $('#CategoryFilter').append(`<option value="${c.id}">${c.name}</option>`);
-                $('#CreateCategoryList').append(`<option value="${c.id}">${c.name}</option>`);
-            });
-
-            $('#CreateCategoryList').select2({
-                theme: 'bootstrap-5',
-                width: '100%',
-                allowClear: true,
-                dropdownParent: $('#BookCreateModal')
-            });
-        });
-    }
 
     // Load danh sách sách
+    $(function () {
+
+        $('#CreateCategoryList').select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            allowClear: true,
+            dropdownParent: $('#BookCreateModal')
+        });
+
+        if (!abp.auth.isGranted('Pages.Books.Create')) {
+            $('#BtnOpenCreate').hide();
+        }
+    });
     function loadBooks(search = '') {
+        var skipCount = (_currentPage - 1) * _pageSize;
         _bookService.getList({
             search: search,
             sorting: 'Title Desc',
-            skipCount: 0,
-            authorId: $('#AuthorFilter').val() || null,
-            publisherId: $('#PublisherFilter').val() || null,
-            categoryId: $('#CategoryFilter').val() || null
+            skipCount: skipCount,       
+            maxResultCount: _pageSize
+            //authorId: $('#AuthorFilter').val() || null,
+            //publisherId: $('#PublisherFilter').val() || null,
+            //categoryId: $('#CategoryFilter').val() || null
         }).done(function (result) {
-            _allBooks = result;
-            _currentPage = 1;
+            _allBooks = result.items || result;
+            _totalCount = result.totalCount;
             renderTable();
         });
     }
@@ -74,11 +59,26 @@
             return;
         }
 
-        var start = (_currentPage - 1) * _pageSize;
-        var end = Math.min(start + _pageSize, _allBooks.length);
-        var pageItems = _allBooks.slice(start, end);
+        //var start = (_currentPage - 1) * _pageSize;
+        //var end = Math.min(start + _pageSize, _allBooks.length);
+        //var pageItems = _allBooks.slice(start, end);
 
-        pageItems.forEach(function (book) {
+        _allBooks.forEach(function (book) {
+            var actions = '';
+
+            if (abp.auth.isGranted('Pages.Books.Edit')) {
+                actions += `
+                    <button class="action-btn edit-book border-0 bg-transparent" data-id="${book.id}" title="${L('Edit')}">
+                        <i class="fas fa-pencil-alt"></i>
+                    </button>`;
+            }
+
+            if (abp.auth.isGranted('Pages.Books.Delete')) {
+                actions += `
+                    <button class="action-btn delete-book border-0 bg-transparent" data-id="${book.id}" data-title="${book.title}" title="${L('Delete')}">
+                        <i class="fas fa-trash"></i>
+                    </button>`;
+            }
             var coverSrc = book.coverImage || '/uploads/books/default.png';
             var coverHtml = book.coverImage
                 ? `<img src="${book.coverImage}" class="book-cover">`
@@ -137,12 +137,7 @@
                     <td class="text-center fw-bold text-primary">${book.totalBooks || 0}</td>
                     <td>
                         <div class="d-flex align-items-center gap-1">
-                            <button class="action-btn edit-book border-0 bg-transparent" data-id="${book.id}" title="${L('Edit')}">
-                                <i class="fas fa-pencil-alt"></i>
-                            </button>
-                            <button class="action-btn delete-book border-0 bg-transparent" data-id="${book.id}" data-title="${book.title}" title="${L('Delete')}">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                            ${actions}
                         </div>
                     </td>
                 </tr>`);
@@ -153,15 +148,17 @@
             return new bootstrap.Popover(popoverTriggerEl);
         });
 
-        renderPagination(start, end);
+        renderPagination();
     }
 
-    function renderPagination(start, end) {
-        var total = _allBooks.length;
-        var totalPages = Math.ceil(total / _pageSize);
+    function renderPagination() {
+        var totalPages = Math.ceil(_totalCount / _pageSize);
+
+        var start = (_currentPage - 1) * _pageSize;
+        var end = Math.min(start + _pageSize, _totalCount);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(abp.utils.formatString(L('ShowingBooks'), start + 1, end, total));
+        $('#PaginationText').text(abp.utils.formatString(L('ShowingBooks'), start + 1, end, _totalCount));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -173,14 +170,23 @@
 
     // Phân trang
     $(document).on('click', '#PrevPage', function () {
-        if (_currentPage > 1) { _currentPage--; renderTable(); }
+        if (_currentPage > 1) {
+            _currentPage--;
+            loadBooks($('#SearchInput').val()); 
+        }
     });
+
     $(document).on('click', '#NextPage', function () {
-        if (_currentPage < Math.ceil(_allBooks.length / _pageSize)) { _currentPage++; renderTable(); }
+
+        if (_currentPage < Math.ceil(_totalCount / _pageSize)) {
+            _currentPage++;
+            loadBooks($('#SearchInput').val()); 
+        }
     });
+
     $(document).on('click', '.page-btn[data-page]', function () {
         _currentPage = parseInt($(this).data('page'));
-        renderTable();
+        loadBooks($('#SearchInput').val());    
     });
 
     // Upload ảnh bìa
@@ -290,20 +296,20 @@
     let searchTimeout;
     $('#SearchInput').on('input', function () {
         clearTimeout(searchTimeout);
-
         var value = $(this).val();
-
         searchTimeout = setTimeout(function () {
+            _currentPage = 1; 
             loadBooks(value);
         }, 300);
     });
-    // Lọc
-    $('#AuthorFilter, #PublisherFilter, #CategoryFilter').on('change', function () {
-        loadBooks($('#SearchInput').val());
-    });
+    //// Lọc
+    //$('#AuthorFilter, #PublisherFilter, #CategoryFilter').on('change', function () {
+    //    _currentPage = 1;
+    //    loadBooks($('#SearchInput').val());
+    //});
 
     abp.event.on('app.bookUpdated', function () { loadBooks(); });
 
-    loadDropdowns();
+    //loadDropdowns();
     loadBooks();
 })(jQuery);

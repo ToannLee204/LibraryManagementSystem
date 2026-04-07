@@ -7,19 +7,26 @@
     var _pageSize = 8;
     var _currentPage = 1;
     var _allAuthors = [];
-
+    var _totalCount = 0;
     var icons = 'fa-user';
 
+    // CHECK PERMISSION
+    if (!abp.auth.isGranted('Pages.Authors.Create')) {
+        $('#BtnOpenCreate').hide();
+    }
 
     function loadAuthors(search = '') {
+        var skipCount = (_currentPage - 1) * _pageSize;
         _authorService.getList({
             search: search,
             sorting: 'Name Desc',
-            skipCount: 0
+            skipCount: skipCount,      
+            maxResultCount: _pageSize
         }).done(function (result) {
-            _allAuthors = result;
-            _currentPage = 1;
+            _allAuthors = result.items || result;
+            _totalCount = result.totalCount || 0;
             renderTable();
+            console.log(_allAuthors)
         });
     }
 
@@ -37,11 +44,29 @@
             return;
         }
 
-        var start = (_currentPage - 1) * _pageSize;
-        var end = Math.min(start + _pageSize, _allAuthors.length);
-        var pageItems = _allAuthors.slice(start, end);
+        var canEdit = abp.auth.isGranted('Pages.Authors.Edit');
+        var canDelete = abp.auth.isGranted('Pages.Authors.Delete');
 
-        pageItems.forEach(function (author, index) {
+        _allAuthors.forEach(function (author, index) {
+
+
+            var actionButtons = '';
+
+            if (canEdit) {
+                actionButtons += `
+        <button class="action-btn edit-author border-0 bg-transparent"
+            data-id="${author.id}" title="${l('Edit')}">
+            <i class="fas fa-pencil-alt"></i>
+        </button>`;
+            }
+
+            if (canDelete) {
+                actionButtons += `
+        <button class="action-btn delete-author border-0 bg-transparent"
+            data-id="${author.id}" data-name="${author.name}" title="${l('Delete')}">
+            <i class="fas fa-trash"></i>
+        </button>`;
+            }
             _$body.append(`
                 <tr>
                     <td>
@@ -60,26 +85,22 @@
                     </td>
                     <td>
                         <div class="d-flex align-items-center gap-1">
-                            <button class="action-btn edit-author border-0 bg-transparent" data-id="${author.id}" title="${l('Edit')}">
-                                <i class="fas fa-pencil-alt"></i>
-                            </button>
-                            <button class="action-btn delete-author border-0 bg-transparent" data-id="${author.id}" data-name="${author.name}" title="${l('Delete')}">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                            ${actionButtons}
                         </div>
                     </td>
                 </tr>`);
         });
 
-        renderPagination(start, end);
+        renderPagination();
     }
 
-    function renderPagination(start, end) {
-        var total = _allAuthors.length;
-        var totalPages = Math.ceil(total / _pageSize);
+    function renderPagination() {
+        var totalPages = Math.ceil(_totalCount / _pageSize);
+        var start = (_currentPage - 1) * _pageSize;
+        var end = Math.min(start + _pageSize, _totalCount);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(abp.utils.formatString(l('ShowingAuthors'), start + 1, end, total));
+        $('#PaginationText').text(abp.utils.formatString(l('ShowingAuthors'), start + 1, end, _totalCount));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -91,15 +112,23 @@
 
     // Phân trang
     $(document).on('click', '#PrevPage', function () {
-        if (_currentPage > 1) { _currentPage--; renderTable(); }
+        if (_currentPage > 1) {
+            _currentPage--;
+            loadAuthors($('#SearchInput').val());
+        }
     });
+
     $(document).on('click', '#NextPage', function () {
-        var totalPages = Math.ceil(_allAuthors.length / _pageSize);
-        if (_currentPage < totalPages) { _currentPage++; renderTable(); }
+        var totalPages = Math.ceil(_totalCount / _pageSize);
+        if (_currentPage < totalPages) {
+            _currentPage++;
+            loadAuthors($('#SearchInput').val());
+        }
     });
+
     $(document).on('click', '.page-btn[data-page]', function () {
         _currentPage = parseInt($(this).data('page'));
-        renderTable();
+        loadAuthors($('#SearchInput').val());
     });
 
     // Mở modal tạo mới
@@ -111,6 +140,9 @@
     _$form.on('submit', function (e) {
         e.preventDefault();
         var input = $(this).serializeFormToObject();
+        if (!abp.auth.isGranted('Pages.Authors.Create')) {
+            return abp.notify.error('No permission');
+        }
         _authorService.create(input).done(function () {
             bootstrap.Modal.getInstance($('#AuthorCreateModal')[0]).hide();
             _$form[0].reset();
@@ -155,12 +187,12 @@
     let searchTimeout;
     $('#SearchInput').on('input', function () {
         clearTimeout(searchTimeout);
-
         var value = $(this).val();
 
         searchTimeout = setTimeout(function () {
+            _currentPage = 1; 
             loadAuthors(value);
-        }, 300); 
+        }, 300);
     });
 
     abp.event.on('app.authorUpdated', function () {

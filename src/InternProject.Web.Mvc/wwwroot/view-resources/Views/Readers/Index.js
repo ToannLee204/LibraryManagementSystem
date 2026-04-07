@@ -7,6 +7,7 @@
     var _pageSize = 8;
     var _currentPage = 1;
     var _allReaders = [];
+    var _totalCount = 0;
 
     function getStatusBadge(reader) {
         if (!reader.isActive) {
@@ -33,14 +34,16 @@
     }
 
     function loadReaders(search = '') {
+        var skipCount = (_currentPage - 1) * _pageSize;
         _readerService.getList({
             search: search,
             sorting: 'FullName Desc',
-            skipCount: 0,
+            skipCount: skipCount,     
+            maxResultCount: _pageSize,
             status: $('#StatusFilter').val()
         }).done(function (result) {
-            _allReaders = result;
-            _currentPage = 1;
+            _allReaders = result.items || result;
+            _totalCount = result.totalCount || 0;
             renderTable();
         });
     }
@@ -60,10 +63,8 @@
         }
 
         var start = (_currentPage - 1) * _pageSize;
-        var end = Math.min(start + _pageSize, _allReaders.length);
-        var pageItems = _allReaders.slice(start, end);
 
-        pageItems.forEach(function (reader) {
+        _allReaders.forEach(function (reader) {
             _$body.append(`
                 <tr>
                     <td>
@@ -100,15 +101,16 @@
                 </tr>`);
         });
 
-        renderPagination(start, end);
+        renderPagination();
     }
 
-    function renderPagination(start, end) {
-        var total = _allReaders.length;
-        var totalPages = Math.ceil(total / _pageSize);
+    function renderPagination() {
+        var totalPages = Math.ceil(_totalCount / _pageSize);
+        var start = (_currentPage - 1) * _pageSize;
+        var end = Math.min(start + _pageSize, _totalCount);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(abp.utils.formatString(L('ShowingReaders'), start + 1, end, total));
+        $('#PaginationText').text(abp.utils.formatString(L('ShowingReaders'), start + 1, end, _totalCount));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -120,14 +122,23 @@
 
     // Phân trang
     $(document).on('click', '#PrevPage', function () {
-        if (_currentPage > 1) { _currentPage--; renderTable(); }
+        if (_currentPage > 1) {
+            _currentPage--;
+            loadReaders($('#SearchInput').val());
+        }
     });
+
     $(document).on('click', '#NextPage', function () {
-        if (_currentPage < Math.ceil(_allReaders.length / _pageSize)) { _currentPage++; renderTable(); }
+        var totalPages = Math.ceil(_totalCount / _pageSize);
+        if (_currentPage < totalPages) {
+            _currentPage++;
+            loadReaders($('#SearchInput').val());
+        }
     });
+
     $(document).on('click', '.page-btn[data-page]', function () {
         _currentPage = parseInt($(this).data('page'));
-        renderTable();
+        loadReaders($('#SearchInput').val());
     });
 
     // Mở modal tạo mới
@@ -215,8 +226,14 @@
         var value = $(this).val();
 
         searchTimeout = setTimeout(function () {
+            _currentPage = 1;
             loadReaders(value);
         }, 300);
+    });
+
+    $('#StatusFilter').on('change', function () {
+        _currentPage = 1; 
+        loadReaders($('#SearchInput').val());
     });
 
     abp.event.on('app.readerUpdated', function () { loadReaders(); });

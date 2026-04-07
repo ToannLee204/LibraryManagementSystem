@@ -7,6 +7,7 @@
     var _pageSize = 8;
     var _currentPage = 1;
     var _allPublishers = [];
+    var _totalCount = 0;
 
     var icons = ['fa-building', 'fa-print', 'fa-book-open', 'fa-newspaper',
         'fa-bookmark', 'fa-archive', 'fa-library', 'fa-pen'];
@@ -16,13 +17,16 @@
     }
 
     function loadPublishers(search = '') {
+        var skipCount = (_currentPage - 1) * _pageSize;
+
         _publisherService.getList({
             search: search,
             sorting: 'Name Desc',
-            skipCount: 0
+            skipCount: skipCount,       
+            maxResultCount: _pageSize    
         }).done(function (result) {
-            _allPublishers = result;
-            _currentPage = 1;
+            _allPublishers = result.items || result;
+            _totalCount = result.totalCount || 0;
             renderTable();
         });
     }
@@ -42,10 +46,8 @@
         }
 
         var start = (_currentPage - 1) * _pageSize;
-        var end = Math.min(start + _pageSize, _allPublishers.length);
-        var pageItems = _allPublishers.slice(start, end);
 
-        pageItems.forEach(function (publisher, index) {
+        _allPublishers.forEach(function (publisher, index) {
             _$body.append(`
                 <tr>
                     <td>
@@ -76,15 +78,16 @@
                 </tr>`);
         });
 
-        renderPagination(start, end);
+        renderPagination();
     }
 
-    function renderPagination(start, end) {
-        var total = _allPublishers.length;
-        var totalPages = Math.ceil(total / _pageSize);
+    function renderPagination() {
+        var totalPages = Math.ceil(_totalCount / _pageSize);
+        var start = (_currentPage - 1) * _pageSize;
+        var end = Math.min(start + _pageSize, _totalCount);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(abp.utils.formatString(L('ShowingPublishers'), start + 1, end, total));
+        $('#PaginationText').text(abp.utils.formatString(L('ShowingPublishers'), start + 1, end, _totalCount));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -96,15 +99,23 @@
 
     // Phân trang
     $(document).on('click', '#PrevPage', function () {
-        if (_currentPage > 1) { _currentPage--; renderTable(); }
+        if (_currentPage > 1) {
+            _currentPage--;
+            loadPublishers($('#SearchInput').val());
+        }
     });
+
     $(document).on('click', '#NextPage', function () {
-        var totalPages = Math.ceil(_allPublishers.length / _pageSize);
-        if (_currentPage < totalPages) { _currentPage++; renderTable(); }
+        var totalPages = Math.ceil(_totalCount / _pageSize);
+        if (_currentPage < totalPages) {
+            _currentPage++;
+            loadPublishers($('#SearchInput').val());
+        }
     });
+
     $(document).on('click', '.page-btn[data-page]', function () {
         _currentPage = parseInt($(this).data('page'));
-        renderTable();
+        loadPublishers($('#SearchInput').val());
     });
 
     // Mở modal tạo mới
@@ -159,10 +170,10 @@
     let searchTimeout;
     $('#SearchInput').on('input', function () {
         clearTimeout(searchTimeout);
-
         var value = $(this).val();
 
         searchTimeout = setTimeout(function () {
+            _currentPage = 1; 
             loadPublishers(value);
         }, 300);
     });

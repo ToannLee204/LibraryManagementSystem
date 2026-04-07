@@ -70,43 +70,8 @@
         });
     });
 
-    function loadBooks(search = '') {
-        _bookService.getList({
-            search: search,
-            sorting: 'Title',
-            skipCount: 0
-        }).done(function (books) {
-            var $list = $('#BookList').empty();
-
-            if (books.length === 0) {
-                $list.append(`<p class="text-muted fst-italic">${l('NoBooksFound')}</p>`);
-                return;
-            }
-
-            books.forEach(function (book) {
-                var coverHtml = book.coverImage
-                    ? `<img src="${book.coverImage}" style="width:60px; height:80px; object-fit:cover; border-radius:6px;">`
-                    : `<div style="width:60px; height:80px; background:#eff6ff; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#2563eb;"><i class="fas fa-book"></i></div>`;
-
-                $list.append(`
-                    <div class="col-md-3">
-                        <div class="d-flex gap-3 p-3 bg-white rounded-3 shadow-sm h-100">
-                            ${coverHtml}
-                            <div>
-                                <div class="fw-bold" style="font-size:0.9rem;">${book.title}</div>
-                                <div class="text-muted" style="font-size:0.8rem;">${book.authorName || ''}</div>
-                                <div class="mt-1">
-                                    <span class="badge-active" style="font-size:0.78rem;">
-                                        ${abp.utils.formatString(l('RemainingBooksCount'), book.totalBooks)}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>`);
-            });
-        });
-    }
+    
 
     loadTickets();
-    loadBooks();
+
 })(jQuery);

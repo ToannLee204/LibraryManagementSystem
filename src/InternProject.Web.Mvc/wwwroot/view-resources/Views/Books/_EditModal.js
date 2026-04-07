@@ -1,42 +1,74 @@
 ﻿(function ($) {
+    var L = abp.localization.getSource('InternProject');
     var _bookService = abp.services.app.book;
     var _authorService = abp.services.app.author;
     var _publisherService = abp.services.app.publisher;
     var _categoryService = abp.services.app.category;
 
+    if (!abp.auth.isGranted('Pages.Books.Edit')) {
+        $('form[name=bookEditForm] :input').prop('disabled', true);
+    }
+    if (!abp.auth.isGranted('Pages.Books.Edit')) {
+        $('button[type="submit"]').hide();
+    }
     function loadDropdowns() {
         var currentAuthorId = parseInt($('#CurrentAuthorId').val());
         var currentPublisherId = parseInt($('#CurrentPublisherId').val());
         var currentCategoryNames = $('#CurrentCategoryNames').val() ? $('#CurrentCategoryNames').val().split(',').map(n => n.trim()) : [];
 
-        _authorService.getList({ search: '', sorting: 'Name', skipCount: 0 }).done(function (authors) {
+        _authorService.getList({
+            search: '',
+            sorting: 'Name',
+            skipCount: 0,
+            maxResultCount: 1000 // Lấy nhiều để đủ danh sách chọn
+        }).done(function (result) {
+            var authors = result.items || result; // Lấy từ .items
+            $('#EditAuthorId').empty().append(`<option value="">${L('SelectAuthor')}</option>`);
             authors.forEach(function (a) {
                 var selected = a.id === currentAuthorId ? 'selected' : '';
                 $('#EditAuthorId').append(`<option value="${a.id}" ${selected}>${a.name}</option>`);
             });
         });
 
-        _publisherService.getList({ search: '', sorting: 'Name', skipCount: 0 }).done(function (publishers) {
+        _publisherService.getList({
+            search: '',
+            sorting: 'Name',
+            skipCount: 0,
+            maxResultCount: 1000
+        }).done(function (result) {
+            var publishers = result.items || result; // Lấy từ .items
+            $('#EditPublisherId').empty().append(`<option value="">${L('SelectPublisher')}</option>`);
             publishers.forEach(function (p) {
                 var selected = p.id === currentPublisherId ? 'selected' : '';
                 $('#EditPublisherId').append(`<option value="${p.id}" ${selected}>${p.name}</option>`);
             });
         });
 
-        _categoryService.getList({ search: '', sorting: 'Name', skipCount: 0 }).done(function (categories) {
+
+        _categoryService.getList({
+            search: '',
+            sorting: 'Name',
+            skipCount: 0,
+            maxResultCount: 1000
+        }).done(function (result) {
+            var categories = result.items || result; // Lấy từ .items
+            $('#EditCategoryList').empty();
             categories.forEach(function (c) {
                 var isSelected = currentCategoryNames.includes(c.name) ? 'selected' : '';
                 $('#EditCategoryList').append(`<option value="${c.id}" ${isSelected}>${c.name}</option>`);
             });
 
+            // Khởi tạo lại Select2 sau khi đã append xong data
             $('#EditCategoryList').select2({
                 theme: 'bootstrap-5',
                 width: '100%',
                 allowClear: true,
-                dropdownParent: $('#BookEditModal') 
+                dropdownParent: $('#BookEditModal')
             });
         });
     }
+
+
 
     // Upload ảnh bìa 
     $('#EditCoverInput').on('change', function () {
@@ -66,6 +98,7 @@
 
     // Submit form Edit
     $('form[name=bookEditForm]').on('submit', function (e) {
+        if (!abp.auth.isGranted('Pages.Books.Edit')) return;
         e.preventDefault();
         var $form = $(this);
         var id = parseInt($form.find('input[name=Id]').val());
@@ -90,7 +123,7 @@
             _bookService.updateInfo(infoInput).done(function () {
                 _bookService.updateCategories({
                     id: id,
-                    categoryIds: categoryIds 
+                    categoryIds: categoryIds
                 }).done(function () {
                     _bookService.updateCover({
                         id: id,
@@ -111,7 +144,6 @@
             });
         }
 
-        // Logic upload ảnh
         if (file) {
             var formData = new FormData();
             formData.append('file', file);
@@ -137,21 +169,15 @@
     $('#QuantityChange').on('input', function () {
         var current = parseInt($('#CurrentQuantity').val()) || 0;
         var change = parseInt($(this).val()) || 0;
+        var finalQty = Math.max(0, current + change);
 
-        var finalQty = current + change;
-
-        if (finalQty < 0) {
-            finalQty = 0;
-        }
-
-        // Cập nhật giá trị vào thẻ ẩn để Submit
         $('#FinalTotalBooks').val(finalQty);
 
         if (change !== 0) {
             $('#QuantityPreview')
                 .text(L('TotalAfterUpdate') + ' ' + finalQty)
                 .removeClass('text-danger text-success')
-                .addClass(change > 0 ? 'text-success' : 'text-danger') 
+                .addClass(change > 0 ? 'text-success' : 'text-danger')
                 .show();
         } else {
             $('#QuantityPreview').hide();

@@ -36,13 +36,14 @@ namespace InternProject.Library.Books
         }
 
         // GET = id
+        [AbpAuthorize("Pages.Books.View")]
         public async Task<BookDto> GetAsync(EntityDto<int> input)
         {
+            /////
             var query =
-                from b in _bookRepository.GetAll()
+                from b in _bookRepository.GetAll().Where(x => x.Id == input.Id)
                 join a in _authorRepository.GetAll() on b.AuthorId equals a.Id
                 join p in _publisherRepository.GetAll() on b.PublisherId equals p.Id
-                where b.Id == input.Id
                 select new
                 {
                     b,
@@ -52,7 +53,7 @@ namespace InternProject.Library.Books
 
             var data = await query.FirstOrDefaultAsync();
 
-            if( data == null )
+            if ( data == null )
             {
                 throw new UserFriendlyException("Không tìm thây sách!");
             }
@@ -81,7 +82,8 @@ namespace InternProject.Library.Books
         }
 
         // GET list
-        public async Task<List<BookDto>> GetListAsync(BookInput input)
+        [AbpAuthorize("Pages.Books.View")]
+        public async Task<ListResultDto<BookDto>> GetListAsync(BookInput input) ///
         { 
             var query =
                 from b in _bookRepository.GetAll()
@@ -94,38 +96,28 @@ namespace InternProject.Library.Books
                     PublisherName = p.Name
                 };
 
+
             if (!string.IsNullOrWhiteSpace(input.Search))
             {
+                var keyword = input.Search.ToLower();
+
                 query = query.Where(x =>
-                    EF.Functions.Collate(
-                        x.b.Title,
-                        "SQL_Latin1_General_CP1_CI_AI"
-                    ).Contains(input.Search)
-                    ||
-                    (x.b.ISBN != null && x.b.ISBN.Contains(input.Search))
+                    x.b.Title.ToLower().Contains(keyword) ||
+                    (x.b.ISBN != null && x.b.ISBN.ToLower().Contains(keyword)) ||
+                    x.AuthorName.ToLower().Contains(keyword)||
+                    // search category
+                    x.b.BookCategories.Any(bc =>
+                        bc.Category.Name.ToLower().Contains(keyword)
+                    )
                 );
             }
 
-            //Filter author
-            if (input.AuthorId.HasValue)
-                query = query.Where(x => x.b.AuthorId == input.AuthorId);
-            //Filter publisher
-            if(input.PublisherId.HasValue)
-                query = query.Where(x => x.b.PublisherId == input.PublisherId);
-            // Filter category
-            if (input.CategoryId.HasValue)
-            {
-                query =
-                    from q in query
-                    join bc in _bookCategoryRepository.GetAll()
-                        on q.b.Id equals bc.BookId
-                    where bc.CategoryId == input.CategoryId
-                    select q;
-            }
-
+            var totalCount = await query.CountAsync();
             //Sap xe , lay tieu de sach
             var books = await query
                 .OrderBy(x => x.b.Title)
+                .Skip(input.SkipCount)    
+                .Take(input.MaxResultCount)
                 .ToListAsync();
 
             var bookIds = books.Select(x => x.b.Id).ToList();
@@ -138,7 +130,7 @@ namespace InternProject.Library.Books
                        select new {bc.BookId,c.Name})
                        .ToListAsync();
 
-            return books.Select(x => new BookDto
+            var bookDtos =books.Select(x => new BookDto
             {
                 Id = x.b.Id,
                 Title = x.b.Title,
@@ -156,10 +148,12 @@ namespace InternProject.Library.Books
                     .Select(c => c.Name)
                     .ToList()
             }).ToList();
+
+            return new PagedResultDto<BookDto>(totalCount, bookDtos);
         }
 
         // CREATE
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Books.Create")]
         public async Task CreateAsync(BookCreateInput input)
         {
             var book = new Book
@@ -191,7 +185,8 @@ namespace InternProject.Library.Books
         }
 
         // UPDATE info
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Books.Edit")]
+
         public async Task UpdateInfoAsync(BookUpdateInfoInput input)
         {
             var book = await _bookRepository.GetAsync(input.Id);
@@ -206,7 +201,8 @@ namespace InternProject.Library.Books
         }
 
         // UPDATE anh bia
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Books.Edit")]
+
         public async Task UpdateCoverAsync(BookUpdateCoverInput input)
         {
             var book = await _bookRepository.GetAsync(input.Id);
@@ -215,7 +211,8 @@ namespace InternProject.Library.Books
         }
 
         // UPDATE the loai
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Books.Edit")]
+
         public async Task UpdateCategoriesAsync(BookUpdateCategoriesInput input)
         {
             // Xóa thể loại cũ
@@ -236,7 +233,8 @@ namespace InternProject.Library.Books
         }
 
         // UPDATE tong sach
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Books.Edit")]
+
         public async Task UpdateTotalBooksAsync(BookUpdateTotalBooksInput input)
         {
             var book = await _bookRepository.GetAsync(input.Id);
@@ -249,19 +247,17 @@ namespace InternProject.Library.Books
         }
 
         // Xóa sách -> Xóa BookCategory liên quan 
-        [AbpAuthorize]
+
+        [AbpAuthorize("Pages.Books.Delete")]
         public async Task DeleteAsync(int id)
         {
-            // Xóa BookCategory
-            var bookCategories = await _bookCategoryRepository
-                .GetAllListAsync(bc => bc.BookId == id);
-            foreach (var bc in bookCategories)
-                await _bookCategoryRepository.DeleteAsync(bc);
+            await _bookCategoryRepository.DeleteAsync(bc => bc.BookId == id);
             await _bookRepository.DeleteAsync(id);
         }
 
         // Gỡ ảnh bìa
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Books.Edit")]
+
         public async Task RemoveCoverAsync(int id)
         {
             var book = await _bookRepository.GetAsync(id);

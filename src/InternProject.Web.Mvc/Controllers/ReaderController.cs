@@ -1,4 +1,5 @@
 ﻿using Abp.Application.Services.Dto;
+using Abp.AspNetCore.Mvc.Authorization;
 using Abp.Authorization;
 using InternProject.Controllers;
 using InternProject.Library.Readers;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace InternProject.Web.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [AbpMvcAuthorize("Pages.Readers")]
     public class ReadersController : InternProjectControllerBase
     {
         private readonly IReaderAppService _readerAppService;
@@ -30,6 +31,7 @@ namespace InternProject.Web.Controllers
         }
 
         // GET - Mở modal tạo mới
+        [AbpMvcAuthorize("Pages.Readers.Create")]
         public IActionResult CreateModal()
         {
             return PartialView("_CreateModal");

@@ -25,7 +25,7 @@ namespace InternProject.Library.Categories
             _categoryRepository = categoryRepository;
             _bookCategoryRepository = bookCategoryRepository;
         }
-
+        [AbpAuthorize("Pages.Categories.View")]
         public async Task<CategoryDto> GetAsync(EntityDto<int> input)
         {
             return await _categoryRepository.GetAll()
@@ -37,10 +37,9 @@ namespace InternProject.Library.Categories
                     Description = x.Description
                 }).FirstOrDefaultAsync();
         }
-
-        public async Task<List<CategoryDto>> GetListAsync(CategoryInput input)
+        [AbpAuthorize("Pages.Categories.View")]
+        public async Task<PagedResultDto<CategoryDto>> GetListAsync(CategoryInput input)
         {
-
             var query =
                 from c in _categoryRepository.GetAll()
                 join bc in _bookCategoryRepository.GetAll()
@@ -55,17 +54,22 @@ namespace InternProject.Library.Categories
 
             if (!string.IsNullOrWhiteSpace(input.Search))
             {
-                query = query.Where(a =>
-                    EF.Functions.Collate(
-                        a.Name,
-                        "SQL_Latin1_General_CP1_CI_AI"
-                    ).Contains(input.Search));
+                var keyword = input.Search.ToLower();
+                query = query.Where(x => x.Name.ToLower().Contains(keyword));
             }
 
-            return await query.ToListAsync();
+            var totalCount = await query.CountAsync();
+
+            var categories = await query
+                .OrderBy(x => x.Name) // Sắp xếp theo tên
+                .Skip(input.SkipCount)
+                .Take(input.MaxResultCount)
+                .ToListAsync();
+
+            return new PagedResultDto<CategoryDto>(totalCount, categories);
         }
 
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Categories.Create")]
         public async Task CreateAsync(CategoryCreateInput input)
         {
             Category category = new Category()
@@ -77,7 +81,7 @@ namespace InternProject.Library.Categories
 
         }
 
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Categories.Edit")]
         public async Task UpdateAsync(CategoryUpdateInput input)
         {
             var category = await _categoryRepository.GetAsync(input.Id);
@@ -86,7 +90,7 @@ namespace InternProject.Library.Categories
             await _categoryRepository.UpdateAsync(category);
         }
 
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Categories.Delete")]
         public async Task DeleteAsync(int id)
         {
             await _bookCategoryRepository.DeleteAsync(bc => bc.CategoryId == id);

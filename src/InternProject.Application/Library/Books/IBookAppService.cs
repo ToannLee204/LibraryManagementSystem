@@ -12,7 +12,7 @@ namespace InternProject.Library.Books
     public interface IBookAppService
     {
         Task<BookDto> GetAsync(EntityDto<int> input);
-        Task<List<BookDto>> GetListAsync(BookInput input);
+        Task<ListResultDto<BookDto>> GetListAsync(BookInput input);
         Task CreateAsync(BookCreateInput input);
         Task UpdateInfoAsync(BookUpdateInfoInput input);          // Cập nhật thông tin cơ bản
         Task UpdateCoverAsync(BookUpdateCoverInput input);        // Cập nhật ảnh bìa

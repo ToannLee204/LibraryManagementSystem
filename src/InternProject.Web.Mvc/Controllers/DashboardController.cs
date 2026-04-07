@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace InternProject.Web.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public class DashboardController : InternProjectControllerBase
     {
         private readonly IDashboardAppService _dashboardAppService;

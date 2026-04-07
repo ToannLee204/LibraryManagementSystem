@@ -10,7 +10,7 @@ namespace InternProject.Library.Publishers
     public interface IPublisherAppService 
     {
         Task<PublisherDto> GetAsync(EntityDto<int> input);
-        Task<List<PublisherDto>> GetListAsync(PublisherInput input);
+        Task<PagedResultDto<PublisherDto>> GetListAsync(PublisherInput input);
         Task CreateAsync(PublisherCreateInput input);
         Task UpdateAsync(PublisherUpdateInput input);
         Task DeleteAsync(int id);

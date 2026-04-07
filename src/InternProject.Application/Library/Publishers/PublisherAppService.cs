@@ -27,7 +27,7 @@ namespace InternProject.Library.Publishers
             _bookRepository = bookRepository;
             _bookCategoryRepository = bookCategoryRepository;
         }
-
+        [AbpAuthorize("Pages.Publishers.View")]
         public async Task<PublisherDto> GetAsync(EntityDto<int> input)
         {
             return await _publisherRepository.GetAll()
@@ -41,8 +41,8 @@ namespace InternProject.Library.Publishers
                 }).FirstOrDefaultAsync();
               
         }
-
-        public async Task<List<PublisherDto>> GetListAsync(PublisherInput input)
+        [AbpAuthorize("Pages.Publishers.View")]
+        public async Task<PagedResultDto<PublisherDto>> GetListAsync(PublisherInput input)
         {
             var query =
                 from p in _publisherRepository.GetAll()
@@ -56,13 +56,23 @@ namespace InternProject.Library.Publishers
                     Address = p.Address,
                     BookCount = books.Count()
                 };
+
             query = query
                 .WhereIf(!string.IsNullOrWhiteSpace(input.Search),
                     p => p.Name.Contains(input.Search));
-            return await query.ToListAsync();
+
+            var totalCount = await query.CountAsync();
+
+            var publishers = await query
+                .OrderByDescending(p => p.Name) 
+                .Skip(input.SkipCount)
+                .Take(input.MaxResultCount)
+                .ToListAsync();
+
+            return new PagedResultDto<PublisherDto>(totalCount, publishers);
         }
 
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Publishers.Create")]
         public async Task CreateAsync(PublisherCreateInput input)
         {
             Publisher publisher = new Publisher()
@@ -74,7 +84,7 @@ namespace InternProject.Library.Publishers
 
             await _publisherRepository.InsertAsync(publisher);
         }
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Publishers.Edit")]
         public async Task UpdateAsync(PublisherUpdateInput input)
         {
             var publisher = await _publisherRepository.GetAsync(input.Id);
@@ -83,7 +93,7 @@ namespace InternProject.Library.Publishers
             publisher.Address = input.Address;
             await _publisherRepository.UpdateAsync(publisher);
         }
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Publishers.Delete")]
         public async Task DeleteAsync(int id)
         {
             var bookIds = await _bookRepository.GetAll()

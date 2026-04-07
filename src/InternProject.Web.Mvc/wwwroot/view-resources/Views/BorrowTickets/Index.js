@@ -31,10 +31,8 @@
             _borrowTicketService.getList({
                 search: search,
                 status: $('#StatusFilter').val(),
-                fromDate: $('#FromDate').val() || null,
-                toDate: $('#ToDate').val() || null,
                 skipCount: 0,
-                
+
             }).done(function (result) {
                 var sortValue = $('#SortFilter').val();
                 result.sort(function (a, b) {
@@ -155,15 +153,15 @@
         Swal.fire({
             title: l('ConfirmReturnBook'),
             text: l('ConfirmReturnAllBooks'),
-            icon: 'question', 
+            icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#2563eb', 
+            confirmButtonColor: '#2563eb',
             confirmButtonText: l('YesReturn'),
             cancelButtonText: l('Cancel')
         }).then((result) => {
             if (result.isConfirmed) {
                 _borrowTicketService.return({ id: id }).done(function () {
-                    loadTickets(); 
+                    loadTickets();
                     abp.notify.success(l('SuccessfullyReturned'));
                 });
             }
@@ -175,7 +173,7 @@
         var id = parseInt($(this).data('id'));
         abp.message.confirm(
             l('BorrowTicketDeleteWarningMessage'),
-            L('ConfirmDelete'),
+            l('ConfirmDelete'), // Đã sửa L thành l ở đây
             function (isConfirmed) {
                 if (isConfirmed) {
                     _borrowTicketService.delete(id).done(function () {
@@ -188,10 +186,6 @@
     });
 
     // Tìm kiếm
-    //$('#SearchButton').on('click', function () { loadTickets($('#SearchInput').val()); });
-    //$('#SearchInput').on('keypress', function (e) { if (e.which === 13) loadTickets($(this).val()); });
-    //$('#SearchInput').on('input', function () { if ($(this).val() === '') loadTickets(''); });
-    // Tìm kiếm
     let searchTimeout;
     $('#SearchInput').on('input', function () {
         clearTimeout(searchTimeout);
@@ -203,7 +197,7 @@
         }, 300);
     });
     // Lọc
-    $('#StatusFilter, #FromDate, #ToDate, #SortFilter').on('change', function () {
+    $('#StatusFilter, #SortFilter').on('change', function () {
         loadTickets($('#SearchInput').val());
     });
 
@@ -216,22 +210,16 @@
         // Bấm mở Modal tạo phiếu mượn
         $('#BtnOpenCreate').click();
 
-        // Chờ 1 giây để Modal load xong AJAX rồi điền dữ liệu
         setTimeout(function () {
-            // Giả sử thẻ select chọn độc giả của bạn có id là ReaderId
             $('#ReaderId').val(reqReaderId).trigger('change');
 
-            // Giả sử thẻ select chọn sách của bạn có id là BookSelect và nút thêm là AddBookBtn
             $('#BookSelect').val(reqBookId).trigger('change');
 
-            // Tự động bấm nút "+" để thêm sách vào lưới
             setTimeout(function () {
                 $('#AddBookBtn').click();
                 abp.notify.info(l('AutoLoadInfo'));
             }, 300);
 
-            // Ghi nhớ cái ReservationId này (có thể nhét vào 1 thẻ hidden tạm)
-            // Để lát nữa khi bạn bấm "Lưu Phiếu Mượn", bạn gọi thêm API chuyển trạng thái phiếu đặt thành Completed
             $('body').append(`<input type="hidden" id="CompletedResId" value="${reqResId}" />`);
 
         }, 1000);

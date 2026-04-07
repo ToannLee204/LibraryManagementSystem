@@ -1,10 +1,11 @@
-﻿using InternProject.Controllers;
+﻿using Abp.Authorization;
+using InternProject.Controllers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace InternProject.Web.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [AbpAuthorize("Pages.Fines.Pay")]
     public class FinesController : InternProjectControllerBase 
     {
 

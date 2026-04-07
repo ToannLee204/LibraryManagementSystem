@@ -7,6 +7,7 @@
     var _pageSize = 8;
     var _currentPage = 1;
     var _allCategories = [];
+    var _totalCount = 0;
 
     // Icons ngẫu nhiên cho thể loại
     var icons = ['fa-book', 'fa-flask', 'fa-landmark', 'fa-lightbulb',
@@ -18,13 +19,15 @@
 
     // Load danh sách
     function loadCategories(search = '') {
+        var skipCount = (_currentPage - 1) * _pageSize;
         _categoryService.getList({
             search: search,
             sorting: 'Name Desc',
-            skipCount: 0
+            skipCount: skipCount,       
+            maxResultCount: _pageSize
         }).done(function (result) {
-            _allCategories = result;
-            _currentPage = 1;
+            _allCategories = result.items || result;
+            _totalCount = result.totalCount || 0;
             renderTable();
         });
     }
@@ -45,10 +48,8 @@
         }
 
         var start = (_currentPage - 1) * _pageSize;
-        var end = Math.min(start + _pageSize, _allCategories.length);
-        var pageItems = _allCategories.slice(start, end);
 
-        pageItems.forEach(function (category, index) {
+        _allCategories.forEach(function (category, index) {
             _$body.append(`
                 <tr>
                     <td>
@@ -77,15 +78,16 @@
         });
 
         // Phân trang
-        renderPagination(start, end);
+        renderPagination();
     }
 
-    function renderPagination(start, end) {
-        var total = _allCategories.length;
-        var totalPages = Math.ceil(total / _pageSize);
+    function renderPagination() {
+        var totalPages = Math.ceil(_totalCount / _pageSize);
+        var start = (_currentPage - 1) * _pageSize;
+        var end = Math.min(start + _pageSize, _totalCount);
 
         $('#PaginationInfo').show();
-        $('#PaginationText').text(abp.utils.formatString(l('ShowingCategories'), start + 1, end, total));
+        $('#PaginationText').text(abp.utils.formatString(l('ShowingCategories'), start + 1, end, _totalCount));
 
         var $btns = $('#PaginationButtons').empty();
         $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
@@ -95,17 +97,24 @@
         $btns.append(`<button class="page-btn" id="NextPage"><i class="fas fa-chevron-right"></i></button>`);
     }
 
-    // Phân trang
     $(document).on('click', '#PrevPage', function () {
-        if (_currentPage > 1) { _currentPage--; renderTable(); }
+        if (_currentPage > 1) {
+            _currentPage--;
+            loadCategories($('#SearchInput').val());
+        }
     });
+
     $(document).on('click', '#NextPage', function () {
-        var totalPages = Math.ceil(_allCategories.length / _pageSize);
-        if (_currentPage < totalPages) { _currentPage++; renderTable(); }
+        var totalPages = Math.ceil(_totalCount / _pageSize);
+        if (_currentPage < totalPages) {
+            _currentPage++;
+            loadCategories($('#SearchInput').val());
+        }
     });
+
     $(document).on('click', '.page-btn[data-page]', function () {
         _currentPage = parseInt($(this).data('page'));
-        renderTable();
+        loadCategories($('#SearchInput').val());
     });
 
     // Mở modal tạo mới
@@ -164,6 +173,7 @@
         var value = $(this).val();
 
         searchTimeout = setTimeout(function () {
+            _currentPage = 1;
             loadCategories(value);
         }, 300);
     });

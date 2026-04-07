@@ -45,6 +45,7 @@ namespace InternProject.Library.Readers
             _userManager = userManager;
         }
 
+        [AbpAuthorize("Pages.Readers")]
         public async Task<ReaderDto> GetAsync(EntityDto<int> input)
         {
             return await _readerRepository.GetAll()
@@ -66,25 +67,22 @@ namespace InternProject.Library.Readers
                 }).FirstOrDefaultAsync();
         }
 
-        public async Task<List<ReaderDto>> GetListAsync(ReaderInput input)
+        [AbpAuthorize("Pages.Readers")]
+        public async Task<PagedResultDto<ReaderDto>> GetListAsync(ReaderInput input)
         {
             var query = _readerRepository.GetAll();
 
+            //  Lọc theo chuỗi tìm kiếm
             if (!string.IsNullOrWhiteSpace(input.Search))
             {
-                var search = input.Search.Trim();
-
-                query = query.Where(r =>
-                    EF.Functions.Collate(
-                        r.FullName,
-                        "SQL_Latin1_General_CP1_CI_AI"
-                    ).Contains(search)
-                    ||
-                    r.CardNumber.Contains(search)
+                var keyword = input.Search.ToLower();
+                query = query.Where(x =>
+                    x.FullName.ToLower().Contains(keyword) ||
+                    (x.CardNumber != null && x.CardNumber.ToLower().Contains(keyword))
                 );
             }
 
-            //filter status
+            // Lọc theo trạng thái
             if (!string.IsNullOrWhiteSpace(input.Status))
             {
                 var today = DateTime.Now.Date;
@@ -97,8 +95,12 @@ namespace InternProject.Library.Readers
                 };
             }
 
-            return await query
+            var totalCount = await query.CountAsync();
+
+            var readers = await query
                 .OrderByDescending(x => x.Id)
+                .Skip(input.SkipCount)
+                .Take(input.MaxResultCount)
                 .Select(r => new ReaderDto
                 {
                     Id = r.Id,
@@ -114,10 +116,12 @@ namespace InternProject.Library.Readers
                     CardExpiryDate = r.CardExpiryDate,
                     IsActive = r.IsActive
                 }).ToListAsync();
+
+            return new PagedResultDto<ReaderDto>(totalCount, readers);
         }
 
         // Create Reader
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Readers.Create")]
         public async Task CreateAsync(ReaderCreateInput input)
         {
             await CheckDuplicateAsync(
@@ -176,7 +180,7 @@ namespace InternProject.Library.Readers
         }
 
         //Update info
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Readers.Edit")]
         public async Task UpdateInfoAsync(ReaderUpdateInfoInput input)
         {
             await CheckDuplicateAsync(
@@ -197,7 +201,7 @@ namespace InternProject.Library.Readers
         }
 
         //gia hanj
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Readers.Edit")]
         public async Task RenewCardAsync(ReaderRenewCardInput input)
         {
             var reader = await _readerRepository.GetAsync(input.Id);
@@ -207,7 +211,7 @@ namespace InternProject.Library.Readers
         }
 
         //thay ddooir trangj thais ther (Khoa-ko khoa)
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Readers.Edit")]
         public async Task ChangeStatusAsync(ReaderChangeStatusInput input)
         {
             var reader = await _readerRepository.GetAsync(input.Id);
@@ -222,7 +226,7 @@ namespace InternProject.Library.Readers
         }
 
         //Xoas
-        [AbpAuthorize]
+        [AbpAuthorize("Pages.Readers.Delete")]
         public async Task DeleteAsync(int id)
         {
             await _notificationRepository.DeleteAsync(n => n.ReaderId == id );

@@ -3,6 +3,8 @@ using Abp.Authorization;
 using InternProject.Controllers;
 using InternProject.Library.Books;
 using InternProject.Library.Books.Dto;
+using InternProject.Library.Categories;
+using InternProject.Library.Publishers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -15,70 +17,61 @@ using System.Threading.Tasks;
 
 namespace InternProject.Web.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [AbpAuthorize("Pages.Books.View")]
     public class BooksController : InternProjectControllerBase
     {
         private readonly IBookAppService _bookAppService;
+        private readonly IAuthorAppService _authorService;
+        private readonly IPublisherAppService _publisherService;
+        private readonly ICategoryAppService _categoryService;
 
-        public BooksController(IBookAppService bookAppService)
+        public BooksController(
+            IBookAppService bookAppService, 
+            IAuthorAppService authorService,
+            IPublisherAppService publisherService,
+            ICategoryAppService categoryService
+            )
         {
             _bookAppService = bookAppService;
+            _authorService = authorService;
+            _publisherService = publisherService;
+            _categoryService = categoryService;
         }
 
-        public IActionResult Index() => View();
-
-        public async Task<ActionResult> Get(int id)
+        public async Task<IActionResult> Index()
         {
-            var book = await _bookAppService.GetAsync(new EntityDto<int>(id));
-            return Json(book);
+ 
+            var authorInput = new InternProject.Library.Authors.Dto.AuthorInput { MaxResultCount = 1000 };
+            var authors = await _authorService.GetListAsync(authorInput);
+
+            var publisherInput = new InternProject.Library.Publishers.Dto.PublisherInput { MaxResultCount = 1000 };
+            var publishers = await _publisherService.GetListAsync(publisherInput);
+
+            var categoryInput = new InternProject.Library.Categories.Dto.CategoryInput { MaxResultCount = 1000 };
+            var categories = await _categoryService.GetListAsync(categoryInput);
+
+            var model = new BookIndexViewModel
+            {
+
+                Authors = authors.Items,
+                Publishers = publishers.Items,
+                Categories = categories.Items
+            };
+
+            return View(model);
         }
 
-        public IActionResult CreateModal() => PartialView("_CreateModal");
-
-        [HttpPost]
-        public async Task<ActionResult> Create(BookCreateInput input)
-        {
-            await _bookAppService.CreateAsync(input);
-            return Json(new { success = true });
-        }
-
+        [AbpAuthorize("Pages.Books.Edit")]
         public async Task<ActionResult> EditModal(int id)
         {
             var book = await _bookAppService.GetAsync(new EntityDto<int>(id));
             return PartialView("_EditModal", book);
         }
 
-        [HttpPut]
-        public async Task<ActionResult> UpdateInfo(BookUpdateInfoInput input)
-        {
-            await _bookAppService.UpdateInfoAsync(input);
-            return Json(new { success = true });
-        }
-
-        [HttpPut]
-        public async Task<ActionResult> UpdateCover(BookUpdateCoverInput input)
-        {
-            await _bookAppService.UpdateCoverAsync(input);
-            return Json(new { success = true });
-        }
-
-        [HttpPut]
-        public async Task<ActionResult> UpdateCategories(BookUpdateCategoriesInput input)
-        {
-            await _bookAppService.UpdateCategoriesAsync(input);
-            return Json(new { success = true });
-        }
-
-        [HttpPut]
-        public async Task<ActionResult> UpdateTotalBooks(BookUpdateTotalBooksInput input)
-        {
-            await _bookAppService.UpdateTotalBooksAsync(input);
-            return Json(new { success = true });
-        }
-
 
         private const long MaxFileSize = 5 * 1024 * 1024; // Ghan 5MB
         [HttpPost]
+        [AbpAuthorize("Pages.Books.Create")]
         public async Task<ActionResult> UploadCover(IFormFile file)
         {
             if (file == null || file.Length == 0)
@@ -105,22 +98,5 @@ namespace InternProject.Web.Controllers
             return Json(new { success = true, path = $"/uploads/books/{fileName}" });
         }
 
-        [HttpPut]
-        public async Task<ActionResult> RemoveCover(int id)
-        {
-            await _bookAppService.UpdateCoverAsync(new BookUpdateCoverInput
-            {
-                Id = id,
-                CoverImage = null
-            });
-            return Json(new { success = true });
-        }
-
-        [HttpDelete]
-        public async Task<ActionResult> Delete(int id)
-        {
-            await _bookAppService.DeleteAsync(id);
-            return Json(new { success = true });
-        }
     }
 }

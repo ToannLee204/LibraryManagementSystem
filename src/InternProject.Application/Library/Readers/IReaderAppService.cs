@@ -12,7 +12,7 @@ namespace InternProject.Library.Readers
     public interface IReaderAppService
     {
         Task<ReaderDto> GetAsync(EntityDto<int> input);
-        Task<List<ReaderDto>> GetListAsync(ReaderInput input);
+        Task<PagedResultDto<ReaderDto>> GetListAsync(ReaderInput input);
         Task CreateAsync(ReaderCreateInput input);
         Task UpdateInfoAsync(ReaderUpdateInfoInput input);    
         Task RenewCardAsync(ReaderRenewCardInput input);     

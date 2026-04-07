@@ -4,7 +4,9 @@
 
     $('form[name=authorEditForm]').on('submit', function (e) {
         e.preventDefault();
-
+        if (!abp.auth.isGranted('Pages.Authors.Edit')) {
+            return abp.notify.error('No permission');
+        }
         var $form = $(this); 
 
         var input = {

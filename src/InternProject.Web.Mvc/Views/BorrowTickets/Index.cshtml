@@ -1,6 +1,7 @@
 ﻿@using InternProject.Web.Startup
 @{
     ViewBag.Title = L("BorrowTicketManagement");
+    ViewBag.CurrentPageName = "BorrowTickets";
 }
 
 <style>
@@ -237,7 +238,6 @@
         </button>
     </div>
 
-    <!-- Thanh lọc -->
     <div class="filter-bar">
         <div class="d-flex align-items-center gap-3 flex-wrap">
             <div class="input-group" style="max-width: 350px;">
@@ -255,16 +255,13 @@
                 <option value="Damaged">@L("Damaged")</option>
                 <option value="Lost">@L("Lost")</option>
             </select>
-            <input type="date" id="FromDate" class="form-control flex-shrink-0" style="width: 160px;" placeholder="@L("FromDate")">
-            <input type="date" id="ToDate" class="form-control flex-shrink-0" style="width: 160px;" placeholder="@L("ToDate")">
-            <select id="SortFilter" class="form-select flex-shrink-0" style="width: 140px; border-color: #2563eb; color: #2563eb; font-weight: 600;">
+            <select id="SortFilter" class="form-select flex-shrink-0" style="width: 140px; ">
                 <option value="desc">@L("Newest")</option>
                 <option value="asc">@L("Oldest")</option>
             </select>
         </div>
     </div>
 
-    <!-- Bảng danh sách -->
     <div class="table-card">
         <table class="table table-borderless">
             <thead>
@@ -293,14 +290,12 @@
     </div>
 </div>
 
-<!-- Modal Tạo phiếu -->
 <div class="modal fade" id="BorrowCreateModal" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content" style="border-radius: 15px; border: none;"></div>
     </div>
 </div>
 
-<!-- Modal Chi tiết -->
 <div class="modal fade" id="BorrowDetailModal" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content" style="border-radius: 15px; border: none;"></div>
