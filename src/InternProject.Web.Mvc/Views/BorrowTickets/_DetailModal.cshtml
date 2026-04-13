@@ -1,42 +1,43 @@
 ﻿@using InternProject.Library.BorrowTickets.Dto
 @model BorrowTicketDto
+
 <div class="p-4">
     <input type="hidden" id="TicketId" value="@Model.Id" />
     <input type="hidden" id="TicketStatus" value="@Model.Status" />
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0">@L("BorrowTicketDetail")</h4>
-        <button type="button" class="btn-close border-0" data-bs-dismiss="modal">
-            <i class="fas fa-window-close"></i>
+        <h5 class="fw-bold m-0" style="color: var(--text-main);">@L("BorrowTicketDetail")</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
+            <i class="fas fa-times text-muted"></i>
         </button>
     </div>
 
-    <!-- Thông tin phiếu -->
-    <div class="p-3 mb-4 rounded" style="background: #f8fafc; border: 1px solid #e5e7eb;">
+    <div class="p-3 mb-4 rounded" style="background: var(--bg-color); border: 1px solid var(--border-color);">
         <div class="row">
             <div class="col-md-6">
-                <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">@L("Reader"):</span>
-                    <span class="fw-bold">@Model.FullName</span>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">@L("Reader")</span>
+                    <span class="fw-bold text-dark">@Model.FullName</span>
                 </div>
-                <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">@L("CardNumber"):</span>
-                    <span class="fw-bold">@Model.CardNumber</span>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">@L("CardNumber")</span>
+                    <span class="fw-bold text-dark">@Model.CardNumber</span>
                 </div>
-                <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">@L("BorrowDate"):</span>
-                    <span class="fw-bold">@Model.BorrowDate.ToString("dd/MM/yyyy")</span>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">@L("BorrowDate")</span>
+                    <span class="fw-bold text-dark">@Model.BorrowDate.ToString("dd/MM/yyyy")</span>
                 </div>
             </div>
             <div class="col-md-6">
-                <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">@L("DueDate"):</span>
-                    <span class="fw-bold @(Model.Status == "Overdue" ? "text-danger" : "")">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">@L("DueDate")</span>
+                    <span class="fw-bold @(Model.Status == "Overdue" ? "text-danger" : "text-dark")">
                         @Model.DueDate.ToString("dd/MM/yyyy")
                     </span>
                 </div>
-                <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">@L("Status"):</span>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">@L("Status")</span>
                     <span class="fw-bold">
                         @if (Model.Status == "Borrowing")
                         {
@@ -44,130 +45,137 @@
                         }
                         else if (Model.Status == "Returned")
                         {
+
                             <span class="badge-returned">@L("Returned")</span>
                         }
                         else if (Model.Status == "ReturnedLate")
                         {
-                            <span class="badge-returnedlate">@L("ReturnedLate")n</span>
+
+                            <span class="badge-returnedlate">@L("ReturnedLate")</span>
                         }
                         else if (Model.Status == "Overdue")
                         {
+
                             <span class="badge-overdue">@L("Overdue")</span>
                         }
                     </span>
                 </div>
                 @if (!string.IsNullOrEmpty(Model.Note))
                 {
-                    <div class="d-flex justify-content-between mb-1">
-                        <span class="text-muted">@L("Note"):</span>
-                        <span>@Model.Note</span>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">@L("Note")</span>
+                        <span class="text-dark">@Model.Note</span>
                     </div>
                 }
             </div>
         </div>
     </div>
 
-    <!-- Danh sách sách -->
-    <h6 class="fw-bold mb-3">@L("BookList")</h6>
-    <table class="table table-bordered table-sm">
-        <thead class="table-light">
-            <tr>
-                <th>@L("BookTitle")</th>
-                <th class="text-center">@L("QuantityAbbr")</th>
-                <th class="text-center">@L("ReturnDate")</th>
-                <th class="text-center">@L("Status")</th>
-                @if (Model.Status != "Returned" && Model.Status != "ReturnedLate")
-                {
-                    <th style="width: 120px;" class="text-center">@L("Actions")</th>
-                }
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var detail in Model.Details)
-            {
+    <h6 class="fw-bold mb-3" style="color: var(--text-main);">@L("BookList")</h6>
+    <div class="table-responsive border rounded mb-2">
+        <table class="table table-hover mb-0" style="font-size: 0.9rem;">
+            <thead style="background: var(--bg-color);">
                 <tr>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            @if (!string.IsNullOrEmpty(detail.BookCover))
-                            {
-                                <img src="@detail.BookCover" style="width: 30px; height: 40px; object-fit: cover; border-radius: 4px;">
-                            }
-                            else
-                            {
-                                <div style="width: 30px; height: 40px; background: #f1f5f9; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fas fa-book text-muted" style="font-size: 0.8rem;"></i>
-                                </div>
-                            }
-                            <span class="@(detail.BookTitle == L("DeletedBook") ? "text-muted fst-italic" : "")">
-                                @detail.BookTitle
-                            </span>
-                        </div>
-                    </td>
-                    <td class="text-center">@detail.Quantity</td>
-                    <td class="text-center">
-                        @(detail.ReturnDate.HasValue? detail.ReturnDate.Value.ToString("dd/MM/yyyy") : "---")
-                    </td>
-                    <td class="text-center">
-                        @if (detail.Status == "Borrowing")
-                        {
-                            <span class="badge-borrowing">@L("Borrowing")</span>
-                        }
-                        else if (detail.Status == "Returned")
-                        {
-                            <span class="badge-returned">@L("Returned")</span>
-                        }
-                        else if (detail.Status == "ReturnedLate")
-                        {
-                            <span class="badge-returnedlate">@L("ReturnedLate")</span>
-                        }
-                        else if (detail.Status == "Overdue")
-                        {
-                            <span class="badge-overdue">@L("Overdue")</span>
-                        }
-                        else if (detail.Status == "Damaged")
-                        {
-                            <span class="badge-returnedlate">@L("Damaged")</span>
-                        }
-                        else if (detail.Status == "Lost")
-                        {
-                            <span class="badge-overdue">@L("Lost")</span>
-                        }
-                    </td>
+                    <th class="text-muted" style="font-weight: 600;">@L("BookTitle")</th>
+                    <th class="text-center text-muted" style="font-weight: 600;">@L("QuantityAbbr")</th>
+                    <th class="text-center text-muted" style="font-weight: 600;">@L("ReturnDate")</th>
+                    <th class="text-center text-muted" style="font-weight: 600;">@L("Status")</th>
                     @if (Model.Status != "Returned" && Model.Status != "ReturnedLate")
                     {
-                        <td class="text-center">
-                            @if (detail.Status == "Borrowing" || detail.Status == "Overdue")
-                            {
-                                <div class="d-flex gap-1 justify-content-center">
-                                    <button class="btn btn-sm btn-success border-0 return-detail"
-                                            data-id="@detail.Id" title="@L("ReturnThisBook")">
-                                        <i class="fas fa-undo"></i>
-                                    </button>
-                                    <button class="btn btn-sm btn-warning border-0 damaged-detail"
-                                            data-id="@detail.Id" data-title="@detail.BookTitle" title="@L("ReportDamaged")">
-                                        <i class="fas fa-tools"></i>
-                                    </button>
-                                    <button class="btn btn-sm btn-danger border-0 lost-detail"
-                                            data-id="@detail.Id" data-title="@detail.BookTitle" title="@L("ReportLost")">
-                                        <i class="fas fa-times-circle"></i>
-                                    </button>
-                                </div>
-                            }
-                        </td>
+                        <th class="text-center text-muted" style="width: 140px; font-weight: 600;">@L("Actions")</th>
                     }
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var detail in Model.Details)
+                {
+                    <tr>
+                        <td class="align-middle">
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!string.IsNullOrEmpty(detail.BookCover))
+                                {
+                                    <img src="@detail.BookCover" style="width: 32px; height: 44px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color);">
+                                }
+                                else
+                                {
+                                    <div style="width: 32px; height: 44px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-book text-muted" style="font-size: 0.8rem;"></i>
+                                    </div>
+                                }
+                                <span class="fw-medium @(detail.BookTitle == L("DeletedBook") ? "text-muted fst-italic" : "text-dark")">
+                                    @detail.BookTitle
+                                </span>
+                            </div>
+                        </td>
+                        <td class="text-center align-middle fw-bold text-primary">@detail.Quantity</td>
+                        <td class="text-center align-middle">
+                            @(detail.ReturnDate.HasValue? detail.ReturnDate.Value.ToString("dd/MM/yyyy") : "---")
+                        </td>
+                        <td class="text-center align-middle">
+                            @if (detail.Status == "Borrowing")
+                            {
+                                <span class="badge-borrowing">@L("Borrowing")</span>
+                            }
+                            else if (detail.Status == "Returned")
+                            {
 
-    <div class="d-flex gap-2 mt-3">
-        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Close")</button>
+                                <span class="badge-returned">@L("Returned")</span>
+                            }
+                            else if (detail.Status == "ReturnedLate")
+                            {
+
+                                <span class="badge-returnedlate">@L("ReturnedLate")</span>
+                            }
+                            else if (detail.Status == "Overdue")
+                            {
+
+                                <span class="badge-overdue">@L("Overdue")</span>
+                            }
+                            else if (detail.Status == "Damaged")
+                            {
+
+                                <span class="badge-damaged">@L("Damaged")</span>
+                            }
+                            else if (detail.Status == "Lost")
+                            {
+
+                                <span class="badge-lost">@L("Lost")</span>
+                            }
+                        </td>
+                        @if (Model.Status != "Returned" && Model.Status != "ReturnedLate")
+                        {
+                            <td class="text-center align-middle">
+                                @if (detail.Status == "Borrowing" || detail.Status == "Overdue")
+                                {
+                                    <div class="action-group">
+                                        <button class="btn-action-sm btn-qty-sm return-detail" data-id="@detail.Id" title="@L("ReturnThisBook")">
+                                            <i class="fas fa-undo"></i>
+                                        </button>
+                                        <button class="btn-action-sm btn-warning-sm damaged-detail" data-id="@detail.Id" data-title="@detail.BookTitle" title="@L("ReportDamaged")">
+                                            <i class="fas fa-tools"></i>
+                                        </button>
+                                        <button class="btn-action-sm btn-delete-sm lost-detail" data-id="@detail.Id" data-title="@detail.BookTitle" title="@L("ReportLost")">
+                                            <i class="fas fa-times-circle"></i>
+                                        </button>
+                                    </div>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-3 mt-4 border-top">
+        <button type="button" class="btn btn-light px-4 fw-semibold" data-bs-dismiss="modal" style="border-radius: var(--radius-sm);">@L("Close")</button>
         @if (Model.Status == "Borrowing" || Model.Status == "Overdue")
         {
-            <button type="button" class="btn btn-primary w-100 py-2 fw-bold" id="BtnReturnAll">
-                <i class="fas fa-undo me-1"></i>@L("ReturnAll")
+            <button type="button" class="btn px-4 fw-semibold text-white" id="BtnReturnAll" style="background: var(--primary-color); border-radius: var(--radius-sm);">
+                <i class="fas fa-undo me-2"></i>@L("ReturnAll")
             </button>
         }
     </div>
 </div>
+
 <script src="~/view-resources/Views/BorrowTickets/_DetailModal.js" asp-append-version="true"></script>

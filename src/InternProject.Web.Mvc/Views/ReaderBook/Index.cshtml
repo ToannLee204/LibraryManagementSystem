@@ -1,15 +1,10 @@
 ﻿@using Abp.Application.Services.Dto
 @using InternProject.Library.Books.Dto
-@using InternProject.Library.Categories.Dto
 @model PagedResultDto<BookDto>
 @{
     ViewData["Title"] = L("AllBooks");
     var input = ViewBag.Input as BookInput;
     ViewBag.CurrentPageName = "ReaderBook";
-
-    var pageSize = input.MaxResultCount;
-    var currentPage = (input.SkipCount / pageSize) + 1;
-    var totalPages = (int)Math.Ceiling((double)Model.TotalCount / pageSize);
 }
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -376,24 +371,23 @@
     </style>
 }
 
+
 <div class="rb-page">
-
-
     <div class="rb-header">
         <div class="rb-header-top">
             <div class="rb-title-group">
                 <h1>@L("BookLibrary")</h1>
                 <p>@L("BookLibraryDescription")</p>
             </div>
-            <span class="rb-count-badge">
+            <span class="rb-count-badge" id="header-total-badge">
                 @Model.TotalCount @L("Books")
             </span>
         </div>
     </div>
 
-    <form id="frmBookFilter" method="get" action="/ReaderBook/Index">
-        <input type="hidden" id="SkipCount" name="SkipCount" value="@input.SkipCount" />
-        <input type="hidden" id="MaxResultCount" name="MaxResultCount" value="@input.MaxResultCount" />
+    <div id="search-container">
+        <input type="hidden" id="SkipCount" value="@input.SkipCount" />
+        <input type="hidden" id="MaxResultCount" value="@input.MaxResultCount" />
 
         <div class="rb-toolbar">
             <div class="rb-search-wrap">
@@ -405,161 +399,85 @@
                 @Model.TotalCount @L("Books")
             </span>
         </div>
-    </form>
+    </div>
 
-    <div class="rb-grid-wrap">
-        <div class="rb-grid" id="book-grid">
-
-            @if (Model.TotalCount == 0)
-            {
-                <div class="rb-empty">
-                    <i class="fas fa-book-open"></i>
-                    @L("NoBooksFound")
-                </div>
-            }
-
-            @foreach (var book in Model.Items)
-            {
-                var categoryList = book.CategoryNames != null ? string.Join(", ", book.CategoryNames) : "---";
-                var safeDesc = !string.IsNullOrEmpty(book.Description)
-                ? book.Description.Replace("'", "&#39;")
-                : L("NoBookDescription").ToString();
-
-                var lblAuthor = L("Author");
-                var lblPublisher = L("Publisher");
-                var lblCategory = L("Category");
-                var lblQuantity = L("CurrentQuantity");
-                var lblCopies = L("Copies");
-                var lblDesc = L("Description");
-
-                var popoverHtml = $@"
-                        <div class='d-flex gap-3'>
-                        <img src='{book.CoverImage}' class='pop-cover'>
-                        <div style='flex:1; min-width:0;'>
-                        <div class='pop-meta'>
-                        <div><strong>{lblAuthor}:</strong> {book.AuthorName}</div>
-                        <div><strong>{lblPublisher}:</strong> {book.PublisherName}</div>
-                        <div><strong>{lblCategory}:</strong> {categoryList}</div>
-                        <div><strong>{lblQuantity}:</strong>
-                        <span class='pop-qty'>{book.TotalBooks} {lblCopies}</span>
-                        </div>
-                        </div>
-                        <div class='pop-desc'><strong>{lblDesc}:</strong> {safeDesc}</div>
-                        </div>
-                        </div>";
-
-                <div class="book-item">
-                    <div class="rb-card"
-                         data-bs-toggle="popover"
-                         data-bs-trigger="hover"
-                         data-bs-placement="right"
-                         data-bs-html="true"
-                         data-bs-content="@popoverHtml"
-                         title="@book.Title">
-
-                        <img src="@book.CoverImage" class="rb-card-cover" alt="@book.Title"
-                             onerror="this.src='/images/book-placeholder.png'">
-
-                        <div class="rb-card-body">
-                            <h3 class="rb-card-title" title="@book.Title">@book.Title</h3>
-                            <p class="rb-card-author">@book.AuthorName</p>
-                            <div class="rb-card-tags">
-                                @if (book.CategoryNames != null)
-                                {
-                                    foreach (var catName in book.CategoryNames.Take(2))
-                                    {
-                                        <span class="rb-tag">@catName</span>
-                                    }
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            }
-        </div>
-
-        @if (totalPages > 1)
-        {
-            <div class="rb-pagination" id="rb-pagination">
-                <button type="button"
-                        class="rb-page-btn @(currentPage == 1 ? "disabled" : "") page-link-custom"
-                        data-skip="@((currentPage - 2) * pageSize)">
-                    <i class="fas fa-chevron-left" style="font-size:0.65rem;"></i>
-                </button>
-
-                @for (int i = 1; i <= totalPages; i++)
-                {
-                    if (i == 1 || i == totalPages || (i >= currentPage - 1 && i <= currentPage + 1))
-                    {
-                        <button type="button"
-                                class="rb-page-btn @(i == currentPage ? "active" : "") page-link-custom"
-                                data-skip="@((i - 1) * pageSize)">
-                            @i
-                        </button>
-                    }
-                    else if (i == currentPage - 2 || i == currentPage + 2)
-                    {
-                        <span class="rb-page-dots">···</span>
-                    }
-                }
-
-                <button type="button"
-                        class="rb-page-btn @(currentPage == totalPages ? "disabled" : "") page-link-custom"
-                        data-skip="@(currentPage* pageSize)">
-                    <i class="fas fa-chevron-right" style="font-size:0.65rem;"></i>
-                </button>
-            </div>
-        }
+    <div class="rb-grid-wrap" id="grid-container">
+        @await Html.PartialAsync("_BookGrid", Model)
     </div>
 </div>
 
 @section Scripts {
     <script>
         $(function () {
-            const _$form     = $('#frmBookFilter');
-            const $items     = $('.book-item');
-            const $info      = $('#results-info');
-            const $pagination = $('#rb-pagination');
-            const totalLabel = '@L("Books")';
+            let searchTimeout;
 
+            // Hàm khởi tạo Popover
+            function initPopover() {
+                $('[data-bs-toggle="popover"]').each(function () {
+                    new bootstrap.Popover(this, { sanitize: false, container: 'body' });
+                });
+            }
 
-            $('[data-bs-toggle="popover"]').each(function () {
-                new bootstrap.Popover(this, { sanitize: false, container: 'body' });
-            });
+            // Hàm AJAX nạp dữ liệu danh sách sách
+            function loadGrid(skipCount) {
+                var keyword = $('#search-input').val().trim();
+                var maxResult = $('#MaxResultCount').val();
+
+                // Hiện icon loading (tùy chọn)
+                $('#grid-container').css('opacity', '0.5');
+
+                $.ajax({
+                    url: '/ReaderBook/SearchBookGrid',
+                    type: 'GET',
+                    data: {
+                        SkipCount: skipCount,
+                        MaxResultCount: maxResult,
+                        Search: keyword 
+                    },
+                    success: function (resultHTML) {
+                        $('#grid-container').css('opacity', '1');
+                        $('#grid-container').html(resultHTML);
+
+                        var newTotal = $('#hidden-total-count').val();
+                        $('#results-info').text(newTotal + ' @L("Books")');
+                        $('#header-total-badge').text(newTotal + ' @L("Books")');
+
+                        initPopover();
+                    },
+                    error: function() {
+                        $('#grid-container').css('opacity', '1');
+                    }
+                });
+            }
+
+            // Khởi tạo Popover lần đầu khi vào trang
+            initPopover();
+
 
             $('#search-input').on('input', function () {
-                var kw = $(this).val().toLowerCase().trim();
+                clearTimeout(searchTimeout);
 
-                if (kw === '') {
-                    // Trở về trạng thái bình thường
-                    $items.show();
-                    $pagination.show();
-                    $info.text('@Model.TotalCount ' + totalLabel);
-                    return;
-                }
-
-                $pagination.hide();
-
-                var visible = 0;
-                $items.each(function () {
-                    var title  = $(this).find('.rb-card-title').text().toLowerCase();
-                    var author = $(this).find('.rb-card-author').text().toLowerCase();
-                    var match  = title.includes(kw) || author.includes(kw);
-                    $(this).toggle(match);
-                    if (match) visible++;
-                });
-
-                $info.text(visible + ' ' + totalLabel);
-            }).on('keypress', function (e) {
-                if (e.which === 13) e.preventDefault();
+                searchTimeout = setTimeout(function () {
+                    $('#SkipCount').val(0); 
+                    loadGrid(0);
+                }, 500);
             });
 
+            $('#search-input').on('keypress', function (e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    clearTimeout(searchTimeout);
+                    $('#SkipCount').val(0);
+                    loadGrid(0);
+                }
+            });
 
-            $('.page-link-custom').on('click', function () {
+            $(document).on('click', '.page-link-custom', function () {
                 if ($(this).hasClass('disabled') || $(this).hasClass('active')) return;
-                if ($('#search-input').val().trim() !== '') return;
-                $('#SkipCount').val($(this).data('skip'));
-                _$form.submit();
+
+                var skip = $(this).data('skip');
+                $('#SkipCount').val(skip);
+                loadGrid(skip);
             });
         });
     </script>

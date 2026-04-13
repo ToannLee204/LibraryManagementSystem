@@ -6,105 +6,149 @@
 }
 
 <style>
-    .author-page {
-        padding: 32px;
-        background: #f4f6f9;
-        min-height: 100vh;
+    /* CSS Variables cho Modern Theme (Đã đồng bộ) */
+    :root {
+        --primary-color: #4f46e5;
+        --primary-hover: #4338ca;
+        --primary-light: #e0e7ff;
+        --bg-color: #f8fafc;
+        --surface-color: #ffffff;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+        --danger-color: #ef4444;
+        --radius-lg: 0px; /* BỎ BO GÓC BẢNG */
+        --radius-md: 12px;
+        --radius-sm: 6px; /* Giảm bo góc nút bấm cho cứng cáp hơn */
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: none; /* Bỏ bóng đổ bảng */
+        --transition: all 0.2s ease-in-out;
     }
 
+    .author-page {
+        padding: 32px;
+        background: var(--bg-color);
+        min-height: 100vh;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Header */
     .page-header {
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 28px;
+        align-items: center;
+        margin-bottom: 24px;
     }
 
         .page-header h2 {
             font-size: 1.6rem;
             font-weight: 700;
             margin: 0;
-            color: #1a1a2e;
+            color: var(--text-main);
         }
 
         .page-header p {
-            color: #6b7280;
-            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
             margin: 4px 0 0;
         }
 
+    /* Nút thêm mới */
     .btn-add {
-        background: #2563eb;
+        background: var(--primary-color);
         color: white;
         border: none;
-        border-radius: 10px;
+        border-radius: var(--radius-sm);
         padding: 10px 20px;
         font-weight: 600;
         font-size: 0.9rem;
         cursor: pointer;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 8px;
+        transition: var(--transition);
+        box-shadow: var(--shadow-sm);
     }
 
         .btn-add:hover {
-            background: #1d4ed8;
+            background: var(--primary-hover);
             color: white;
         }
 
-    .search-bar {
-        margin-bottom: 16px;
+    /* Toolbar (Search & Filter) */
+    .toolbar-section {
+        background: var(--surface-color);
+        padding: 16px 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        border: 1px solid var(--border-color);
     }
 
-        .search-bar .input-group input {
-            border-radius: 10px 0 0 10px;
-            border: 1.5px solid #e5e7eb;
-            padding: 10px 16px;
+    .search-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+    }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
             font-size: 0.9rem;
         }
 
-            .search-bar .input-group input:focus {
-                border-color: #2563eb;
-                box-shadow: none;
-            }
-
-        .search-bar .input-group button {
-            border-radius: 0 10px 10px 0;
-            background: #2563eb;
-            border: none;
-            padding: 0 18px;
+        .search-wrapper input {
+            width: 100%;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px 8px 36px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            transition: var(--transition);
         }
 
-            .search-bar .input-group button:hover {
-                background: #1d4ed8;
+            .search-wrapper input:focus {
+                outline: none;
+                background: var(--surface-color);
+                border-color: var(--primary-color);
             }
 
+    /* Table Card - VUÔNG VỨC & GỌN GÀNG */
     .table-card {
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        background: var(--surface-color);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border-color);
         overflow: hidden;
     }
 
         .table-card table {
             margin: 0;
+            width: 100%;
+            border-collapse: collapse;
         }
 
         .table-card thead th {
-            background: #f8fafc;
-            color: #6b7280;
-            font-size: 0.75rem;
-            font-weight: 700;
+            background: var(--bg-color);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 14px 20px;
-            border-bottom: 1.5px solid #f1f5f9;
+            padding: 10px 16px;
+            border-bottom: 2px solid var(--border-color);
         }
 
         .table-card tbody td {
-            padding: 18px 20px;
+            padding: 12px 16px;
             border-bottom: 1px solid #f1f5f9;
             vertical-align: middle;
-            color: #374151;
+            color: var(--text-main);
             font-size: 0.9rem;
         }
 
@@ -112,99 +156,161 @@
             border-bottom: none;
         }
 
-        .table-card tbody tr:hover {
+        .table-card tbody tr:hover td {
             background: #f8fafc;
         }
 
+    /* Author Specific Info */
+    .author-info-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
     .author-icon {
-        width: 40px;
-        height: 40px;
-        background: #eff6ff;
-        border-radius: 10px;
+        width: 36px;
+        height: 36px;
+        background: var(--primary-light);
+        border-radius: var(--radius-sm);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #2563eb;
+        color: var(--primary-color);
         font-size: 1rem;
         flex-shrink: 0;
     }
 
     .author-name {
         font-weight: 600;
-        color: #1a1a2e;
+        color: var(--text-main);
+        display: block;
     }
 
     .author-desc {
-        color: #6b7280;
-        font-size: 0.875rem;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        line-height: 1.4;
+        max-width: 400px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
     .book-count-badge {
-        background: #eff6ff;
-        color: #2563eb;
-        border: 1px solid #bfdbfe;
-        border-radius: 20px;
-        padding: 4px 14px;
-        font-size: 0.82rem;
+        background: var(--primary-light);
+        color: var(--primary-color);
+        padding: 4px 10px;
+        border-radius: 4px !important;
+        font-size: 0.8rem;
         font-weight: 600;
-        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Actions - Gọn và nằm ngang */
+    .action-group {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
     }
 
     .action-btn {
-        background: none;
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         border: none;
-        color: #9ca3af;
-        padding: 6px 8px;
-        border-radius: 6px;
         cursor: pointer;
-        transition: 0.2s;
+        white-space: nowrap;
     }
 
-        .action-btn:hover {
-            background: #f1f5f9;
-            color: #374151;
+    .edit-author {
+        background-color: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+
+        .edit-author:hover {
+            background-color: #e2e8f0;
+            color: #0f172a;
         }
 
+    .delete-author {
+        background-color: #fef2f2;
+        color: #ef4444;
+        border: 1px solid #fecaca;
+    }
+
+        .delete-author:hover {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+
+    /* Pagination */
     .pagination-info {
-        padding: 14px 20px;
-        color: #6b7280;
+        padding: 12px 20px;
+        color: var(--text-muted);
         font-size: 0.85rem;
-        border-top: 1px solid #f1f5f9;
+        background: var(--surface-color);
         display: flex;
         justify-content: space-between;
         align-items: center;
+        border-top: 1px solid var(--border-color);
     }
 
     .page-btn {
-        background: none;
-        border: 1px solid #e5e7eb;
-        border-radius: 8px;
-        width: 32px;
+        background: var(--surface-color);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        min-width: 32px;
         height: 32px;
-        display: flex;
+        padding: 0 10px;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        color: #374151;
+        color: var(--text-main);
         font-size: 0.85rem;
+        font-weight: 500;
+        transition: var(--transition);
     }
 
         .page-btn.active {
-            background: #2563eb;
+            background: var(--primary-color);
             color: white;
-            border-color: #2563eb;
+            border-color: var(--primary-color);
         }
 
         .page-btn:hover:not(.active) {
-            background: #f1f5f9;
+            background: var(--bg-color);
+            border-color: #cbd5e1;
+        }
+
+    /* Modal Form Control */
+    .form-control {
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
         }
 </style>
 
 <div class="author-page">
-    <!-- Header -->
     <div class="page-header">
         <div>
-            <h2>@L("AuthorManagementTitle")</h2>
+            <h2><i class="fas fa-user-edit text-primary me-2"></i> @L("AuthorManagementTitle")</h2>
             <p>@L("AuthorManagementDescription")</p>
         </div>
         <button class="btn-add" id="BtnOpenCreate">
@@ -212,78 +318,82 @@
         </button>
     </div>
 
-    <!-- Thanh tìm kiếm -->
-    <div class="search-bar">
-        <div class="input-group" style="max-width: 400px;">
-            <input type="text" id="SearchInput" class="form-control" placeholder="@L("SearchAuthorPlaceholder")">
-            <button class="btn" id="SearchButton">
-                <i class="fas fa-search text-white"></i>
-            </button>
+    <div class="toolbar-section">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="SearchInput" placeholder="@L("SearchAuthorPlaceholder")" autocomplete="off">
         </div>
     </div>
 
-    <!-- Bảng danh sách -->
     <div class="table-card">
-        <table class="table table-borderless">
-            <thead>
-                <tr>
-                    <th>@L("AuthorName")</th>
-                    <th>@L("AuthorBiography")</th>
-                    <th>@L("BookCount")</th>
-                    <th>@L("Actions")</th>
-                </tr>
-            </thead>
-            <tbody id="AuthorTableBody">
-                <tr>
-                    <td colspan="4" class="text-center py-4 text-muted">
-                        <i class="fas fa-spinner fa-spin"></i> @L("LoadingData")
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th width="30%">@L("AuthorName")</th>
+                        <th width="40%">@L("AuthorBiography")</th>
+                        <th width="15%">@L("BookCount")</th>
+                        <th class="text-center" width="15%">@L("Actions")</th>
+                    </tr>
+                </thead>
+                <tbody id="AuthorTableBody">
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="fas fa-circle-notch fa-spin fa-2x mb-3 text-primary" style="opacity: 0.5;"></i>
+                            <div class="fw-medium">@L("LoadingData")</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
         <div class="pagination-info" id="PaginationInfo" style="display:none;">
             <span id="PaginationText"></span>
-            <div class="d-flex gap-1" id="PaginationButtons"></div>
+            <div class="d-flex gap-2" id="PaginationButtons"></div>
         </div>
     </div>
 </div>
 
-<!-- Modal Tạo mới -->
-<div class="modal fade" id="AuthorCreateModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="border-radius: 15px; border: none;">
-            <form id="AuthorCreateForm" class="p-4">
+<div class="modal fade" id="AuthorCreateModal" tabindex="-1" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+        <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);">
+            <form id="AuthorCreateForm" class="p-4 p-md-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4 class="fw-bold m-0"><h4>@L("CreateAuthorTitle")</h4></h4>
+                    <h5 class="fw-bold m-0" style="color: var(--text-main);">@L("CreateAuthorTitle")</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
                             style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
                         <i class="fas fa-times text-muted"></i>
                     </button>
                 </div>
+
                 <div class="mb-3">
-                    <label class="form-label text-muted small fw-bold">@L("AuthorName") : <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold" style="color: var(--text-main); font-size: 0.9rem;">
+                        @L("AuthorName") <span class="text-danger">*</span>
+                    </label>
                     <input type="text" name="Name" class="form-control" placeholder="@L("AuthorNameLabel")" required>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label text-muted small fw-bold">@L("AuthorBiography"):</label>
-                    <textarea name="Description" class="form-control" rows="3" placeholder="@L("AuthorDescriptionLabel")"></textarea>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold" style="color: var(--text-main); font-size: 0.9rem;">@L("AuthorBiography")</label>
+                    <textarea name="Description" class="form-control" rows="4" placeholder="@L("AuthorDescriptionLabel")"></textarea>
                 </div>
+
                 <div class="d-flex gap-2 mt-4">
-                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel")</button>
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Save")</button>
+                    <button type="button" class="btn btn-light w-50 py-2 fw-semibold" data-bs-dismiss="modal" style="border-radius: var(--radius-sm);">@L("Cancel")</button>
+                    <button type="submit" class="btn w-50 py-2 fw-semibold text-white" style="background: var(--primary-color); border-radius: var(--radius-sm);">@L("Save")</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Modal Edit -->
-<div class="modal fade" id="AuthorEditModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="border-radius: 15px; border: none;"></div>
+<div class="modal fade" id="AuthorEditModal" tabindex="-1" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+        <div class="modal-content" style="border-radius: 12px; border: none;"></div>
     </div>
 </div>
 
 @section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/view-resources/Views/Authors/Index.js" asp-append-version="true"></script>
 }

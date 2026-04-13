@@ -4,228 +4,352 @@
     ViewBag.CurrentPageName = "BorrowTickets";
 }
 
-<style>
-    .borrow-page {
-        padding: 32px;
-        background: #f4f6f9;
-        min-height: 100vh;
-    }
-
-    .page-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 28px;
-    }
-
-        .page-header h2 {
-            font-size: 1.6rem;
-            font-weight: 700;
-            margin: 0;
-            color: #1a1a2e;
+@section styles {
+    <style>
+        /* CSS Variables for Modern Theme */
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #e0e7ff;
+            --bg-color: #f8fafc;
+            --surface-color: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --danger-color: #ef4444;
+            --radius-lg: 0px; /* Ép bảng vuông góc */
+            --radius-md: 12px;
+            --radius-sm: 6px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --transition: all 0.2s ease-in-out;
         }
 
-        .page-header p {
-            color: #6b7280;
-            font-size: 0.9rem;
-            margin: 4px 0 0;
+        .borrow-page {
+            padding: 32px;
+            background: var(--bg-color);
+            min-height: calc(100vh - 60px);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
-    .btn-add {
-        background: #2563eb;
-        color: white;
-        border: none;
-        border-radius: 10px;
-        padding: 10px 20px;
-        font-weight: 600;
-        font-size: 0.9rem;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-        .btn-add:hover {
-            background: #1d4ed8;
-            color: white;
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
         }
 
-    .filter-bar {
-        margin-bottom: 16px;
-    }
-
-        .filter-bar .input-group input {
-            border-radius: 10px 0 0 10px;
-            border: 1.5px solid #e5e7eb;
-            padding: 10px 16px;
-            font-size: 0.9rem;
-        }
-
-            .filter-bar .input-group input:focus {
-                border-color: #2563eb;
-                box-shadow: none;
+            .page-header h2 {
+                font-size: 1.8rem;
+                font-weight: 800;
+                margin: 0;
+                color: #1e293b;
+                letter-spacing: -0.02em;
             }
 
-        .filter-bar .input-group button {
-            border-radius: 0 10px 10px 0;
-            background: #2563eb;
+            .page-header p {
+                color: var(--text-muted);
+                font-size: 0.95rem;
+                margin: 6px 0 0 0;
+            }
+
+        .btn-add {
+            background: var(--primary-color);
+            color: white;
             border: none;
-            padding: 0 18px;
-        }
-
-        .filter-bar select, .filter-bar input[type=date] {
-            border-radius: 10px;
-            border: 1.5px solid #e5e7eb;
-            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            padding: 10px 20px;
+            font-weight: 600;
             font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
         }
 
-    .table-card {
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-        overflow: hidden;
-    }
+            .btn-add:hover {
+                background: var(--primary-hover);
+                color: white;
+            }
+
+        /* Toolbar (Search & Filter) */
+        .toolbar-section {
+            background: var(--surface-color);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            border: 1px solid var(--border-color);
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+        }
+
+            .search-wrapper i {
+                position: absolute;
+                left: 16px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--text-muted);
+                font-size: 1rem;
+            }
+
+            .search-wrapper input {
+                width: 100%;
+                background: var(--bg-color);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-sm);
+                padding: 10px 16px 10px 44px;
+                font-size: 0.95rem;
+                color: var(--text-main);
+                transition: var(--transition);
+            }
+
+                .search-wrapper input:focus {
+                    outline: none;
+                    border-color: var(--primary-color);
+                    background: var(--surface-color);
+                }
+
+        .filter-select {
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background-color: var(--surface-color);
+            transition: var(--transition);
+        }
+
+            .filter-select:focus {
+                outline: none;
+                border-color: var(--primary-color);
+            }
+
+        /* =========================================
+                   BẢNG DỮ LIỆU TẬN DỤNG BOOTSTRAP 5
+                   ========================================= */
+        .table-card {
+            background: var(--surface-color);
+            border-radius: var(--radius-lg) !important;
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+        }
 
         .table-card table {
-            margin: 0;
+            margin: 0 0 16px 0 !important;
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
         }
 
         .table-card thead th {
-            background: #f8fafc;
-            color: #6b7280;
-            font-size: 0.75rem;
-            font-weight: 700;
+            background-color: var(--bg-color) !important;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 14px 20px;
-            border-bottom: 1.5px solid #f1f5f9;
+            padding: 14px 16px;
+            border-bottom: 2px solid var(--border-color) !important;
+            white-space: nowrap;
         }
 
         .table-card tbody td {
-            padding: 14px 20px;
-            border-bottom: 1px solid #f1f5f9;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
             vertical-align: middle;
-            color: #374151;
-            font-size: 0.9rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            word-wrap: break-word;
         }
 
-        .table-card tbody tr:last-child td {
-            border-bottom: none;
+        .table-card tbody tr:hover td {
+            background-color: #f8fafc !important;
         }
 
-        .table-card tbody tr:hover {
-            background: #f8fafc;
+        /* FIX BO GÓC TRẠNG THÁI VUÔNG VỨC */
+        .badge-borrowing {
+            background: #dbeafe;
+            color: #2563eb;
+            border-radius: 4px !important;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-    .badge-borrowing {
-        background: #dbeafe;
-        color: #2563eb;
-        border-radius: 20px;
-        padding: 4px 12px;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .badge-returned {
-        background: #dcfce7;
-        color: #16a34a;
-        border-radius: 20px;
-        padding: 4px 12px;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .badge-overdue {
-        background: #fee2e2;
-        color: #dc2626;
-        border-radius: 20px;
-        padding: 4px 12px;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .badge-returnedlate {
-        background: #ffedd5;
-        color: #ea580c;
-        border-radius: 20px;
-        padding: 4px 12px;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .badge-damaged {
-        background: #fef08a; /* Vàng nhạt */
-        color: #a16207; /* Cam đất */
-        border-radius: 20px;
-        padding: 4px 12px;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .badge-lost {
-        background: #fecdd3; /* Đỏ hồng nhạt */
-        color: #be123c; /* Đỏ đô */
-        border-radius: 20px;
-        padding: 4px 12px;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .action-btn {
-        background: none;
-        border: none;
-        color: #9ca3af;
-        padding: 6px 8px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: 0.2s;
-    }
-
-        .action-btn:hover {
-            background: #f1f5f9;
-            color: #374151;
+        .badge-returned {
+            background: #dcfce7;
+            color: #16a34a;
+            border-radius: 4px !important;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-    .pagination-info {
-        padding: 14px 20px;
-        color: #6b7280;
-        font-size: 0.85rem;
-        border-top: 1px solid #f1f5f9;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .page-btn {
-        background: none;
-        border: 1px solid #e5e7eb;
-        border-radius: 8px;
-        width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        color: #374151;
-        font-size: 0.85rem;
-    }
-
-        .page-btn.active {
-            background: #2563eb;
-            color: white;
-            border-color: #2563eb;
+        .badge-overdue {
+            background: #fee2e2;
+            color: #dc2626;
+            border-radius: 4px !important;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .page-btn:hover:not(.active) {
-            background: #f1f5f9;
+        .badge-returnedlate {
+            background: #ffedd5;
+            color: #ea580c;
+            border-radius: 4px !important;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-    .blur-backdrop {
-        backdrop-filter: blur(5px);
-        background-color: rgba(0, 0, 0, 0.6) !important;
-    }
-</style>
+        .badge-damaged {
+            background: #fef08a;
+            color: #a16207;
+            border-radius: 4px !important;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-lost {
+            background: #fecdd3;
+            color: #be123c;
+            border-radius: 4px !important;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* NÚT THAO TÁC NẰM NGANG */
+        .action-group {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-action-sm {
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .btn-qty-sm {
+            background-color: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+            .btn-qty-sm:hover {
+                background-color: #dcfce7;
+                color: #15803d;
+            }
+
+        .btn-edit-sm {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+            .btn-edit-sm:hover {
+                background-color: #e2e8f0;
+                color: #0f172a;
+            }
+
+        .btn-delete-sm {
+            background-color: #fef2f2;
+            color: #ef4444;
+            border: 1px solid #fecaca;
+        }
+
+            .btn-delete-sm:hover {
+                background-color: #fee2e2;
+                color: #dc2626;
+            }
+
+        /* Pagination */
+        .pagination-info {
+            padding: 12px 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            background: var(--surface-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .page-btn {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            min-width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+            .page-btn.active {
+                background: var(--primary-color);
+                color: white;
+                border-color: var(--primary-color);
+            }
+
+            .page-btn:hover:not(.active) {
+                background: var(--bg-color);
+                border-color: #cbd5e1;
+            }
+    </style>
+}
 
 <div class="borrow-page">
     <div class="page-header">
@@ -238,67 +362,66 @@
         </button>
     </div>
 
-    <div class="filter-bar">
-        <div class="d-flex align-items-center gap-3 flex-wrap">
-            <div class="input-group" style="max-width: 350px;">
-                <input type="text" id="SearchInput" class="form-control" placeholder="@L("SearchByReaderOrCard")">
-                <button class="btn" id="SearchButton">
-                    <i class="fas fa-search text-white"></i>
-                </button>
-            </div>
-            <select id="StatusFilter" class="form-select flex-shrink-0" style="width: 160px;">
-                <option value="">@L("All")</option>
-                <option value="Borrowing">@L("Borrowing")</option>
-                <option value="Returned">@L("Returned")</option>
-                <option value="ReturnedLate">@L("ReturnedLate")</option>
-                <option value="Overdue">@L("Overdue")</option>
-                <option value="Damaged">@L("Damaged")</option>
-                <option value="Lost">@L("Lost")</option>
-            </select>
-            <select id="SortFilter" class="form-select flex-shrink-0" style="width: 140px; ">
-                <option value="desc">@L("Newest")</option>
-                <option value="asc">@L("Oldest")</option>
-            </select>
+    <div class="toolbar-section">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="SearchInput" placeholder="@L("SearchByReaderOrCard")">
         </div>
+        <select id="StatusFilter" class="filter-select" style="width: 180px;">
+            <option value="">@L("All")</option>
+            <option value="Borrowing">@L("Borrowing")</option>
+            <option value="Returned">@L("Returned")</option>
+            <option value="ReturnedLate">@L("ReturnedLate")</option>
+            <option value="Overdue">@L("Overdue")</option>
+            <option value="Damaged">@L("Damaged")</option>
+            <option value="Lost">@L("Lost")</option>
+        </select>
+        <select id="SortFilter" class="filter-select" style="width: 150px;">
+            <option value="desc">@L("Newest")</option>
+            <option value="asc">@L("Oldest")</option>
+        </select>
     </div>
 
     <div class="table-card">
-        <table class="table table-borderless">
-            <thead>
-                <tr>
-                    <th>@L("Reader")</th>
-                    <th>@L("CardNumber")</th>
-                    <th>@L("BorrowDate")</th>
-                    <th>@L("DueDate")</th>
-                    <th>@L("BookQuantity")</th>
-                    <th>@L("Status")</th>
-                    <th style="width: 130px;">@L("Actions")</th>
-                </tr>
-            </thead>
-            <tbody id="BorrowTableBody">
-                <tr>
-                    <td colspan="7" class="text-center py-4 text-muted">
-                        <i class="fas fa-spinner fa-spin"></i> @L("LoadingData")
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-borderless table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">@L("Reader")</th>
+                        <th style="width: 15%;">@L("CardNumber")</th>
+                        <th style="width: 12%;">@L("BorrowDate")</th>
+                        <th style="width: 12%;">@L("DueDate")</th>
+                        <th class="text-center" style="width: 12%;">@L("BookQuantity")</th>
+                        <th style="width: 13%;">@L("Status")</th>
+                        <th class="text-center" style="width: 16%;">@L("Actions")</th>
+                    </tr>
+                </thead>
+                <tbody id="BorrowTableBody">
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="fas fa-circle-notch fa-spin fa-2x mb-3 text-primary" style="opacity: 0.5;"></i>
+                            <div class="fw-medium">@L("LoadingData")</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
         <div class="pagination-info" id="PaginationInfo" style="display:none;">
             <span id="PaginationText"></span>
-            <div class="d-flex gap-1" id="PaginationButtons"></div>
+            <div class="d-flex gap-2" id="PaginationButtons"></div>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="BorrowCreateModal" data-bs-backdrop="static">
+<div class="modal fade" id="BorrowCreateModal" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content" style="border-radius: 15px; border: none;"></div>
+        <div class="modal-content"></div>
     </div>
 </div>
 
-<div class="modal fade" id="BorrowDetailModal" data-bs-backdrop="static">
+<div class="modal fade" id="BorrowDetailModal" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content" style="border-radius: 15px; border: none;"></div>
+        <div class="modal-content"></div>
     </div>
 </div>
 

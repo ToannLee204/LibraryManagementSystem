@@ -1,5 +1,5 @@
 ﻿@using InternProject.Web.Startup
-@using InternProject.Web.Models 
+@using InternProject.Web.Models
 @model BookIndexViewModel
 
 @{
@@ -12,301 +12,425 @@
 }
 
 <style>
-    .book-page {
-        padding: 32px;
-        background: #f4f6f9;
-        min-height: 100vh;
+    /* =========================================================
+           CSS Variables - Chuẩn Modern SaaS
+           ========================================================= */
+    :root {
+        --primary-color: #4f46e5;
+        --primary-hover: #4338ca;
+        --primary-light: #e0e7ff;
+        --bg-color: #f8fafc;
+        --surface-color: #ffffff;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+        --danger-color: #ef4444;
+        --radius-lg: 0px;
+        --radius-md: 12px;
+        --radius-sm: 6px;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --transition: all 0.2s ease-in-out;
     }
 
+    .book-page {
+        padding: 32px;
+        background: var(--bg-color);
+        min-height: calc(100vh - 60px);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Header */
     .page-header {
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 28px;
+        align-items: center;
+        margin-bottom: 24px;
     }
 
         .page-header h2 {
-            font-size: 1.6rem;
+            font-size: 1.75rem;
             font-weight: 700;
             margin: 0;
-            color: #1a1a2e;
+            color: var(--text-main);
+            letter-spacing: -0.025em;
         }
 
         .page-header p {
-            color: #6b7280;
-            font-size: 0.9rem;
-            margin: 4px 0 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin: 6px 0 0 0;
         }
 
+    /* Nút thêm mới */
     .btn-add {
-        background: #2563eb;
+        background: var(--primary-color);
         color: white;
         border: none;
-        border-radius: 10px;
+        border-radius: var(--radius-sm);
         padding: 10px 20px;
         font-weight: 600;
         font-size: 0.9rem;
         cursor: pointer;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 8px;
+        transition: var(--transition);
+        box-shadow: var(--shadow-sm);
     }
 
         .btn-add:hover {
-            background: #1d4ed8;
+            background: var(--primary-hover);
             color: white;
         }
 
-    .filter-bar {
-        margin-bottom: 16px;
+    /* Toolbar (Search & Filter) */
+    .toolbar-section {
+        background: var(--surface-color);
+        padding: 16px 20px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        border: 1px solid var(--border-color);
     }
 
-        .filter-bar .input-group input {
-            border-radius: 10px 0 0 10px;
-            border: 1.5px solid #e5e7eb;
-            padding: 10px 16px;
+    .search-wrapper {
+        position: relative;
+        flex: 1;
+        min-width: 250px;
+        max-width: 350px;
+    }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
             font-size: 0.9rem;
         }
 
-            .filter-bar .input-group input:focus {
-                border-color: #2563eb;
-                box-shadow: none;
-            }
-
-        .filter-bar .input-group button {
-            border-radius: 0 10px 10px 0;
-            background: #2563eb;
-            border: none;
-            padding: 0 18px;
-        }
-
-        .filter-bar select {
-            border-radius: 10px;
-            border: 1.5px solid #e5e7eb;
-            padding: 8px 12px;
+        .search-wrapper input {
+            width: 100%;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px 8px 36px;
             font-size: 0.9rem;
+            color: var(--text-main);
+            transition: var(--transition);
         }
 
-            .filter-bar select:focus {
-                border-color: #2563eb;
-                box-shadow: none;
+            .search-wrapper input:focus {
                 outline: none;
+                border-color: var(--primary-color);
+                background: var(--surface-color);
             }
 
-    .table-card {
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-        overflow: hidden;
+    .filter-select {
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        padding: 8px 12px;
+        font-size: 0.9rem;
+        color: var(--text-main);
+        background-color: var(--surface-color);
+        transition: var(--transition);
     }
 
-        .table-card table {
-            margin: 0;
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
         }
 
-        .table-card thead th {
-            background: #f8fafc;
-            color: #6b7280;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 14px 20px;
-            border-bottom: 1.5px solid #f1f5f9;
+    .btn-reset {
+        background: var(--surface-color);
+        color: var(--text-muted);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+        .btn-reset:hover {
+            background: var(--bg-color);
+            color: var(--primary-color);
+            border-color: #cbd5e1;
         }
 
-        .table-card tbody td {
-            padding: 14px 20px;
-            border-bottom: 1px solid #f1f5f9;
-            vertical-align: middle;
-            color: #374151;
-            font-size: 0.9rem;
-        }
+    /* =========================================
+           BẢNG DỮ LIỆU FIX TOÀN DIỆN
+           ========================================= */
+    .table-card {
+        background: var(--surface-color);
+        border-radius: var(--radius-lg) !important;
+        border: 1px solid var(--border-color);
+        box-shadow: none;
+    }
 
-        .table-card tbody tr:last-child td {
-            border-bottom: none;
-        }
+    /* Thẻ bọc để scroll ngang */
+    .table-responsive {
+        overflow-x: auto;
+        width: 100%;
+        /* Đẩy cái thẻ này thành block để background tr không bị hụt */
+        display: block;
+    }
 
-        .table-card tbody tr:hover {
-            background: #f8fafc;
-        }
+    .table-card table {
+        margin: 0 0 16px 0 !important; /* Cú đệm cuối bảng */
+        width: 100%;
+        min-width: 1100px;
+        /* table-layout: fixed; */
+        border-collapse: collapse;
+    }
 
+    .table-card thead th {
+        background-color: var(--bg-color); /* Trả lại màu nền thead bình thường */
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        padding: 16px 20px;
+        border-bottom: 2px solid var(--border-color);
+        white-space: nowrap;
+    }
+
+    .table-card tbody td {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: middle;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        word-wrap: break-word;
+    }
+
+    .table-card tbody tr:hover td {
+        background-color: #f8fafc !important;
+    }
+
+    /* Thông tin sách */
     .book-cover {
-        width: 60px;
-        height: 80px;
+        width: 40px;
+        height: 56px;
         object-fit: cover;
-        object-position: center;
         border-radius: 4px;
+        border: 1px solid var(--border-color);
+        flex-shrink: 0;
     }
 
     .book-cover-placeholder {
         width: 40px;
-        height: 55px;
-        background: #eff6ff;
+        height: 56px;
+        background: var(--primary-light);
         border-radius: 4px;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #2563eb;
+        color: var(--primary-color);
+        border: 1px dashed #cbd5e1;
+        flex-shrink: 0;
     }
 
     .book-title {
         font-weight: 600;
-        color: #1a1a2e;
+        color: var(--text-main);
+        margin-bottom: 2px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.3;
     }
 
     .book-meta {
-        color: #6b7280;
+        color: var(--text-muted);
         font-size: 0.8rem;
     }
 
+    /* FIX THỂ LOẠI VUÔNG VỨC */
     .category-badge {
-        background: #eff6ff;
-        color: #2563eb;
-        border-radius: 20px;
-        padding: 2px 10px;
-        font-size: 0.78rem;
+        background: var(--primary-light);
+        color: var(--primary-color);
+        padding: 4px 10px;
+        border-radius: 4px !important; /* <--- 4px LÀ VUÔNG */
+        font-size: 0.8rem;
         font-weight: 600;
-        margin-right: 4px;
         display: inline-block;
-        margin-bottom: 2px;
+        margin: 2px;
     }
 
-    .action-btn {
-        background: none;
+    /* NÚT THAO TÁC ĐA NGÔN NGỮ (NẰM NGANG) */
+    .action-group {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .btn-action-sm {
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         border: none;
-        color: #9ca3af;
-        padding: 6px 8px;
-        border-radius: 6px;
         cursor: pointer;
-        transition: 0.2s;
+        white-space: nowrap;
+        transition: var(--transition);
     }
 
-        .action-btn:hover {
-            background: #f1f5f9;
-            color: #374151;
+    .btn-qty-sm {
+        background-color: #f0fdf4;
+        color: #16a34a;
+        border: 1px solid #bbf7d0;
+    }
+
+        .btn-qty-sm:hover {
+            background-color: #dcfce7;
+            color: #15803d;
         }
 
+    .btn-edit-sm {
+        background-color: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+
+        .btn-edit-sm:hover {
+            background-color: #e2e8f0;
+            color: #0f172a;
+        }
+
+    .btn-delete-sm {
+        background-color: #fef2f2;
+        color: #ef4444;
+        border: 1px solid #fecaca;
+    }
+
+        .btn-delete-sm:hover {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+
+    /* Pagination */
     .pagination-info {
-        padding: 14px 20px;
-        color: #6b7280;
+        padding: 12px 16px;
+        color: var(--text-muted);
         font-size: 0.85rem;
-        border-top: 1px solid #f1f5f9;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        border-top: 1px solid var(--border-color);
     }
 
     .page-btn {
-        background: none;
-        border: 1px solid #e5e7eb;
-        border-radius: 8px;
-        width: 32px;
+        background: var(--surface-color);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        min-width: 32px;
         height: 32px;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        color: #374151;
+        color: var(--text-main);
         font-size: 0.85rem;
+        font-weight: 500;
+        transition: var(--transition);
     }
 
         .page-btn.active {
-            background: #2563eb;
+            background: var(--primary-color);
             color: white;
-            border-color: #2563eb;
+            border-color: var(--primary-color);
         }
 
         .page-btn:hover:not(.active) {
-            background: #f1f5f9;
+            background: var(--bg-color);
         }
 
-    .select2-container .select2-selection--multiple {
-        min-height: 40px;
-        border: 1px solid #ced4da;
-        border-radius: 6px;
-        padding-bottom: 4px;
-    }
-
-    .select2-container--default .select2-selection--multiple .select2-selection__choice {
-        background-color: #0d6efd;
+    /* Modal Form Styling */
+    .modal-content {
+        border-radius: var(--radius-sm);
         border: none;
-        color: white;
-        border-radius: 4px;
-        padding: 3px 8px;
-        margin-top: 5px;
-        font-size: 14px;
+        box-shadow: 0 20px 40px -10px rgb(0 0 0 / 0.2);
     }
 
-    .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
-        color: white;
-        margin-right: 8px;
-        font-weight: bold;
+    .custom-form-label {
+        color: #64748b;
+        font-size: 0.85rem;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+        display: block;
     }
 
-        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
-            color: #ffcccc;
-            background: transparent;
+    .form-control, .form-select {
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
         }
 
-    .select2-container--open {
-        z-index: 9999999 !important;
+    .select2-container--bootstrap-5 .select2-selection {
+        border-radius: var(--radius-sm) !important;
+        border: 1px solid var(--border-color) !important;
+        min-height: 40px !important;
+    }
+
+    .select2-container--bootstrap-5.select2-container--focus .select2-selection {
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15) !important;
     }
 
     .popover {
-        max-width: 900px !important;
+        max-width: 800px !important;
         width: max-content;
         border: none;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        border-radius: 15px;
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        border-radius: var(--radius-sm);
     }
 
     .popover-header {
-        background-color: #f8fafc;
-        font-weight: bold;
-        color: #1a1a2e;
-        border-bottom: 1px solid #f1f5f9;
-        border-radius: 15px 15px 0 0;
-        font-size: 1.3rem;
-        padding: 12px 20px;
+        background: var(--surface-color);
+        font-weight: 700;
+        color: var(--text-main);
+        border-bottom: 1px solid var(--border-color);
+        font-size: 1.1rem;
+        padding: 12px 16px;
     }
 
     .popover-body {
-        padding: 20px;
+        padding: 16px;
+        color: var(--text-main);
     }
 
     .popover-cover-img {
-        width: 255px !important;
-        height: 345px !important;
-        min-width: 255px;
-        min-height: 345px;
-        object-fit: cover !important;
-        object-position: center;
-        border-radius: 10px;
-        border: 2px solid #e5e7eb;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        flex-shrink: 0;
+        width: 160px !important;
+        height: 220px !important;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
     }
 
-    .popover-description {
-        margin-top: 15px;
-        padding-top: 15px;
-        border-top: 1px dashed #e5e7eb;
-        color: #4b5563;
-        font-size: 1.1rem;
-        line-height: 1.6;
-        display: -webkit-box;
-        -webkit-line-clamp: 6;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        text-align: justify;
+    .swal2-container {
+        z-index: 99999 !important;
     }
 </style>
-
 <div class="book-page">
     <div class="page-header">
         <div>
-            <h2>@L("BookManagement")</h2>
+            <h2><i class="fas fa-book text-primary me-3"></i> @L("BookManagement")</h2>
             <p>@L("BookListDescription")</p>
         </div>
         @if (await PermissionChecker.IsGrantedAsync("Pages.Books.Create"))
@@ -317,101 +441,90 @@
         }
     </div>
 
-    <div class="filter-bar">
-        <div class="d-flex align-items-center gap-3 flex-wrap">
-            <div class="input-group pr-2" style="max-width: 350px;">
-                <input type="text" id="SearchInput" class="form-control" placeholder="@L("SearchByBookInfo")">
-                <button class="btn" id="SearchButton">
-                    <i class="fas fa-search text-white"></i>
-                </button>
-            </div>
-            @* <select id="AuthorFilter" class="form-select " style="width: 180px;">
-                <option value="">@L("AllAuthors")</option>
-                @if (Model?.Authors != null)
-                {
-                    foreach (var author in Model.Authors)
-                    {
-                        <option value="@author.Id">@author.Name</option>
-                    }
-                }
-            </select>
-            <select id="PublisherFilter" class="form-select" style="width: 180px;">
-                <option value="">@L("AllPublishers")</option>
-                @if (Model?.Publishers != null)
-                {
-                    foreach (var pub in Model.Publishers)
-                    {
-                        <option value="@pub.Id">@pub.Name</option>
-                    }
-                }
-            </select>
-            <select id="CategoryFilter" class="form-select" style="width: 180px;">
-                <option value="">@L("AllCategories")</option>
-                @if (Model?.Categories != null)
-                {
-                    foreach (var cat in Model.Categories)
-                    {
-                        <option value="@cat.Id">@cat.Name</option>
-                    }
-                }
-            </select> *@
+    <div class="toolbar-section">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="SearchInput" placeholder="@L("SearchByBookInfo")">
         </div>
+        <select id="AuthorFilter" class="filter-select" style="width: 160px;">
+            <option value="">@L("AllAuthors")</option>
+        </select>
+        <select id="PublisherFilter" class="filter-select" style="width: 160px;">
+            <option value="">@L("AllPublishers")</option>
+        </select>
+        <select id="CategoryFilter" class="filter-select" style="width: 180px;">
+            <option value="">@L("AllCategories")</option>
+        </select>
+        <button class="btn-reset" id="ResetFilters" title="@L("Reset")">
+            <i class="fas fa-redo-alt"></i>
+        </button>
     </div>
 
     <div class="table-card">
-        <table class="table table-borderless">
-            <thead>
-                <tr>
-                    <th>@L("Book")</th>
-                    <th>@L("Author")</th>
-                    <th>@L("Publisher")</th>
-                    <th>@L("Category")</th>
-                    <th class="text-center">@L("PublishYear")</th>
-                    <th class="text-center">@L("Quantity")</th>
-                    <th style="width: 120px;">
-                        @if (await PermissionChecker.IsGrantedAsync("Pages.Books.Edit") || await PermissionChecker.IsGrantedAsync("Pages.Books.Delete"))
-                        {
-                            @L("Actions")
-                        }
-                    </th>
-                </tr>
-            </thead>
-            <tbody id="BookTableBody">
-                <tr>
-                    <td colspan="7" class="text-center py-4 text-muted">
-                        <i class="fas fa-spinner fa-spin"></i> @L("LoadingData")
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-borderless table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-sort="Title" style="cursor: pointer; width: 280px;">
+                            @L("Book") <i class="fas fa-sort text-muted ms-1"></i>
+                        </th>
+                        <th class="sortable" data-sort="AuthorName" style="cursor: pointer; width: 160px;">
+                            @L("Author") <i class="fas fa-sort text-muted ms-1"></i>
+                        </th>
+                        <th class="sortable" data-sort="PublisherName" style="cursor: pointer; width: 160px;">
+                            @L("Publisher") <i class="fas fa-sort text-muted ms-1"></i>
+                        </th>
+                        <th style="width: 160px;">@L("Category")</th>
+                        <th class="sortable text-center" data-sort="PublishYear" style="cursor: pointer; width: 110px;">
+                            @L("PublishYear") <i class="fas fa-sort text-muted ms-1"></i>
+                        </th>
+                        <th class="sortable text-center" data-sort="TotalBooks" style="cursor: pointer; width: 120px;">
+                            @L("Quantity") <i class="fas fa-sort text-muted ms-1"></i>
+                        </th>
+                        <th class="text-center" style="width: 260px;">
+                            @if (await PermissionChecker.IsGrantedAsync("Pages.Books.Edit") || await PermissionChecker.IsGrantedAsync("Pages.Books.Delete"))
+                            {
+                                @L("Actions")
+                            }
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="BookTableBody">
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="fas fa-circle-notch fa-spin fa-2x mb-3 text-primary" style="opacity: 0.5;"></i>
+                            <div class="fw-medium">@L("LoadingData")</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
         <div class="pagination-info" id="PaginationInfo" style="display:none;">
             <span id="PaginationText"></span>
-            <div class="d-flex gap-1" id="PaginationButtons"></div>
+            <div class="d-flex gap-2" id="PaginationButtons"></div>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="BookCreateModal" tabindex="-1">
+<div class="modal fade" id="BookCreateModal" tabindex="-1" aria-hidden="true" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content" style="border-radius: 15px; border: none;">
+        <div class="modal-content">
             <form id="BookCreateForm" class="p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4 class="fw-bold m-0">@L("AddBook")</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
-                        <i class="fas fa-times text-muted"></i>
-                    </button>
+                    <h5 class="fw-bold m-0" style="color: var(--text-main);">@L("AddBook")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="background: none; border: none; padding: 0; font-size: 24px; outline: none;"><i class="fas fa-times text-muted"></i></button>
                 </div>
                 <div class="row">
                     <div class="col-md-8">
                         <div class="row">
                             <div class="col-md-12 mb-3">
-                                <label class="form-label text-muted small fw-bold">@L("BookTitle"): <span class="text-danger">*</span></label>
+                                <label class="custom-form-label">@L("BookTitle") <span class="text-danger">*</span></label>
                                 <input type="text" name="Title" class="form-control" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label text-muted small fw-bold">@L("Author"): <span class="text-danger">*</span></label>
-                                <select name="AuthorId" id="CreateAuthorId" class="form-select" required>
+                                <label class="custom-form-label">@L("Author") <span class="text-danger">*</span></label>
+                                <select name="AuthorId" id="CreateAuthorId" class="form-control" required>
                                     <option value="">@L("SelectAuthor")</option>
                                     @if (Model?.Authors != null)
                                     {
@@ -423,8 +536,8 @@
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label text-muted small fw-bold">@L("Publisher"): <span class="text-danger">*</span></label>
-                                <select name="PublisherId" id="CreatePublisherId" class="form-select" required>
+                                <label class="custom-form-label">@L("Publisher") <span class="text-danger">*</span></label>
+                                <select name="PublisherId" id="CreatePublisherId" class="form-control" required>
                                     <option value="">@L("SelectPublisher")</option>
                                     @if (Model?.Publishers != null)
                                     {
@@ -435,25 +548,26 @@
                                     }
                                 </select>
                             </div>
-                            <div class="p-3 mb-3 bg-light border rounded">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <label class="form-label text-muted small fw-bold">ISBN:</label>
-                                        <input type="text" name="ISBN" class="form-control" placeholder="@L("BarcodePlaceholder")">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label text-muted small fw-bold">@L("PublishYear"):</label>
-                                        <input type="number" name="PublishYear" class="form-control" value="2026">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label text-muted small fw-bold">@L("Quantity"):</label>
-                                        <input type="number" name="TotalBooks" class="form-control" min="0" value="1">
+                            <div class="col-md-12 mb-3">
+                                <div class="p-3 border rounded" style="background: var(--bg-color);">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <label class="custom-form-label">ISBN</label>
+                                            <input type="text" name="ISBN" class="form-control" placeholder="@L("BarcodePlaceholder")">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="custom-form-label">@L("PublishYear")</label>
+                                            <input type="number" name="PublishYear" class="form-control" value="2026">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="custom-form-label">@L("Quantity")</label>
+                                            <input type="number" name="TotalBooks" class="form-control" min="0" value="1">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-
                             <div class="col-md-12 mb-3">
-                                <label class="form-label text-muted small fw-bold">@L("Category"):</label>
+                                <label class="custom-form-label">@L("Category")</label>
                                 <select id="CreateCategoryList" class="form-control select2" multiple="multiple" style="width: 100%;">
                                     @if (Model?.Categories != null)
                                     {
@@ -465,36 +579,37 @@
                                 </select>
                             </div>
                             <div class="col-md-12 mb-3">
-                                <label class="form-label text-muted small fw-bold">@L("Description"):</label>
+                                <label class="custom-form-label">@L("Description")</label>
                                 <textarea name="Description" class="form-control" rows="3"></textarea>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label text-muted small fw-bold">@L("CoverImage"):</label>
-                        <div class="text-center">
-                            <img id="CreateCoverPreview" src="/uploads/books/default.png"
-                                 class="mb-2 rounded" style="width: 120px; height: 160px; object-fit: cover;">
-                            <input type="file" id="CreateCoverInput" class="form-control" accept="image/*">
+                    <div class="col-md-4 mb-3">
+                        <label class="custom-form-label">@L("CoverImage")</label>
+                        <div class="text-center p-3 border rounded d-flex flex-column align-items-center justify-content-center" style="background: var(--bg-color); min-height: 250px;">
+                            <img id="CreateCoverPreview" src="/uploads/books/default.png" class="mb-3 rounded shadow-sm" style="width: 100%; max-width: 140px; height: auto; aspect-ratio: 3/4; object-fit: contain; border: 1px solid var(--border-color); background: #fff;">
+                            <input type="file" id="CreateCoverInput" class="form-control" accept="image/*" style="font-size: 0.85rem; padding: 4px;">
                             <input type="hidden" name="CoverImage" id="CreateCoverImage">
                         </div>
                     </div>
                 </div>
-                <div class="d-flex gap-2 mt-3">
-                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel"):</button>
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Save"):</button>
+                <div class="d-flex justify-content-end gap-2 mt-2 pt-3 border-top">
+                    <button type="button" class="btn btn-light px-4 fw-semibold" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn px-4 fw-semibold text-white" style="background: var(--primary-color);">@L("Save")</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="BookEditModal" tabindex="-1">
+<div class="modal fade" id="BookEditModal" tabindex="-1" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content" style="border-radius: 15px; border: none;"></div>
+        <div class="modal-content"></div>
     </div>
 </div>
+
 @section scripts {
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/view-resources/Views/Books/Index.js" asp-append-version="true"></script>
 }

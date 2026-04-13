@@ -6,7 +6,7 @@ using Abp.Domain.Repositories;
 using InternProject.Library.Authors.Dto;
 using InternProject.Library.Categories.Dto;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
+using System.Linq.Dynamic.Core;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -52,6 +52,7 @@ namespace InternProject.Library.Categories
                     BookCount = books.Count()
                 };
 
+            // Lọc (Search)
             if (!string.IsNullOrWhiteSpace(input.Search))
             {
                 var keyword = input.Search.ToLower();
@@ -60,8 +61,11 @@ namespace InternProject.Library.Categories
 
             var totalCount = await query.CountAsync();
 
+            // Xử lý Sorting Động (Nếu Frontend không truyền gì thì mặc định xếp theo Name A-Z)
+            var sorting = string.IsNullOrWhiteSpace(input.Sorting) ? "Name Asc" : input.Sorting;
+
             var categories = await query
-                .OrderBy(x => x.Name) // Sắp xếp theo tên
+                .OrderBy(sorting) // <-- Dynamic LINQ thay cho việc fix cứng
                 .Skip(input.SkipCount)
                 .Take(input.MaxResultCount)
                 .ToListAsync();

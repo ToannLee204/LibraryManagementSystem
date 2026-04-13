@@ -7,70 +7,64 @@
     <input type="hidden" id="CurrentCategoryNames" value="@string.Join(",", Model.CategoryNames ?? new List<string>())" />
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0">@L("UpdateBook")</h4>
+        <h5 class="fw-bold m-0" style="color: var(--text-main);">@L("UpdateBook")</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"
                 style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
             <i class="fas fa-times text-muted"></i>
         </button>
     </div>
+
     <div class="row">
         <div class="col-md-8">
             <div class="row">
                 <div class="col-md-12 mb-3">
-                    <label class="form-label text-muted small fw-bold">@L("BookTitle"): <span class="text-danger">*</span></label>
+                    <label class="custom-form-label">@L("BookTitle") <span class="text-danger">*</span></label>
                     <input type="text" name="Title" value="@Model.Title" class="form-control" required>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label text-muted small fw-bold">@L("Author"): <span class="text-danger">*</span></label>
-                    <select name="AuthorId" id="EditAuthorId" class="form-select" required>
+                    <label class="custom-form-label">@L("Author") <span class="text-danger">*</span></label>
+                    <select name="AuthorId" id="EditAuthorId" class="form-control" required>
                         <option value="">-- Chọn tác giả --</option>
                     </select>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label class="form-label text-muted small fw-bold">@L("Publisher"): <span class="text-danger">*</span></label>
-                    <select name="PublisherId" id="EditPublisherId" class="form-select" required>
+                    <label class="custom-form-label">@L("Publisher") <span class="text-danger">*</span></label>
+                    <select name="PublisherId" id="EditPublisherId" class="form-control" required>
                         <option value="">-- Chọn NXB --</option>
                     </select>
                 </div>
-                <div class="col-md-4 mb-3">
-                    <label class="form-label text-muted small fw-bold">ISBN:</label>
+
+                <div class="col-md-6 mb-3">
+                    <label class="custom-form-label">ISBN</label>
                     <input type="text" name="ISBN" value="@Model.ISBN" class="form-control">
                 </div>
                 <div class="col-md-3 mb-3">
-                    <label class="form-label text-muted small fw-bold">@L("PublishYear")::</label>
+                    <label class="custom-form-label">@L("PublishYear")</label>
                     <input type="number" name="PublishYear" value="@Model.PublishYear" class="form-control">
                 </div>
-                <div class="col-md-5 mb-3">
-                    <div class="row gx-2">
-                        <div class="col-6">
-                            <label class="form-label text-muted small fw-bold">@L("CurrentQuantity")</label>
-                            <input type="number" id="CurrentQuantity" value="@Model.TotalBooks" class="form-control bg-light" readonly tabindex="-1">
-                            <input type="hidden" name="TotalBooks" id="FinalTotalBooks" value="@Model.TotalBooks">
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label text-primary small fw-bold">@L("AddMoreQuantity")</label>
-                            <input type="number" id="QuantityChange" class="form-control" placeholder="@L("QuantityExample")">
-                        </div>
-                    </div>
-                    <small class="text-success mt-1 fw-bold" id="QuantityPreview" style="display:none;"></small>
+                <div class="col-md-3 mb-3">
+                    <label class="custom-form-label">@L("Quantity") <span class="text-danger">*</span></label>
+                    <input type="number" name="TotalBooks" value="@Model.TotalBooks" class="form-control" min="0" required>
                 </div>
+
                 <div class="col-md-12 mb-3">
-                    <label class="form-label text-muted small fw-bold">@L("Category"):</label>
+                    <label class="custom-form-label">@L("Category")</label>
                     <select id="EditCategoryList" class="form-control select2" multiple="multiple" data-placeholder="@L("SearchCategoryPlaceholder")" style="width: 100%;">
                     </select>
                 </div>
                 <div class="col-md-12 mb-3">
-                    <label class="form-label text-muted small fw-bold">@L("Description")</label>
+                    <label class="custom-form-label">@L("Description")</label>
                     <textarea name="Description" class="form-control" rows="3">@Model.Description</textarea>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <label class="form-label text-muted small fw-bold">@L("CoverImage"):</label>
-            <div class="text-center">
+            <label class="custom-form-label">@L("CoverImage")</label>
+            <div class="text-center p-3 border rounded d-flex flex-column align-items-center justify-content-center" style="background: var(--bg-color); min-height: 250px;">
                 <img id="EditCoverPreview" src="@(Model.CoverImage ?? "/uploads/books/default.png")"
-                     class="mb-2 rounded" style="width: 120px; height: 160px; object-fit: cover;">
-                <input type="file" id="EditCoverInput" class="form-control" accept="image/*">
+                     class="mb-3 rounded shadow-sm"
+                     style="width: 100%; max-width: 140px; height: auto; aspect-ratio: 3/4; object-fit: contain; border: 1px solid var(--border-color); background: #fff;">
+                <input type="file" id="EditCoverInput" class="form-control mb-2" accept="image/*" style="font-size: 0.85rem; padding: 4px;">
                 <input type="hidden" id="EditCoverImage" value="@Model.CoverImage">
                 @if (!string.IsNullOrEmpty(Model.CoverImage))
                 {
@@ -81,9 +75,10 @@
             </div>
         </div>
     </div>
-    <div class="d-flex gap-2 mt-3">
-        <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel")</button>
-        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Update")</button>
+
+    <div class="d-flex justify-content-end gap-2 mt-2 pt-3 border-top">
+        <button type="button" class="btn btn-light px-4 fw-semibold" data-bs-dismiss="modal" style="border-radius: var(--radius-sm);">@L("Cancel")</button>
+        <button type="submit" class="btn px-4 fw-semibold text-white" style="background: var(--primary-color); border-radius: var(--radius-sm);">@L("Update")</button>
     </div>
 </form>
 <script src="~/view-resources/Views/Books/_EditModal.js" asp-append-version="true"></script>

@@ -358,5 +358,11 @@
 
 		<text name="Fines" value="Tiền phạt" />
 		<text name="PayFine" value="Thanh toán phạt" />
+
+		<text name="GoodMorning" value="Chào buổi sáng" />
+		<text name="GoodAfternoon" value="Chào buổi chiều" />
+		<text name="GoodEvening" value="Chào buổi tối" />
+
+		<text name="UpdateQuantity" value="Cập nhật số lượng" />
 	</texts>
 </localizationDictionary>

@@ -14,7 +14,15 @@
 
         _publisherService.update(input).done(function () {
             abp.notify.success(L('SuccessfullyUpdated'));
-            $('#PublisherEditModal').modal('hide');
+
+            // Fix tắt modal Bootstrap 5
+            var modalEl = document.getElementById('PublisherEditModal');
+            if (modalEl) {
+                var modalInstance = bootstrap.Modal.getInstance(modalEl);
+                if (modalInstance) modalInstance.hide();
+                else $('#PublisherEditModal').modal('hide');
+            }
+
             abp.event.trigger('app.publisherUpdated');
         });
     });

@@ -1,45 +1,62 @@
-﻿/* prevent the drop down icon going onto a new line for the top bar language link */
+﻿/* =========================================================
+   CÁC FIX LỖI CƠ BẢN (Giữ nguyên của bạn)
+   ========================================================= */
 .top-bar-language-nav-link {
-  min-width: 65px;
-}
-
-/* bootstrap model showing two scroll bars */
-html {
-  overflow: visible;
-}
-
-/* main sidebar not under model */
-.modal {
-  z-index: 1110;
-}
-
-.form-group.required .col-form-label:after {
-  color: #d00;
-  content: "*";
-  position: absolute;
-  margin-left: 3px;
-}
-
-.nav-user-menu .user-image {
-  width: 20px;
-  margin-right: 4px;
-  margin-top: -4px;
+    min-width: 65px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .famfamfam-flags {
-  display: inline-block;
+    display: inline-block;
 }
 
-.sidebar ul li p {
-  white-space: nowrap !important;
-  text-overflow: ellipsis;
-  transition: opacity 0.5s ease-in-out !important;
-  opacity: 1;
+html {
+    overflow: visible;
 }
 
-.sidebar-mini .main-sidebar .sidebar,
-.sidebar-mini .main-sidebar .sidebar:hover {
-  overflow-x: auto !important;
-  width: 250px;
-  transition: width 0.3s ease-in-out;
+.modal {
+    z-index: 1110;
 }
+
+.form-group.required .col-form-label:after {
+    color: #ef4444;
+    content: "*";
+    position: absolute;
+    margin-left: 3px;
+    font-weight: bold;
+}
+
+.nav-user-menu .user-image {
+    width: 20px;
+    margin-right: 4px;
+    margin-top: -4px;
+}
+
+
+.main-sidebar, .main-sidebar::before {
+    background-color: #111827 !important;
+}
+
+
+.brand-link {
+    background-color: #0f172a !important;
+}
+
+body .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
+body .nav-sidebar .nav-item.menu-open > .nav-link.active,
+body .nav-sidebar .nav-pills .nav-link.active {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+    background-color: #4f46e5 !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3) !important;
+}
+
+    body .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active p,
+    body .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active i {
+        color: #ffffff !important;
+    }
+
+

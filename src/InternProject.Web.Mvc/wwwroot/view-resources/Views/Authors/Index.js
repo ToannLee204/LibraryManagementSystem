@@ -20,13 +20,12 @@
         _authorService.getList({
             search: search,
             sorting: 'Name Desc',
-            skipCount: skipCount,      
+            skipCount: skipCount,
             maxResultCount: _pageSize
         }).done(function (result) {
             _allAuthors = result.items || result;
             _totalCount = result.totalCount || 0;
             renderTable();
-            console.log(_allAuthors)
         });
     }
 
@@ -36,8 +35,11 @@
         if (_allAuthors.length === 0) {
             _$body.append(`
                 <tr>
-                    <td colspan="4" class="text-center py-4 text-muted">
-                        ${l('NoAuthors')}
+                    <td colspan="4" class="text-center py-5">
+                        <div class="text-muted d-flex flex-column align-items-center">
+                            <i class="fas fa-inbox fa-3x mb-3" style="color: var(--border-color);"></i>
+                            <span>${l('NoAuthors')}</span>
+                        </div>
                     </td>
                 </tr>`);
             $('#PaginationInfo').hide();
@@ -47,44 +49,48 @@
         var canEdit = abp.auth.isGranted('Pages.Authors.Edit');
         var canDelete = abp.auth.isGranted('Pages.Authors.Delete');
 
-        _allAuthors.forEach(function (author, index) {
-
-
+        _allAuthors.forEach(function (author) {
             var actionButtons = '';
 
             if (canEdit) {
                 actionButtons += `
-        <button class="action-btn edit-author border-0 bg-transparent"
-            data-id="${author.id}" title="${l('Edit')}">
-            <i class="fas fa-pencil-alt"></i>
-        </button>`;
+                    <button class="action-btn edit-author" data-id="${author.id}" title="${l('Edit')}">
+                        <i class="fas fa-pen"></i>${l('Edit')}
+                    </button>`;
             }
 
             if (canDelete) {
                 actionButtons += `
-        <button class="action-btn delete-author border-0 bg-transparent"
-            data-id="${author.id}" data-name="${author.name}" title="${l('Delete')}">
-            <i class="fas fa-trash"></i>
-        </button>`;
+                    <button class="action-btn delete-author" data-id="${author.id}" data-name="${author.name}" title="${l('Delete')}">
+                        <i class="fas fa-trash-alt"></i>${l('Delete')}
+                    </button>`;
             }
+
             _$body.append(`
                 <tr>
                     <td>
-                        <div class="d-flex align-items-center gap-3">
+                        <div class="author-info-wrapper">
                             <div class="author-icon">
                                 <i class="fas ${icons}"></i>
                             </div>
-                            <span class="author-name">${author.name}</span>
+                            <div>
+                                <span class="author-name">${author.name}</span>
+                            </div>
                         </div>
                     </td>
-                    <td class="author-desc">${author.description || `<span class="text-muted fst-italic">${l('NoBiography')}</span>`}</td>
+                    <td>
+                        <div class="author-desc">
+                            ${author.description || `<span class="text-muted fst-italic">${l('NoBiography')}</span>`}
+                        </div>
+                    </td>
                     <td>
                         <span class="book-count-badge">
+                            <i class="fas fa-book fa-sm"></i> 
                             ${(author.bookCount || 0).toLocaleString()} ${l('Books')}
                         </span>
                     </td>
                     <td>
-                        <div class="d-flex align-items-center gap-1">
+                        <div class="action-group">
                             ${actionButtons}
                         </div>
                     </td>
@@ -103,22 +109,25 @@
         $('#PaginationText').text(abp.utils.formatString(l('ShowingAuthors'), start + 1, end, _totalCount));
 
         var $btns = $('#PaginationButtons').empty();
-        $btns.append(`<button class="page-btn" id="PrevPage"><i class="fas fa-chevron-left"></i></button>`);
+
+        $btns.append(`<button class="page-btn" id="PrevPage" ${_currentPage === 1 ? 'disabled style="opacity:0.5;cursor:not-allowed"' : ''}><i class="fas fa-chevron-left"></i></button>`);
+
         for (var i = 1; i <= totalPages; i++) {
             $btns.append(`<button class="page-btn ${i === _currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`);
         }
-        $btns.append(`<button class="page-btn" id="NextPage"><i class="fas fa-chevron-right"></i></button>`);
+
+        $btns.append(`<button class="page-btn" id="NextPage" ${(_currentPage === totalPages || totalPages === 0) ? 'disabled style="opacity:0.5;cursor:not-allowed"' : ''}><i class="fas fa-chevron-right"></i></button>`);
     }
 
     // Phân trang
-    $(document).on('click', '#PrevPage', function () {
+    $(document).on('click', '#PrevPage:not([disabled])', function () {
         if (_currentPage > 1) {
             _currentPage--;
             loadAuthors($('#SearchInput').val());
         }
     });
 
-    $(document).on('click', '#NextPage', function () {
+    $(document).on('click', '#NextPage:not([disabled])', function () {
         var totalPages = Math.ceil(_totalCount / _pageSize);
         if (_currentPage < totalPages) {
             _currentPage++;
@@ -127,8 +136,10 @@
     });
 
     $(document).on('click', '.page-btn[data-page]', function () {
-        _currentPage = parseInt($(this).data('page'));
-        loadAuthors($('#SearchInput').val());
+        if (!$(this).hasClass('active')) {
+            _currentPage = parseInt($(this).data('page'));
+            loadAuthors($('#SearchInput').val());
+        }
     });
 
     // Mở modal tạo mới
@@ -190,9 +201,9 @@
         var value = $(this).val();
 
         searchTimeout = setTimeout(function () {
-            _currentPage = 1; 
+            _currentPage = 1;
             loadAuthors(value);
-        }, 300);
+        }, 400);
     });
 
     abp.event.on('app.authorUpdated', function () {

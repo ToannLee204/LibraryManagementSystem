@@ -4,105 +4,216 @@
     ViewBag.CurrentPageName = "Fines";
 }
 
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/view-resources/Views/Fines/Index.js" asp-append-version="true"></script>
+}
+
 <style>
+    /* =========================================================
+           MODERN UI OVERRIDES (Đồng bộ với Users/Roles)
+           ========================================================= */
+    :root {
+        --primary-color: #4f46e5;
+        --surface-color: #ffffff;
+        --bg-color: #f8fafc;
+        --border-color: #e2e8f0;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+    }
+
     .fine-page {
-        padding: 32px;
-        background: #f4f6f9;
-        min-height: 100vh;
-    }
-
-    .table-card {
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
         padding: 24px;
+        background: #f4f6f9;
+        min-height: calc(100vh - 60px);
     }
 
-    /* Badge trạng thái phạt */
+    .content-header h4 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    /* Thanh Toolbar Hiện đại */
+    .toolbar-section {
+        background: var(--surface-color);
+        padding: 16px 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 16px;
+        border: 1px solid var(--border-color);
+    }
+
+    .form-select-modern {
+        padding: 8px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 0.9rem;
+        background-color: var(--bg-color);
+        width: 200px;
+        outline: none;
+    }
+
+        .form-select-modern:focus {
+            border-color: var(--primary-color);
+            background-color: var(--surface-color);
+        }
+
+    .btn-modern {
+        background: var(--primary-color);
+        color: white;
+        border-radius: 6px;
+        padding: 8px 16px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-modern:hover {
+            background: #4338ca;
+            color: white;
+        }
+
+    /* Bảng vuông vức, gọn gàng */
+    .card-modern {
+        border-radius: 0 !important;
+        border: 1px solid var(--border-color);
+        box-shadow: none;
+        overflow: hidden;
+        background: white;
+    }
+
+        .card-modern .card-body {
+            padding: 0;
+        }
+
+    table.dataTable {
+        margin: 0 !important;
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        table.dataTable thead th {
+            background-color: var(--bg-color);
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 12px 16px;
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+        }
+
+        table.dataTable tbody td {
+            padding: 10px 16px;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+        }
+
+    /* Badge Trạng thái */
+    .badge-modern {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
     .badge-unpaid {
         background: #fee2e2;
-        color: #dc2626;
-        border-radius: 6px;
-        padding: 6px 12px;
-        font-weight: 600;
-        font-size: 0.85rem;
+        color: #ef4444;
+        border: 1px solid #fecaca;
     }
 
     .badge-paid {
         background: #dcfce7;
-        color: #16a34a;
-        border-radius: 6px;
+        color: #10b981;
+        border: 1px solid #bbf7d0;
+    }
+
+    /* Nút Thu Tiền Action */
+    .btn-action-sm {
         padding: 6px 12px;
-        font-weight: 600;
+        border-radius: 4px;
         font-size: 0.85rem;
-    }
-
-    /* Nút thu tiền */
-    .btn-pay {
-        background: #2563eb;
-        color: white;
-        border-radius: 8px;
-        padding: 6px 16px;
-        font-weight: 600;
-        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         border: none;
-        transition: 0.2s;
+        cursor: pointer;
+        white-space: nowrap;
     }
 
-        .btn-pay:hover {
-            background: #1d4ed8;
-            color: white;
+    .btn-pay-sm {
+        background-color: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #bfdbfe;
+    }
+
+        .btn-pay-sm:hover {
+            background-color: #dbeafe;
+            color: #1d4ed8;
         }
 
-        .btn-pay:disabled {
-            background: #9ca3af;
-            cursor: not-allowed;
-        }
+    .btn-disabled-sm {
+        background-color: #f1f5f9;
+        color: #94a3b8;
+        border: 1px solid #e2e8f0;
+        cursor: not-allowed;
+    }
 </style>
 
 <div class="fine-page">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="fw-bold mb-1" style="color: #1a1a2e;font-weight: 700">@L("FineManagement")</h4>
-            <p class="text-muted m-0">@L("FineManagementDescription")</p>
-        </div>
+    <div class="content-header px-0 pt-0 pb-3">
+        <h4 class="fw-bold mb-1"><i class="fas fa-money-bill-wave text-primary me-2"></i> @L("FineManagement")</h4>
+        <p class="text-muted m-0" style="font-size: 0.9rem;">@L("FineManagementDescription")</p>
     </div>
 
-    <div class="d-flex gap-3 mb-4">
-        <select id="StatusFilter" class="form-select" style="width: 200px; border-radius: 10px;">
+    <div class="toolbar-section">
+        <select id="StatusFilter" class="form-select-modern">
             <option value="">@L("AllStatuses")</option>
             <option value="Unpaid" selected>@L("UnpaidStatus")</option>
             <option value="Paid">@L("PaidStatus")</option>
         </select>
-        <button class="btn btn-primary px-4" id="BtnFilter" style="border-radius: 10px;">
-            <i class="fas fa-filter me-2"></i> @L("Filter")
+        <button class="btn-modern" id="BtnFilter">
+            <i class="fas fa-filter"></i> @L("Filter")
         </button>
     </div>
 
-    <div class="table-card">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr class="text-muted text-uppercase" style="font-size: 0.8rem;">
-                    <th>@L("TicketDetailId")</th>
-                    <th>@L("BookTitle")</th>
-                    <th>@L("CardNumber")</th>
-                    <th>@L("FineReason")</th>
-                    <th class="text-end">@L("AmountVND")</th>
-                    <th class="text-center">@L("CreatedDate")</th>
-                    <th class="text-center">@L("Status")</th>
-                    <th class="text-center">@L("PaidDate")</th>
-                    <th class="text-center">@L("Actions")</th>
-                </tr>
-            </thead>
-            <tbody id="FineTableBody">
-                <tr>
-                    <td colspan="8" class="text-center text-muted py-4">@L("LoadingData")</td>
-                </tr>
-            </tbody>
-        </table>
+    <div class="card-modern">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table dataTable table-hover">
+                    <thead>
+                        <tr>
+                            <th>@L("TicketDetailId")</th>
+                            <th>@L("BookTitle")</th>
+                            <th>@L("CardNumber")</th>
+                            <th>@L("FineReason")</th>
+                            <th class="text-end">@L("AmountVND")</th>
+                            <th class="text-center">@L("CreatedDate")</th>
+                            <th class="text-center">@L("Status")</th>
+                            <th class="text-center">@L("PaidDate")</th>
+                            <th style="width: 1%; white-space: nowrap; text-align: center;">@L("Actions")</th>
+                        </tr>
+                    </thead>
+                    <tbody id="FineTableBody">
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">
+                                <i class="fas fa-spinner fa-spin me-2"></i> @L("LoadingData")
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
-
-@section scripts {
-    <script src="~/view-resources/Views/Fines/Index.js" asp-append-version="true"></script>
-}

@@ -1,4 +1,8 @@
 ﻿(function ($) {
+    abp.message.info = (message, title) => Swal.fire({ title: title || 'Thông báo', text: message, icon: 'info' });
+    abp.message.success = (message, title) => Swal.fire({ title: title || 'Thành công', text: message, icon: 'success' });
+    abp.message.warn = (message, title) => Swal.fire({ title: title || 'Cảnh báo', text: message, icon: 'warning' });
+    abp.message.error = (message, title) => Swal.fire({ title: title || 'Lỗi!', text: message, icon: 'error', confirmButtonColor: '#ef4444' });
     var L = abp.localization.getSource('InternProject');
     var _bookService = abp.services.app.book;
     var _authorService = abp.services.app.author;
@@ -83,14 +87,31 @@
 
     // Gỡ ảnh bìa 
     $('#BtnRemoveCover').on('click', function () {
-        abp.message.confirm(L('ConfirmRemoveCover'), L('Confirm'), function (isConfirmed) {
-            if (isConfirmed) {
+        Swal.fire({
+            title: L('ConfirmRemoveCover') || 'Bạn có chắc muốn gỡ ảnh bìa này?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Đồng ý gỡ',
+            cancelButtonText: L('Cancel') || 'Hủy',
+            customClass: {
+                confirmButton: 'px-4 py-2 rounded shadow-sm border-0',
+                cancelButton: 'px-4 py-2 rounded border-0'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
                 var id = parseInt($('input[name=Id]').val());
+                Swal.showLoading(); // Hiện loading mượt mà
+
                 _bookService.removeCover(id).done(function () {
+                    Swal.close();
                     $('#EditCoverPreview').attr('src', '/uploads/books/default.png');
                     $('#EditCoverImage').val('');
                     $('#BtnRemoveCover').hide();
-                    abp.notify.success(L('CoverRemoved'));
+                    abp.notify.success(L('CoverRemoved') || 'Đã gỡ ảnh bìa!');
+                }).fail(function () {
+                    Swal.close();
                 });
             }
         });
@@ -166,23 +187,23 @@
         }
     });
 
-    $('#QuantityChange').on('input', function () {
-        var current = parseInt($('#CurrentQuantity').val()) || 0;
-        var change = parseInt($(this).val()) || 0;
-        var finalQty = Math.max(0, current + change);
+    //$('#QuantityChange').on('input', function () {
+    //    var current = parseInt($('#CurrentQuantity').val()) || 0;
+    //    var change = parseInt($(this).val()) || 0;
+    //    var finalQty = Math.max(0, current + change);
 
-        $('#FinalTotalBooks').val(finalQty);
+    //    $('#FinalTotalBooks').val(finalQty);
 
-        if (change !== 0) {
-            $('#QuantityPreview')
-                .text(L('TotalAfterUpdate') + ' ' + finalQty)
-                .removeClass('text-danger text-success')
-                .addClass(change > 0 ? 'text-success' : 'text-danger')
-                .show();
-        } else {
-            $('#QuantityPreview').hide();
-        }
-    });
+    //    if (change !== 0) {
+    //        $('#QuantityPreview')
+    //            .text(L('TotalAfterUpdate') + ' ' + finalQty)
+    //            .removeClass('text-danger text-success')
+    //            .addClass(change > 0 ? 'text-success' : 'text-danger')
+    //            .show();
+    //    } else {
+    //        $('#QuantityPreview').hide();
+    //    }
+    //});
 
     loadDropdowns();
 })(jQuery);

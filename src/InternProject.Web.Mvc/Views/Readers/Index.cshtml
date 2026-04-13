@@ -4,39 +4,384 @@
     ViewBag.CurrentPageName = "Readers";
 }
 
-<style>
-    .reader-page { padding: 32px; background: #f4f6f9; min-height: 100vh; }
-    .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
-    .page-header h2 { font-size: 1.6rem; font-weight: 700; margin: 0; color: #1a1a2e; }
-    .page-header p { color: #6b7280; font-size: 0.9rem; margin: 4px 0 0; }
-    .btn-add { background: #2563eb; color: white; border: none; border-radius: 10px; padding: 10px 20px; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 8px; }
-    .btn-add:hover { background: #1d4ed8; color: white; }
-    .search-bar { margin-bottom: 16px; }
-    .search-bar .input-group input { border-radius: 10px 0 0 10px; border: 1.5px solid #e5e7eb; padding: 10px 16px; font-size: 0.9rem; }
-    .search-bar .input-group input:focus { border-color: #2563eb; box-shadow: none; }
-    .search-bar .input-group button { border-radius: 0 10px 10px 0; background: #2563eb; border: none; padding: 0 18px; }
-    .search-bar .input-group button:hover { background: #1d4ed8; }
-    .table-card { background: white; border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); overflow: hidden; }
-    .table-card table { margin: 0; }
-    .table-card thead th { background: #f8fafc; color: #6b7280; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 14px 20px; border-bottom: 1.5px solid #f1f5f9; }
-    .table-card tbody td { padding: 16px 20px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: #374151; font-size: 0.9rem; }
-    .table-card tbody tr:last-child td { border-bottom: none; }
-    .table-card tbody tr:hover { background: #f8fafc; }
-    .reader-icon { width: 40px; height: 40px; background: #eff6ff; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #2563eb; font-size: 1rem; flex-shrink: 0; }
-    .reader-name { font-weight: 600; color: #1a1a2e; }
-    .badge-active { background: #dcfce7; color: #16a34a; border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600; }
-    .badge-inactive { background: #fee2e2; color: #dc2626; border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600; }
-    .badge-expiring { background: #fef9c3; color: #ca8a04; border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600; }
-    .action-btn { background: none; border: none; color: #9ca3af; padding: 6px 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
-    .action-btn:hover { background: #f1f5f9; color: #374151; }
-    .pagination-info { padding: 14px 20px; color: #6b7280; font-size: 0.85rem; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
-    .page-btn { background: none; border: 1px solid #e5e7eb; border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #374151; font-size: 0.85rem; }
-    .page-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
-    .page-btn:hover:not(.active) { background: #f1f5f9; }
-</style>
+@section styles {
+    <style>
+        /* =========================================================
+                   CSS Variables - Chuẩn Modern SaaS
+                   ========================================================= */
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #e0e7ff;
+            --bg-color: #f8fafc;
+            --surface-color: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --danger-color: #ef4444;
+            --radius-lg: 0px; /* BỎ BO GÓC BẢNG */
+            --radius-md: 12px;
+            --radius-sm: 6px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --transition: all 0.2s ease-in-out;
+        }
+
+        .reader-page {
+            padding: 32px;
+            background: var(--bg-color);
+            min-height: calc(100vh - 60px);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        /* Header - Font to, in đậm, không icon */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+            .page-header h2 {
+                font-size: 1.8rem;
+                font-weight: 800;
+                margin: 0;
+                color: #1e293b;
+                letter-spacing: -0.02em;
+            }
+
+            .page-header p {
+                color: var(--text-muted);
+                font-size: 0.95rem;
+                margin: 6px 0 0 0;
+            }
+
+        /* Nút thêm mới */
+        .btn-add {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 10px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+            .btn-add:hover {
+                background: var(--primary-hover);
+                color: white;
+            }
+
+        /* Toolbar (Search & Filter) */
+        .toolbar-section {
+            background: var(--surface-color);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+
+            .search-wrapper i {
+                position: absolute;
+                left: 16px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--text-muted);
+                font-size: 1rem;
+            }
+
+            .search-wrapper input {
+                width: 100%;
+                background: var(--bg-color);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-sm);
+                padding: 10px 16px 10px 44px;
+                font-size: 0.95rem;
+                color: var(--text-main);
+                transition: var(--transition);
+            }
+
+                .search-wrapper input:focus {
+                    outline: none;
+                    border-color: var(--primary-color);
+                    background: var(--surface-color);
+                }
+
+        .filter-select {
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background-color: var(--surface-color);
+            transition: var(--transition);
+            width: 180px;
+        }
+
+            .filter-select:focus {
+                outline: none;
+                border-color: var(--primary-color);
+            }
+
+        /* =========================================
+                   BẢNG DỮ LIỆU CÓ THANH CUỘN & THU GỌN CỘT
+                   ========================================= */
+        .table-card {
+            background: var(--surface-color);
+            border-radius: var(--radius-lg) !important;
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .table-card table {
+            margin: 0 0 16px 0 !important; /* Đệm đáy bảng */
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+        }
+
+        .table-card thead {
+            background-color: var(--bg-color);
+        }
+
+            .table-card thead th {
+                color: var(--text-muted);
+                font-size: 0.8rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                padding: 14px 16px;
+                border-bottom: 2px solid var(--border-color);
+                white-space: nowrap;
+            }
+
+        .table-card tbody td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            word-wrap: break-word;
+        }
+
+        /* Hover bôi màu toàn dòng */
+        .table-card tbody tr:hover td {
+            background-color: #f8fafc !important;
+        }
+
+        /* Reader Specific Info */
+        .reader-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--primary-light);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .reader-name {
+            font-weight: 600;
+            color: var(--text-main);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* FIX BADGE TRẠNG THÁI VUÔNG VỨC */
+        .badge-active {
+            background: #dcfce7;
+            color: #16a34a;
+            border-radius: 4px !important;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-inactive {
+            background: #fee2e2;
+            color: #dc2626;
+            border-radius: 4px !important;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-expiring {
+            background: #fef9c3;
+            color: #ca8a04;
+            border-radius: 4px !important;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* NÚT THAO TÁC ĐA NGÔN NGỮ (NẰM NGANG) */
+        .action-group {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-action-sm {
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .btn-qty-sm {
+            background-color: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+            .btn-qty-sm:hover {
+                background-color: #dcfce7;
+                color: #15803d;
+            }
+
+        .btn-edit-sm {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+            .btn-edit-sm:hover {
+                background-color: #e2e8f0;
+                color: #0f172a;
+            }
+
+        .btn-delete-sm {
+            background-color: #fef2f2;
+            color: #ef4444;
+            border: 1px solid #fecaca;
+        }
+
+            .btn-delete-sm:hover {
+                background-color: #fee2e2;
+                color: #dc2626;
+            }
+
+        .btn-warning-sm {
+            background-color: #fffbeb;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+            .btn-warning-sm:hover {
+                background-color: #fef3c7;
+                color: #b45309;
+            }
+
+        /* Pagination */
+        .pagination-info {
+            padding: 12px 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            background: var(--surface-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .page-btn {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            min-width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+            .page-btn.active {
+                background: var(--primary-color);
+                color: white;
+                border-color: var(--primary-color);
+            }
+
+            .page-btn:hover:not(.active) {
+                background: var(--bg-color);
+                border-color: #cbd5e1;
+            }
+
+        /* Modal Form Styling */
+        .modal-content {
+            border-radius: var(--radius-sm);
+            border: none;
+            box-shadow: 0 20px 40px -10px rgb(0 0 0 / 0.2);
+        }
+
+        .custom-form-label {
+            color: #64748b;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            display: block;
+        }
+
+        .form-control, .form-select {
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            font-size: 0.9rem;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+            }
+    </style>
+}
 
 <div class="reader-page">
-    <!-- Header -->
     <div class="page-header">
         <div>
             <h2>@L("ReaderManagement")</h2>
@@ -47,75 +392,69 @@
         </button>
     </div>
 
-    <!-- Thanh tìm kiếm -->
-    <div class="search-bar">
-        <div class="d-flex align-items-center gap-3">
-            <div class="input-group mr-2" style="max-width: 400px;">
-                <input type="text" id="SearchInput" class="form-control" placeholder="@L("SearchByReaderInfo")">
-                <button class="btn" id="SearchButton">
-                    <i class="fas fa-search text-white"></i>
-                </button>
-            </div>
-            <select id="StatusFilter" class="form-control" style="width: 180px; border-radius: 10px;">
-                <option value="">@L("All")</option>
-                <option value="active">@L("Active")</option>
-                <option value="expired">@L("Expired")</option>
-                <option value="locked">@L("Locked")</option>
-            </select>
+    <div class="toolbar-section">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="SearchInput" placeholder="@L("SearchByReaderInfo")">
         </div>
+        <select id="StatusFilter" class="filter-select">
+            <option value="">@L("All")</option>
+            <option value="active">@L("Active")</option>
+            <option value="expired">@L("Expired")</option>
+            <option value="locked">@L("Locked")</option>
+        </select>
     </div>
 
-    <!-- Bảng danh sách -->
     <div class="table-card">
-        <table class="table table-borderless">
-            <thead>
-                <tr >
-                    <th class="pl-4">@L("Reader")</th>
-                    <th>@L("CardNumber")</th>
-                    <th>@L("PhoneNumber")</th>
-                    <th>@L("CardExpiry")</th>
-                    <th>@L("Status")</th>
-                    <th style="width: 140px;" class="text-center">@L("Actions")</th>
-                </tr>
-            </thead>
-            <tbody id="ReaderTableBody">
-                <tr>
-                    <td colspan="6" class="text-center py-4 text-muted">
-                        <i class="fas fa-spinner fa-spin"></i> Đang tải...
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-borderless table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">@L("Reader")</th>
+                        <th style="width: 15%;">@L("CardNumber")</th>
+                        <th style="width: 13%;">@L("PhoneNumber")</th>
+                        <th style="width: 12%;">@L("CardExpiry")</th>
+                        <th style="width: 13%;">@L("Status")</th>
+                        <th class="text-center" style="width: 22%;">@L("Actions")</th>
+                    </tr>
+                </thead>
+                <tbody id="ReaderTableBody">
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fas fa-circle-notch fa-spin fa-2x mb-3 text-primary" style="opacity: 0.5;"></i>
+                            <div class="fw-medium">@L("Loading")</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
         <div class="pagination-info" id="PaginationInfo" style="display:none;">
             <span id="PaginationText"></span>
-            <div class="d-flex gap-1" id="PaginationButtons"></div>
+            <div class="d-flex gap-2" id="PaginationButtons"></div>
         </div>
     </div>
 </div>
 
-<!-- Modal Tạo mới -->
-<div class="modal fade" id="ReaderCreateModal" tabindex="-1">
+<div class="modal fade" id="ReaderCreateModal" tabindex="-1" aria-hidden="true" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content" style="border-radius: 15px; border: none;">
+        <div class="modal-content">
             <form id="ReaderCreateForm" class="p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4 class="fw-bold m-0">@L("AddReader")</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            style="background: none !important; border: none !important; padding: 0 !important; font-size: 24px !important; outline: none !important; box-shadow: none !important;">
-                        <i class="fas fa-times text-muted"></i>
-                    </button>
+                    <h5 class="fw-bold m-0" style="color: var(--text-main);">@L("AddReader")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="background: none; border: none; padding: 0; font-size: 24px; outline: none;"><i class="fas fa-times text-muted"></i></button>
                 </div>
+
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">@L("FullName"): <span class="text-danger">*</span></label>
+                        <label class="custom-form-label">@L("FullName") <span class="text-danger">*</span></label>
                         <input type="text" name="FullName" class="form-control" required>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">@L("DateOfBirth"): <span class="text-danger">*</span></label>
+                        <label class="custom-form-label">@L("DateOfBirth") <span class="text-danger">*</span></label>
                         <input type="date" name="DateOfBirth" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">@L("Gender"): <span class="text-danger">*</span></label>
+                        <label class="custom-form-label">@L("Gender") <span class="text-danger">*</span></label>
                         <select name="Gender" class="form-control">
                             <option value="Nam">@L("Male")</option>
                             <option value="Nữ">@L("Female")</option>
@@ -123,58 +462,59 @@
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">@L("PhoneNumber"): <span class="text-danger">*</span></label>
+                        <label class="custom-form-label">@L("PhoneNumber") <span class="text-danger">*</span></label>
                         <input type="text" name="PhoneNumber" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">Email:<span class="text-danger">*</span></label>
+                        <label class="custom-form-label">Email <span class="text-danger">*</span></label>
                         <input type="email" name="Email" class="form-control">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label text-muted small fw-bold">@L("IdCard"):<span class="text-danger">*</span></label>
+                        <label class="custom-form-label">@L("IdCard") <span class="text-danger">*</span></label>
                         <input type="text" name="IdCard" class="form-control">
                     </div>
                     <div class="col-md-12 mb-3">
-                        <label class="form-label text-muted small fw-bold">@L("Address"):</label>
+                        <label class="custom-form-label">@L("Address")</label>
                         <input type="text" name="Address" class="form-control">
                     </div>
-                    @* <div class="col-md-4 mb-3">
-                        <label class="form-label text-muted small fw-bold">Số thẻ</label>
-                        <input type="text" name="CardNumber" class="form-control" required>
-                    </div> *@
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label text-muted small fw-bold">@L("CardIssuedDate"):<span class="text-danger">*</span></label>
-                        <input type="date" name="CardIssuedDate" class="form-control"
-                               value="@DateTime.Now.ToString("yyyy-MM-dd")">
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label text-muted small fw-bold">@L("CardExpiryDate"): <span class="text-danger">*</span></label>
-                        <input type="date" name="CardExpiryDate" class="form-control">
+                    <div class="col-md-12">
+                        <div class="p-3 border rounded" style="background: var(--bg-color);">
+                            <div class="row">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <label class="custom-form-label">@L("CardIssuedDate") <span class="text-danger">*</span></label>
+                                    <input type="date" name="CardIssuedDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="custom-form-label">@L("CardExpiryDate") <span class="text-danger">*</span></label>
+                                    <input type="date" name="CardExpiryDate" class="form-control">
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="d-flex gap-2 mt-3">
-                    <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel"):</button>
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("Save"):</button>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <button type="button" class="btn btn-light px-4 fw-semibold" data-bs-dismiss="modal">@L("Cancel")</button>
+                    <button type="submit" class="btn px-4 fw-semibold text-white" style="background: var(--primary-color);">@L("Save")</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Modal Edit thông tin -->
-<div class="modal fade" id="ReaderEditModal" tabindex="-1">
+<div class="modal fade" id="ReaderEditModal" tabindex="-1" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content" style="border-radius: 15px; border: none;"></div>
+        <div class="modal-content"></div>
     </div>
 </div>
 
-<!-- Modal Gia hạn thẻ -->
-<div class="modal fade" id="ReaderRenewModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="border-radius: 15px; border: none;"></div>
+<div class="modal fade" id="ReaderRenewModal" tabindex="-1" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+        <div class="modal-content"></div>
     </div>
 </div>
 
 @section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/view-resources/Views/Readers/Index.js" asp-append-version="true"></script>
 }

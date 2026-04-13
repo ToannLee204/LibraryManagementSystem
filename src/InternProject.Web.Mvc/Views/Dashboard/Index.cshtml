@@ -4,167 +4,315 @@
 }
 
 <style>
+    /* CSS Variables for Modern Theme */
+    :root {
+        --primary-color: #4f46e5;
+        --primary-light: #e0e7ff;
+        --bg-color: #f8fafc;
+        --surface-color: #ffffff;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+        --radius-xl: 20px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+        --shadow-hover: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
     .dashboard {
         padding: 32px;
-        background: #f4f6f9;
+        background: var(--bg-color);
         min-height: 100vh;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
+    /* Greeting Header */
+    .dashboard-header {
+        margin-bottom: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+
+    .greeting-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0;
+        letter-spacing: -0.025em;
+    }
+
+    .greeting-sub {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        margin: 6px 0 0;
+        font-weight: 500;
+    }
+
+    /* Stat Cards */
     .stat-card {
-        background: white;
-        border-radius: 16px;
+        background: var(--surface-color);
+        border-radius: var(--radius-lg);
         padding: 24px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        box-shadow: var(--shadow-sm);
         display: flex;
         align-items: center;
-        gap: 16px;
+        gap: 18px;
+        transition: var(--transition);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        position: relative;
+        overflow: hidden;
     }
 
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-light);
+        }
+
+        /* Gradient Shine Effect on Hover */
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            transform: translateX(-100%);
+            transition: var(--transition);
+            pointer-events: none;
+        }
+
+        .stat-card:hover::after {
+            transform: translateX(100%);
+        }
+
     .stat-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 14px;
+        width: 60px;
+        height: 60px;
+        border-radius: var(--radius-md);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.5rem;
+        font-size: 1.6rem;
         flex-shrink: 0;
+        box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);
     }
 
         .stat-icon.blue {
-            background: #dbeafe;
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
             color: #2563eb;
         }
 
         .stat-icon.green {
-            background: #dcfce7;
-            color: #16a34a;
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #059669;
         }
 
         .stat-icon.yellow {
-            background: #fef9c3;
-            color: #ca8a04;
+            background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%);
+            color: #d97706;
         }
 
         .stat-icon.red {
-            background: #fee2e2;
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
             color: #dc2626;
         }
 
     .stat-value {
-        font-size: 1.8rem;
-        font-weight: 700;
-        color: #1a1a2e;
-        line-height: 1;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1.1;
+        letter-spacing: -0.05em;
     }
 
     .stat-label {
-        color: #6b7280;
+        color: var(--text-muted);
         font-size: 0.85rem;
-        margin-top: 4px;
+        font-weight: 600;
+        margin-top: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
     }
 
+    /* Section Cards */
     .section-card {
-        background: white;
-        border-radius: 16px;
+        background: var(--surface-color);
+        border-radius: var(--radius-lg);
         padding: 24px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        box-shadow: var(--shadow-sm);
         height: 100%;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        display: flex;
+        flex-direction: column;
     }
 
     .section-title {
-        font-size: 1rem;
+        font-size: 1.1rem;
         font-weight: 700;
-        color: #1a1a2e;
-        margin-bottom: 16px;
-    }
-
-    .activity-item {
+        color: var(--text-main);
+        margin-bottom: 20px;
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 10px 0;
-        border-bottom: 1px solid #f1f5f9;
+        gap: 8px;
     }
+
+    /* Scrollable Lists (Custom Scrollbar) */
+    .scrollable-list {
+        flex-grow: 1;
+        max-height: 320px;
+        overflow-y: auto;
+        padding-right: 8px;
+    }
+
+        .scrollable-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scrollable-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .scrollable-list::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+
+            .scrollable-list::-webkit-scrollbar-thumb:hover {
+                background-color: #94a3b8;
+            }
+
+    /* List Items */
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px dashed var(--border-color);
+        transition: background 0.2s;
+        border-radius: 8px;
+    }
+
+        .activity-item:hover {
+            background: #f8fafc;
+            padding-left: 8px;
+            padding-right: 8px;
+            margin: 0 -8px;
+        }
 
         .activity-item:last-child {
             border-bottom: none;
         }
 
     .activity-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        background: #eff6ff;
-        color: #2563eb;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        color: var(--primary-color);
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
+        font-size: 0.9rem;
     }
 
     .activity-time {
-        color: #9ca3af;
-        font-size: 0.78rem;
+        color: #94a3b8;
+        font-size: 0.8rem;
+        font-weight: 500;
+        margin-top: 2px;
     }
 
+    /* Badges */
     .badge-overdue {
         background: #fee2e2;
         color: #dc2626;
         border-radius: 20px;
-        padding: 3px 10px;
-        font-size: 0.78rem;
-        font-weight: 600;
+        padding: 4px 12px;
+        font-size: 0.75rem;
+        font-weight: 700;
     }
 
     .badge-expiring {
         background: #fef9c3;
         color: #ca8a04;
         border-radius: 20px;
-        padding: 3px 10px;
-        font-size: 0.78rem;
-        font-weight: 600;
+        padding: 4px 12px;
+        font-size: 0.75rem;
+        font-weight: 700;
     }
 
     .badge-low {
         background: #ffe4e6;
         color: #e11d48;
         border-radius: 20px;
-        padding: 3px 10px;
-        font-size: 0.78rem;
-        font-weight: 600;
+        padding: 4px 12px;
+        font-size: 0.75rem;
+        font-weight: 700;
     }
 
+    /* Book Covers */
     .book-cover-sm {
-        width: 32px;
-        height: 44px;
+        width: 36px;
+        height: 50px;
         object-fit: cover;
-        border-radius: 4px;
+        border-radius: 6px;
+        box-shadow: var(--shadow-sm);
     }
 
     .book-cover-placeholder-sm {
-        width: 32px;
-        height: 44px;
-        background: #eff6ff;
-        border-radius: 4px;
+        width: 36px;
+        height: 50px;
+        background: var(--primary-light);
+        border-radius: 6px;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #2563eb;
-        font-size: 0.8rem;
+        color: var(--primary-color);
+        font-size: 0.9rem;
     }
+
+    /* General List Item Layout */
+    .list-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.2s;
+    }
+
+        .list-item-row:last-child {
+            border-bottom: none;
+        }
+
+        .list-item-row:hover {
+            transform: translateX(4px);
+        }
 </style>
 
 <div class="dashboard">
-    <div class="mb-4">
-        <h2 style="font-size: 1.6rem; font-weight: 700; color: #1a1a2e; margin: 0;">@L("Dashboard")</h2>
-        <p style="color: #6b7280; font-size: 0.9rem; margin: 4px 0 0;">@L("LibrarySystemOverview")</p>
+    <div class="dashboard-header">
+        <div>
+            <h2 class="greeting-title" id="GreetingText">Chào bạn! 👋</h2>
+            <p class="greeting-sub">@L("LibrarySystemOverview")</p>
+        </div>
+        <div class="text-muted fw-bold bg-white px-4 py-2 rounded-pill shadow-sm border">
+            <i class="far fa-calendar-alt me-2 text-primary"></i> <span id="CurrentDateDisplay"></span>
+        </div>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div class="row g-4 mb-4">
         <div class="col-md-3">
             <div class="stat-card">
-                <div class="stat-icon blue"><i class="fas fa-book"></i></div>
+                <div class="stat-icon blue"><i class="fas fa-layer-group"></i></div>
                 <div>
                     <div class="stat-value" id="TotalBooks">--</div>
                     <div class="stat-label">@L("TotalBooksRemaining")</div>
@@ -173,7 +321,7 @@
         </div>
         <div class="col-md-3">
             <div class="stat-card">
-                <div class="stat-icon green"><i class="fas fa-users"></i></div>
+                <div class="stat-icon green"><i class="fas fa-user-graduate"></i></div>
                 <div>
                     <div class="stat-value" id="TotalReaders">--</div>
                     <div class="stat-label">@L("TotalReadersCount")</div>
@@ -182,7 +330,7 @@
         </div>
         <div class="col-md-3">
             <div class="stat-card">
-                <div class="stat-icon yellow"><i class="fas fa-book-open"></i></div>
+                <div class="stat-icon yellow"><i class="fas fa-book-reader"></i></div>
                 <div>
                     <div class="stat-value" id="TotalBorrowing">--</div>
                     <div class="stat-label">@L("CurrentlyBorrowing")</div>
@@ -191,7 +339,7 @@
         </div>
         <div class="col-md-3">
             <div class="stat-card">
-                <div class="stat-icon red"><i class="fas fa-exclamation-circle"></i></div>
+                <div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div>
                 <div>
                     <div class="stat-value" id="TotalOverdue">--</div>
                     <div class="stat-label">@L("Overdue")</div>
@@ -200,59 +348,63 @@
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div class="row g-4 mb-4">
         <div class="col-md-8">
             <div class="section-card">
-                <div class="section-title">@L("BorrowsByMonth")</div>
-                <canvas id="BorrowByMonthChart" height="100"></canvas>
+                <div class="section-title"><i class="fas fa-chart-bar text-primary"></i> @L("BorrowsByMonth")</div>
+                <div style="flex-grow: 1; position: relative;">
+                    <canvas id="BorrowByMonthChart"></canvas>
+                </div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="section-card">
-                <div class="section-title">@L("BooksByCategory")</div>
-                <canvas id="BookByCategoryChart"></canvas>
+                <div class="section-title"><i class="fas fa-chart-pie text-success"></i> @L("BooksByCategory")</div>
+                <div style="flex-grow: 1; position: relative; display: flex; justify-content: center; align-items: center;">
+                    <canvas id="BookByCategoryChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div class="row g-4 mb-4">
         <div class="col-md-5">
             <div class="section-card">
-                <div class="section-title">@L("Top5MostBorrowedBooks")</div>
-                <div id="TopBooksList"></div>
+                <div class="section-title"><i class="fas fa-crown text-warning"></i> @L("Top5MostBorrowedBooks")</div>
+                <div id="TopBooksList" class="scrollable-list"></div>
             </div>
         </div>
         <div class="col-md-7">
             <div class="section-card">
-                <div class="section-title">@L("RecentActivities")</div>
-                <div id="RecentActivitiesList"></div>
+                <div class="section-title"><i class="fas fa-history text-primary"></i> @L("RecentActivities")</div>
+                <div id="RecentActivitiesList" class="scrollable-list"></div>
             </div>
         </div>
     </div>
 
-    <div class="row g-3">
+    <div class="row g-4">
         <div class="col-md-4">
-            <div class="section-card">
+            <div class="section-card" style="border-top: 4px solid #ef4444;">
                 <div class="section-title text-danger">
-                    <i class="fas fa-exclamation-circle me-1"></i> @L("OverdueTickets")
+                    <i class="fas fa-fire-alt"></i> @L("OverdueTickets")
                 </div>
-                <div id="OverdueTicketsList"></div>
+                <div id="OverdueTicketsList" class="scrollable-list"></div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="section-card">
+            <div class="section-card" style="border-top: 4px solid #f59e0b;">
                 <div class="section-title text-warning">
-                    <i class="fas fa-clock me-1"></i> @L("ExpiringCards")
+                    <i class="fas fa-id-card-alt"></i> @L("ExpiringCards")
                 </div>
-                <div id="ExpiringReadersList"></div>
+                <div id="ExpiringReadersList" class="scrollable-list"></div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="section-card">
-                <div class="section-title text-danger">
-                    <i class="fas fa-battery-quarter me-1"></i> @L("LowStockBooks")
+            <div class="section-card" style="border-top: 4px solid #e11d48;">
+                <div class="section-title" style="color: #e11d48;">
+                    <i class="fas fa-box-open"></i> @L("LowStockBooks")
                 </div>
-                <div id="LowStockBooksList"></div>
+                <div id="LowStockBooksList" class="scrollable-list"></div>
             </div>
         </div>
     </div>

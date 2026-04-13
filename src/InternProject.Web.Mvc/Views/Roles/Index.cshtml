@@ -4,59 +4,215 @@
     ViewBag.Title = L("Roles");
     ViewBag.CurrentPageName = PageNames.Roles;
 }
+
 @section scripts
 {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <environment names="Development">
         <script src="~/view-resources/Views/Roles/Index.js" asp-append-version="true"></script>
     </environment>
-
     <environment names="Staging,Production">
         <script src="~/view-resources/Views/Roles/Index.min.js" asp-append-version="true"></script>
     </environment>
 }
-<section class="content-header">
+
+<style>
+    /* =========================================================
+           MODERN UI OVERRIDES (Đồng bộ với bảng Users/Books)
+           ========================================================= */
+    :root {
+        --primary-color: #4f46e5;
+        --surface-color: #ffffff;
+        --bg-color: #f8fafc;
+        --border-color: #e2e8f0;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+    }
+
+    .content-header h1 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    /* Thanh công cụ hiện đại */
+    .toolbar-section {
+        background: var(--surface-color);
+        padding: 16px 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid var(--border-color);
+    }
+
+    /* Ô tìm kiếm */
+    .search-box {
+        position: relative;
+        width: 300px;
+    }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: var(--bg-color);
+        }
+
+            .search-box input:focus {
+                background: var(--surface-color);
+                border-color: var(--primary-color);
+                outline: none;
+            }
+
+    /* Nút thêm mới */
+    .btn-modern {
+        background: var(--primary-color);
+        color: white;
+        border-radius: 6px;
+        padding: 8px 16px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+        .btn-modern:hover {
+            background: #4338ca;
+            color: white;
+        }
+
+    /* Bảng Dữ liệu vuông vức, gọn gàng */
+    .card-modern {
+        border-radius: 0 !important;
+        border: 1px solid var(--border-color);
+        box-shadow: none;
+        overflow: hidden;
+    }
+
+        .card-modern .card-body {
+            padding: 0;
+        }
+
+    table.dataTable {
+        margin: 0 !important;
+    }
+
+        table.dataTable thead th {
+            background-color: var(--bg-color);
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 10px 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        table.dataTable tbody td {
+            padding: 8px 12px;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+    /* Ép 2 nút Hành động phải nằm ngang nhau */
+    .action-btns-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .btn-action-sm {
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .btn-edit-sm {
+        background-color: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+
+        .btn-edit-sm:hover {
+            background-color: #e2e8f0;
+            color: #0f172a;
+        }
+
+    .btn-delete-sm {
+        background-color: #fef2f2;
+        color: #ef4444;
+        border: 1px solid #fecaca;
+    }
+
+        .btn-delete-sm:hover {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+</style>
+
+<section class="content-header px-4 pt-4 pb-2">
     <div class="container-fluid">
-        <div class="row">
+        <div class="row align-items-center">
             <div class="col-sm-6">
-                <h1>@L("Roles")</h1>
-            </div>
-            <div class="col-sm-6">
-                <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#RoleCreateModal" class="btn bg-blue float-sm-right">
-                    <i class="fa fa-plus-square"></i>
-                    @L("Create")
-                </a>
+                <h1><i class="fas fa-theater-masks text-primary me-2"></i> @L("Roles")</h1>
             </div>
         </div>
     </div>
 </section>
-<section class="content">
+
+<section class="content px-4 pb-4">
     <div class="container-fluid">
+
+        <div class="toolbar-section">
+            <form id="RolesSearchForm" class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" name="Keyword" class="txt-search" placeholder="@L("SearchWithThreeDot")" autocomplete="off">
+                <button type="submit" class="d-none"></button>
+            </form>
+
+            <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#RoleCreateModal" class="btn-modern">
+                <i class="fas fa-plus"></i> @L("Create")
+            </a>
+        </div>
+
         <div class="row">
             <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <!--Use for bulk actions-->
-                            </div>
-                            <div class="col-md-6">
-                                @await Html.PartialAsync("~/Views/Roles/Index.AdvancedSearch.cshtml")
-                            </div>
-                        </div>
-                    </div>
+                <div class="card card-modern">
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table id="RolesTable" class="table table-striped table-bordered">
+                            <table id="RolesTable" class="table table-hover w-100">
                                 <thead>
                                     <tr>
                                         <th></th>
                                         <th>@L("RoleName")</th>
                                         <th>@L("DisplayName")</th>
-                                        <th style="width: 150px">@L("Actions")</th>
+                                        <th style="width: 1%; white-space: nowrap; text-align: center;">@L("Actions")</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                </tbody>
+                                <tbody></tbody>
                             </table>
                         </div>
                     </div>

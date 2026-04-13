@@ -3,15 +3,18 @@
 }
 <form name="borrowCreateForm" role="form" class="p-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0">@L("CreateBorrowTicket")</h4>
-        <button type="button" class="btn-close border-0" data-bs-dismiss="modal"><i class="fas fa-window-close"></i></button>
+        <h4 class="fw-bold m-0" style="color: var(--text-main);">@L("CreateBorrowTicket")</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                style="background: none !important; border: none !important; padding: 0 !important; font-size: 28px !important; outline: none !important; box-shadow: none !important;">
+            <i class="fas fa-times text-muted"></i>
+        </button>
     </div>
+
     <div class="row">
-        <!-- Tìm và chọn độc giả -->
         <div class="col-md-6 mb-3">
             <label class="form-label text-muted small fw-bold">@L("Reader")</label>
             <input type="text" id="ReaderSearch" class="form-control mb-2" placeholder="@L("SearchByReaderOrCard")">
-            <select id="ReaderSelect" class="form-select" required>
+            <select id="ReaderSelect" class="form-select w-100" required>
                 <option value="">@L("SelectReader")</option>
             </select>
         </div>
@@ -26,34 +29,36 @@
         </div>
     </div>
 
-    <!-- Thêm sách -->
     <div class="mb-3">
         <label class="form-label text-muted small fw-bold">@L("AddBookTitle")</label>
-        <!-- Tìm sách -->
-        <input type="text" id="BookSearch" class="form-control mb-2" placeholder="@L("SearchBookName")">
-        <div class="d-flex gap-2 mb-2">
-            <select id="BookSelect" class="form-select">
-                <option value="">@L("SelectBook")</option>
-            </select>
-            @* <input type="number" id="BookQuantity" class="form-control flex-shrink-0"
-                   style="width: 80px;" value="1" min="1"> *@
-            <button type="button" class="btn btn-primary flex-shrink-0" id="BtnAddBook">
-                <i class="fas fa-plus"></i>
-            </button>
+
+        <div class="row gx-2 mb-2">
+            <div class="col-md-5 mb-2 mb-md-0">
+                <input type="text" id="BookSearch" class="form-control" placeholder="@L("SearchBookName")">
+            </div>
+            <div class="col-md-7">
+                <div class="d-flex gap-2">
+                    <select id="BookSelect" class="form-select w-100">
+                        <option value="">@L("SelectBook")</option>
+                    </select>
+                    <button type="button" class="btn btn-primary flex-shrink-0" id="BtnAddBook" style="background-color: var(--primary-color); border-color: var(--primary-color);">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <!-- Bảng sách đã thêm -->
-        <table class="table table-bordered table-sm">
-            <thead class="table-light">
+        <table class="table table-bordered table-sm mt-3">
+            <thead style="background-color: var(--bg-color, #f8fafc);">
                 <tr>
-                    <th>@L("BookTitle")</th>
-                    <th class="text-center" style="width: 80px;">@L("QuantityAbbr")</th>
+                    <th style="color: var(--text-muted);">@L("BookTitle")</th>
+                    <th class="text-center" style="width: 80px; color: var(--text-muted);">@L("QuantityAbbr")</th>
                     <th style="width: 50px;"></th>
                 </tr>
             </thead>
             <tbody id="SelectedBooksBody">
                 <tr>
-                    <td colspan="3" class="text-center text-muted fst-italic">@L("NoBooksAdded")</td>
+                    <td colspan="3" class="text-center text-muted fst-italic py-3">@L("NoBooksAdded")</td>
                 </tr>
             </tbody>
         </table>
@@ -61,7 +66,7 @@
 
     <div class="d-flex gap-2 mt-3">
         <button type="button" class="btn btn-light w-100 py-2 fw-bold" data-bs-dismiss="modal">@L("Cancel")</button>
-        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">@L("CreateTicket")</button>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold" style="background-color: var(--primary-color); border-color: var(--primary-color);">@L("CreateTicket")</button>
     </div>
 </form>
 <script src="~/view-resources/Views/BorrowTickets/_CreateModal.js" asp-append-version="true"></script>

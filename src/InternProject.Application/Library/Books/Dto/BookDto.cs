@@ -28,7 +28,7 @@ namespace InternProject.Library.Books.Dto
     public class BookInput : PagedAndSortedResultRequestDto
     {
         public string Search { get; set; }
-        public string Sorting { get; set; } = "Name Desc";
+        public string Sorting { get; set; } = "Title Desc";
         public int? AuthorId { get; set; }      
         public int? PublisherId { get; set; }   
         public int? CategoryId { get; set; }

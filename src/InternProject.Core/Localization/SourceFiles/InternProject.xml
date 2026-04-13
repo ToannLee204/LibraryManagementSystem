@@ -468,5 +468,11 @@
 
 	  <text name="Fines" value="Fines" />
 	  <text name="PayFine" value="Pay Fine" />
+
+	  <text name="GoodMorning" value="Good morning" />
+	  <text name="GoodAfternoon" value="Good afternoon" />
+	  <text name="GoodEvening" value="Good evening" />
+
+	  <text name="UpdateQuantity" value="Update Quantity" />
   </texts>
 </localizationDictionary>
