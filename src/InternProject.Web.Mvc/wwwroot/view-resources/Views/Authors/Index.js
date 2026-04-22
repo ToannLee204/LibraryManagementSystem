@@ -10,6 +10,37 @@
     var _totalCount = 0;
     var icons = 'fa-user';
 
+    abp.message.confirm = function (message, title, callback) {
+        if (typeof title === 'function') {
+            callback = title;
+            title = l('AreYouSure') || 'Xác nhận';
+        }
+
+        Swal.fire({
+            title: title,
+            text: message,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444', // Màu đỏ cho nút xóa
+            cancelButtonColor: '#64748b',
+            confirmButtonText: l('Yes') || 'Đồng ý',
+            cancelButtonText: l('Cancel') || 'Hủy',
+            customClass: {
+                confirmButton: 'px-4 py-2 rounded shadow-sm border-0',
+                cancelButton: 'px-4 py-2 rounded border-0'
+            }
+        }).then((result) => {
+            if (result.isConfirmed && callback) {
+                callback(true);
+            }
+        });
+    };
+
+    abp.message.info = (message, title) => Swal.fire({ title: title || 'Thông báo', text: message, icon: 'info' });
+    abp.message.success = (message, title) => Swal.fire({ title: title || 'Thành công', text: message, icon: 'success' });
+    abp.message.warn = (message, title) => Swal.fire({ title: title || 'Cảnh báo', text: message, icon: 'warning' });
+    abp.message.error = (message, title) => Swal.fire({ title: title || 'Lỗi!', text: message, icon: 'error' });
+
     // CHECK PERMISSION
     if (!abp.auth.isGranted('Pages.Authors.Create')) {
         $('#BtnOpenCreate').hide();
@@ -177,7 +208,7 @@
 
     // Xóa
     $(document).on('click', '.delete-author', function () {
-        var id = parseInt($(this).data('id'));
+        var id = $(this).data('id');
         var name = $(this).data('name');
 
         abp.message.confirm(

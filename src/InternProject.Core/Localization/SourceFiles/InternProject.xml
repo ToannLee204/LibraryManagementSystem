@@ -474,5 +474,8 @@
 	  <text name="GoodEvening" value="Good evening" />
 
 	  <text name="UpdateQuantity" value="Update Quantity" />
+	  <text name="Reset" value="Reset" />
+	  <text name="Detail" value="Detail" />
+	  <text name="Return" value="Return" />
   </texts>
 </localizationDictionary>

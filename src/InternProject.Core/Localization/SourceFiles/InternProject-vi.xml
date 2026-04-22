@@ -364,5 +364,12 @@
 		<text name="GoodEvening" value="Chào buổi tối" />
 
 		<text name="UpdateQuantity" value="Cập nhật số lượng" />
+
+		<text name="Lock" value="Khóa" />
+		<text name="Unlock" value="Mở khóa" />
+		<text name="Reset" value="Làm mới" />
+
+		<text name="Detail" value="Chi tiết" />
+		<text name="Return" value="Trả sách" />
 	</texts>
 </localizationDictionary>

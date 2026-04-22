@@ -53,6 +53,14 @@
                         {
                             <span class="badge-overdue">@L("Overdue")</span>
                         }
+                        else if (Model.Status == "Damaged")
+                        {
+                            <span class="badge-returnedlate">@L("Damaged")</span>
+                        }
+                        else if (Model.Status == "Lost")
+                        {
+                            <span class="badge-overdue">@L("Lost")</span>
+                        }
                     </span>
                 </div>
                 @if (!string.IsNullOrEmpty(Model.Note))

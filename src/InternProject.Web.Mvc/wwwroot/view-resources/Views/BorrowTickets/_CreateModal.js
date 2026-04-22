@@ -6,6 +6,16 @@
 
     var _selectedBooks = [];
 
+    abp.message.error = function (message, title) {
+        Swal.fire({
+            icon: 'error',
+            title: title || l('Error') || 'Có lỗi xảy ra',
+            text: message,
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: l('Close') || 'Đóng'
+        });
+    };
+
     // Tìm độc giả
     function searchReaders(keyword) {
         _readerService.getList({

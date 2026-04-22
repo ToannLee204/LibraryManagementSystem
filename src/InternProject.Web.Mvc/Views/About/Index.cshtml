@@ -3,149 +3,184 @@
     ViewBag.CurrentPageName = PageNames.About;
     ViewBag.Title = L("About");
 }
+
+<style>
+    .about-icon {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: rgba(0, 123, 255, 0.1);
+        color: #007bff;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .rule-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        height: 100%;
+        border-left: 4px solid #007bff;
+    }
+
+        .rule-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+        }
+
+    .policy-list-item {
+        border-left: 3px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+        .policy-list-item:hover {
+            border-left-color: #007bff;
+            background-color: #f8f9fa;
+        }
+
+    .highlight-number {
+        font-weight: bold;
+        color: #e83e8c;
+    }
+</style>
+
 <div class="content-header">
     <div class="container-fluid">
-        <div class="row">
-            <div class="col-sm-12">
-                <h1 class="m-0 text-dark">@L("About") </h1>
+        <div class="row mb-2">
+            <div class="col-sm-12 text-center mt-4">
+                <h1 class="m-0 font-weight-bold text-uppercase" style="color: #2c3e50;">Giới Thiệu & Quy Định Thư Viện</h1>
+                <p class="text-muted mt-2">Nền tảng quản lý tài nguyên học thuật và không gian văn hóa đọc</p>
             </div>
         </div>
     </div>
 </div>
+
 <div class="content">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="card">
-                    <div class="card-body">
+    <div class="container-fluid pb-5">
 
-                        <h3 class="mt-4 mb-3">1. Giới Thiệu Chung</h3>
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-striped">
-                                <thead class="thead-light">
-                                    <tr>
-                                        <th style="width: 25%;">Hạng Mục</th>
-                                        <th>Thông Tin Chi Tiết</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><strong>Về Thư Viện</strong></td>
-                                        <td>Thư viện là trung tâm văn hóa, giáo dục và thông tin, cung cấp hàng chục ngàn đầu sách, tạp chí và tài liệu nghiên cứu. Không gian được thiết kế hiện đại, yên tĩnh, phục vụ tối đa nhu cầu học tập, làm việc và nghiên cứu chuyên sâu của sinh viên, giảng viên và các chuyên gia.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Về Trang Web</strong></td>
-                                        <td>Hệ thống quản lý thư viện trực tuyến là cổng thông tin điện tử giúp độc giả dễ dàng tra cứu danh mục sách, đọc tài liệu số hóa, quản lý tài khoản cá nhân, theo dõi lịch sử mượn trả, và thực hiện gia hạn mượn sách trực tuyến mọi lúc, mọi nơi một cách tiện lợi và nhanh chóng.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+        <div class="row mb-4">
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100 border-0 rounded-lg">
+                    <div class="card-body d-flex">
+                        <div class="about-icon mr-4">
+                            <i class="fas fa-university"></i>
                         </div>
-
-                        <h3 class="mt-5 mb-3">2. Quy Định Sử Dụng Trang Web</h3>
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-striped">
-                                <thead class="thead-light">
-                                    <tr>
-                                        <th style="width: 25%;">Điều Khoản</th>
-                                        <th>Nội Dung Quy Định</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><strong>Đăng Ký & Bảo Mật</strong></td>
-                                        <td>Mỗi độc giả được cấp một tài khoản duy nhất. Độc giả có trách nhiệm bảo mật thông tin đăng nhập và mật khẩu. Không chia sẻ, cho thuê hoặc mượn tài khoản dưới mọi hình thức. Mọi hoạt động phát sinh từ tài khoản sẽ do chủ tài khoản chịu trách nhiệm hoàn toàn.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Bản Quyền Tài Nguyên Số</strong></td>
-                                        <td>Tài liệu số hóa, E-book, luận văn và các bài báo khoa học trên trang web chỉ được phép sử dụng cho mục đích học tập và nghiên cứu cá nhân. Nghiêm cấm mọi hành vi sao chép, lưu trữ, phát tán, in ấn thương mại hoặc chia sẻ trái phép vi phạm Luật Sở hữu trí tuệ.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Hành Vi Bị Cấm</strong></td>
-                                        <td>Nghiêm cấm sử dụng các công cụ tự động (bot, tool, scraper) để thu thập dữ liệu từ trang web. Cấm các hành vi tấn công mạng, cố tình tìm kiếm lỗ hổng bảo mật, phát tán mã độc, spam bình luận, hoặc sử dụng ngôn từ thiếu văn hóa trên hệ thống diễn đàn và phần đánh giá sách.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Quyền Riêng Tư & Dữ Liệu</strong></td>
-                                        <td>Hệ thống sẽ thu thập dữ liệu lịch sử mượn sách và lịch sử tìm kiếm nhằm mục đích cá nhân hóa trải nghiệm và gợi ý tài liệu phù hợp. Ban quản trị cam kết bảo mật thông tin và không cung cấp dữ liệu cá nhân của độc giả cho bất kỳ bên thứ ba nào vì mục đích thương mại.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div>
+                            <h4 class="font-weight-bold">Về Thư Viện</h4>
+                            <p class="text-justify text-muted mb-0">Thư viện là trung tâm văn hóa, giáo dục và thông tin, cung cấp hàng chục ngàn đầu sách, tạp chí và tài liệu nghiên cứu. Không gian được thiết kế hiện đại, yên tĩnh, phục vụ tối đa nhu cầu học tập, làm việc và nghiên cứu chuyên sâu của sinh viên, giảng viên và các chuyên gia.</p>
                         </div>
-
-                        <h3 class="mt-5 mb-3">3. Nội Quy Thư Viện (Trực Tiếp)</h3>
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-striped">
-                                <thead class="thead-light">
-                                    <tr>
-                                        <th style="width: 25%;">Hạng Mục</th>
-                                        <th>Quy Định Cụ Thể</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><strong>Giờ Phục Vụ</strong></td>
-                                        <td>- Thứ 2 đến Thứ 6: 07:30 - 21:00.<br>- Thứ 7 và Chủ Nhật: 08:00 - 17:00.<br>- Thư viện nghỉ các ngày Lễ, Tết theo quy định của Nhà nước. Độc giả cần sắp xếp công việc và rời khỏi phòng đọc 15 phút trước giờ đóng cửa để nhân viên dọn dẹp.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Tác Phong & Trang Phục</strong></td>
-                                        <td>Độc giả đến thư viện yêu cầu ăn mặc lịch sự, kín đáo (không mặc quần đùi, áo ba lỗ, đồ ngủ, dép lê). Giữ thái độ hòa nhã, lịch sự, tôn trọng cán bộ thư viện và những độc giả khác đang học tập xung quanh.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Trật Tự & Không Gian</strong></td>
-                                        <td>Tuyệt đối giữ yên tĩnh trong các khu vực phòng đọc chung. Điện thoại di động phải chuyển sang chế độ rung hoặc im lặng. Nếu có nhu cầu trao đổi, thảo luận nhóm, vui lòng đăng ký sử dụng "Phòng học nhóm" chuyên dụng. Đi nhẹ, nói khẽ, không chạy nhảy.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>An Toàn & Vệ Sinh</strong></td>
-                                        <td>Không mang đồ ăn, thức ăn có mùi, hoặc các loại đồ uống có đường, có ga (chỉ chấp nhận nước lọc đóng chai hoặc bình cá nhân có nắp đậy kín) vào phòng đọc. Cấm hút thuốc lá (kể cả thuốc lá điện tử). Cấm mang vũ khí, chất dễ cháy nổ vào khuôn viên thư viện. Xả rác đúng nơi quy định.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Bảo Quản Tài Sản Chung</strong></td>
-                                        <td>Nghiêm cấm các hành vi viết, vẽ bậy, gạch chân, xé trang, gấp nếp hay làm bẩn tài liệu. Không tự ý tháo lắp, di chuyển bàn ghế, máy tính và trang thiết bị khỏi vị trí ban đầu. Các hành vi phá hoại tài sản sẽ bị xử lý kỷ luật nghiêm khắc và bồi thường thiệt hại.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Gửi Đồ & Tư Trang</strong></td>
-                                        <td>Độc giả phải gửi balo, túi xách, áo khoác dày tại khu vực tủ đồ bên ngoài trước khi vào phòng đọc. Chỉ được phép mang theo laptop, máy tính bảng, vở ghi chép, bút và tài sản có giá trị nhỏ (điện thoại, ví tiền). Thư viện không chịu trách nhiệm đối với tài sản cá nhân bị thất lạc hoặc mất mát.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100 border-0 rounded-lg">
+                    <div class="card-body d-flex">
+                        <div class="about-icon mr-4" style="background-color: rgba(40, 167, 69, 0.1); color: #28a745;">
+                            <i class="fas fa-laptop-house"></i>
                         </div>
-
-                        <h3 class="mt-5 mb-3">4. Quy Định Mượn - Trả Sách</h3>
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-striped">
-                                <thead class="thead-light">
-                                    <tr>
-                                        <th style="width: 25%;">Hạng Mục</th>
-                                        <th>Quy Định Cụ Thể</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><strong>Điều Kiện Mượn Sách</strong></td>
-                                        <td>Độc giả phải xuất trình Thẻ Thư viện chính chủ (thẻ vật lý hoặc mã QR trên ứng dụng) còn hiệu lực. Tuyệt đối không sử dụng thẻ của người khác hoặc cho mượn thẻ. Nếu làm mất thẻ, phải báo ngay cho Quầy thủ thư để khóa thẻ và làm thủ tục cấp lại nhằm tránh kẻ gian lợi dụng.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Hạn Mức Mượn</strong></td>
-                                        <td>- Sinh viên, Học viên: Được mượn tối đa 05 cuốn sách/lần.<br>- Giảng viên, Cán bộ, Nghiên cứu sinh: Được mượn tối đa 10 cuốn sách/lần.<br>- Các tài liệu thuộc kho "Đọc tại chỗ" (Từ điển, Bách khoa toàn thư, Luận án, Báo chí) không được phép mang ra khỏi không gian thư viện.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Thời Hạn & Gia Hạn</strong></td>
-                                        <td>Thời gian mượn tiêu chuẩn cho mỗi cuốn sách là 14 ngày. Độc giả có thể thực hiện gia hạn trực tuyến trên trang web thêm 01 lần (tương đương 07 ngày) với điều kiện: sách chưa bị quá hạn và hiện không có độc giả nào khác đang đặt chỗ (reserve) cuốn sách đó.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Xử Lý Trễ Hạn</strong></td>
-                                        <td>Sách trả trễ hạn sẽ bị áp dụng mức phí phạt là 5.000 VNĐ/cuốn/ngày. Ngay khi có sách trễ hạn, tài khoản sẽ tự động bị khóa tính năng mượn sách mới cho đến khi độc giả thanh toán đầy đủ phí phạt và hoàn trả sách. Trễ hạn quá 30 ngày có thể dẫn đến việc vô hiệu hóa thẻ mượn vĩnh viễn.</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Xử Lý Mất/Hư Hỏng Sách</strong></td>
-                                        <td>Nếu không may làm mất hoặc làm rách, ướt, hư hỏng tài liệu, độc giả phải đền bù bằng một cuốn sách mới hoàn toàn giống hệt (cùng tên, cùng tác giả, cùng nhà xuất bản, cùng năm xuất bản hoặc mới hơn). Trong trường hợp sách đã ngừng xuất bản và không thể tìm mua, độc giả phải đền bù bằng tiền mặt gấp 03 lần giá trị bìa hiện hành của cuốn sách đó.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div>
+                            <h4 class="font-weight-bold">Về Trang Web</h4>
+                            <p class="text-justify text-muted mb-0">Hệ thống quản lý trực tuyến là cổng thông tin điện tử giúp độc giả tra cứu danh mục sách, đọc tài liệu số hóa, quản lý tài khoản, theo dõi lịch sử mượn trả và thực hiện gia hạn trực tuyến mọi lúc, mọi nơi một cách tiện lợi.</p>
                         </div>
-
                     </div>
                 </div>
             </div>
         </div>
+
+        <hr class="my-5" />
+
+        <h3 class="mb-4 font-weight-bold text-dark"><i class="fas fa-globe text-primary mr-2"></i>Quy Định Sử Dụng Trang Web</h3>
+        <div class="row">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card shadow-sm rule-card">
+                    <div class="card-body">
+                        <h5 class="font-weight-bold text-dark"><i class="fas fa-user-shield text-info mr-2"></i>Bảo Mật</h5>
+                        <p class="small text-muted mb-0">Mỗi độc giả sở hữu một tài khoản duy nhất. Không chia sẻ, cho thuê hoặc mượn tài khoản. Chủ tài khoản chịu hoàn toàn trách nhiệm cho các hoạt động phát sinh.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card shadow-sm rule-card" style="border-left-color: #ffc107;">
+                    <div class="card-body">
+                        <h5 class="font-weight-bold text-dark"><i class="fas fa-copyright text-warning mr-2"></i>Bản Quyền</h5>
+                        <p class="small text-muted mb-0">Tài liệu số hóa chỉ dùng cho học tập cá nhân. Nghiêm cấm sao chép, phát tán hoặc in ấn thương mại vi phạm Luật Sở hữu trí tuệ.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card shadow-sm rule-card" style="border-left-color: #dc3545;">
+                    <div class="card-body">
+                        <h5 class="font-weight-bold text-dark"><i class="fas fa-ban text-danger mr-2"></i>Hành Vi Cấm</h5>
+                        <p class="small text-muted mb-0">Cấm sử dụng tool/bot thu thập dữ liệu, tấn công mạng, spam hoặc dùng ngôn từ thiếu văn hóa trên diễn đàn và phần đánh giá.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card shadow-sm rule-card" style="border-left-color: #28a745;">
+                    <div class="card-body">
+                        <h5 class="font-weight-bold text-dark"><i class="fas fa-user-secret text-success mr-2"></i>Quyền Riêng Tư</h5>
+                        <p class="small text-muted mb-0">Dữ liệu được thu thập để cá nhân hóa trải nghiệm. Cam kết bảo mật, không cung cấp dữ liệu cho bên thứ ba vì mục đích thương mại.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-lg-7 mb-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                        <h4 class="font-weight-bold"><i class="fas fa-building text-primary mr-2"></i>Nội Quy Thư Viện (Trực Tiếp)</h4>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item policy-list-item px-3 py-3 border-0">
+                                <strong><i class="fas fa-clock text-muted mr-2"></i>Giờ Phục Vụ:</strong> T2-T6 (07:30 - 21:00) | T7-CN (08:00 - 17:00). Vui lòng rời phòng đọc 15 phút trước giờ đóng cửa.
+                            </li>
+                            <li class="list-group-item policy-list-item px-3 py-3 border-0">
+                                <strong><i class="fas fa-tshirt text-muted mr-2"></i>Tác Phong:</strong> Trang phục lịch sự, kín đáo. Giữ thái độ hòa nhã, tôn trọng cán bộ và độc giả xung quanh.
+                            </li>
+                            <li class="list-group-item policy-list-item px-3 py-3 border-0">
+                                <strong><i class="fas fa-volume-mute text-muted mr-2"></i>Trật Tự:</strong> Tuyệt đối yên tĩnh. Điện thoại để chế độ rung. Sử dụng "Phòng học nhóm" nếu cần thảo luận.
+                            </li>
+                            <li class="list-group-item policy-list-item px-3 py-3 border-0">
+                                <strong><i class="fas fa-hamburger text-muted mr-2"></i>Vệ Sinh & An Toàn:</strong> Không mang đồ ăn, thức uống có đường/ga. Cấm hút thuốc và vật liệu dễ cháy nổ.
+                            </li>
+                            <li class="list-group-item policy-list-item px-3 py-3 border-0">
+                                <strong><i class="fas fa-suitcase-rolling text-muted mr-2"></i>Gửi Đồ:</strong> Gửi balo, túi xách bên ngoài. Chỉ mang laptop, máy tính bảng và tư trang nhỏ gọn vào phòng đọc.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5 mb-4">
+                <div class="card shadow-sm border-0 h-100 bg-light">
+                    <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0">
+                        <h4 class="font-weight-bold"><i class="fas fa-hand-holding-water text-primary mr-2"></i>Mượn & Trả Sách</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6 class="font-weight-bold"><i class="fas fa-id-card text-secondary mr-2"></i>1. Điều kiện</h6>
+                            <p class="small text-muted ml-4">Yêu cầu thẻ thư viện chính chủ còn hiệu lực. Mất thẻ phải báo ngay cho Ban quản trị để khóa thẻ.</p>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="font-weight-bold"><i class="fas fa-layer-group text-secondary mr-2"></i>2. Hạn mức</h6>
+                            <p class="small text-muted ml-4">Mỗi độc giả được phép mượn tối đa <span class="highlight-number">05 cuốn</span> trong cùng một thời điểm, áp dụng chung cho mọi đối tượng.</p>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="font-weight-bold"><i class="fas fa-calendar-alt text-secondary mr-2"></i>3. Thời hạn</h6>
+                            <p class="small text-muted ml-4">Thời gian mượn tiêu chuẩn là <span class="highlight-number">30 ngày</span> (1 tháng) kể từ ngày lập phiếu. Hệ thống <span class="text-danger font-weight-bold">không</span> hỗ trợ tính năng gia hạn sách.</p>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="font-weight-bold"><i class="fas fa-exclamation-triangle text-danger mr-2"></i>4. Phạt vi phạm</h6>
+                            <p class="small text-muted ml-4 mb-1">- Trễ hạn: Phạt <span class="highlight-number">5.000đ</span>/cuốn/ngày và khóa thẻ tạm thời.</p>
+                            <p class="small text-muted ml-4">- Mất/Hư hỏng: Đền bù sách mới giống hệt hoặc đền tiền gấp <span class="highlight-number">03 lần</span> giá bìa.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>

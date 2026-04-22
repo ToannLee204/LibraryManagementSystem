@@ -22,17 +22,30 @@
     }
 
     function loadTickets() {
+        // Lấy giá trị sắp xếp từ thẻ select (mặc định là desc - Mới nhất trước)
+        var sortOrder = $('#TicketSortOrder').val() || 'desc';
+
         _borrowTicketService.getList({
             readerId: currentReaderId,
-            skipCount: 0
-        }).done(function (tickets) {
+            skipCount: 0,
+            maxResultCount: 1000 // Đảm bảo lấy đủ danh sách để sort ở client (nếu chưa có phân trang backend)
+        }).done(function (result) {
             var $body = $('#TicketTableBody').empty();
+            var tickets = result.items || result;
 
-            if (tickets.length === 0) {
+            if (!tickets || tickets.length === 0) {
                 $body.append(`<tr><td colspan="5" class="text-center text-muted fst-italic">${l('NoBorrowTickets')}</td></tr>`);
                 return;
             }
 
+            // Logic sắp xếp mảng theo BorrowDate
+            tickets.sort(function (a, b) {
+                var dateA = new Date(a.borrowDate).getTime();
+                var dateB = new Date(b.borrowDate).getTime();
+                return sortOrder === 'desc' ? dateB - dateA : dateA - dateB;
+            });
+
+            // Render dữ liệu sau khi đã sắp xếp
             tickets.forEach(function (ticket) {
                 var bookCount = ticket.details
                     ? ticket.details.reduce((sum, d) => sum + d.quantity, 0) : 0;
@@ -56,6 +69,14 @@
         });
     }
 
+    // Bắt sự kiện khi thay đổi lựa chọn sắp xếp
+    $('#TicketSortOrder').on('change', function () {
+        // Hiển thị trạng thái loading tạm thời
+        $('#TicketTableBody').html(`<tr><td colspan="5" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin"></i> ${l('LoadingData')}</td></tr>`);
+        loadTickets();
+    });
+
+    // Mở chi tiết phiếu mượn
     $(document).on('click', '.view-ticket', function () {
         var id = $(this).data('id');
 
@@ -70,8 +91,7 @@
         });
     });
 
-    
-
+    // Gọi lần đầu khi load trang
     loadTickets();
 
 })(jQuery);

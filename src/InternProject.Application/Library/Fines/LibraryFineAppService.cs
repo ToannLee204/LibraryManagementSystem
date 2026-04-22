@@ -38,9 +38,8 @@ namespace InternProject.Library.Fine
             _notificationRepository = notificationRepository;
         }
 
-        public async Task<List<FineDto>> GetListAsync(FineInput input)
+        public async Task<PagedResultDto<FineDto>> GetListAsync(FineInput input)
         {
-
             var query = from fine in _fineRepository.GetAll()
                         join detail in _borrowTicketDetailRepository.GetAll() on fine.BorrowTicketDetailId equals detail.Id
                         join ticket in _borrowTicketRepository.GetAll() on detail.BorrowTicketId equals ticket.Id
@@ -58,21 +57,49 @@ namespace InternProject.Library.Fine
                             Status = fine.Status,
                             PaidDate = fine.PaidDate,
                             Note = fine.Note,
-                            CreationTime = fine.CreationTime 
+                            CreationTime = fine.CreationTime
                         };
 
+            // 1. Lọc theo trạng thái
             if (!string.IsNullOrEmpty(input.Status))
             {
                 query = query.Where(x => x.Status == input.Status);
             }
 
-            if (!string.IsNullOrEmpty(input.Search))
+            // 2. Lọc theo Lý do phạt
+            if (!string.IsNullOrEmpty(input.Reason))
             {
-                query = query.Where(x => x.ReaderName.Contains(input.Search) || x.BookTitle.Contains(input.Search));
+                query = query.Where(x => x.Reason == input.Reason);
             }
 
-            var result = query.OrderByDescending(x => x.CreationTime).ToList();
-            return await Task.FromResult(result);
+            // 3. Lọc theo Số thẻ (Gõ chính xác ô Input Số thẻ)
+            if (!string.IsNullOrEmpty(input.CardNumber))
+            {
+                var keyword = input.CardNumber.ToLower().Trim();
+                query = query.Where(x => x.CardNumber != null && x.CardNumber.ToLower().Contains(keyword));
+            }
+
+            // 4. Lọc kết hợp ô Tìm kiếm chung (Bổ sung thêm tìm cả theo Số Thẻ)
+            if (!string.IsNullOrEmpty(input.Search))
+            {
+                var searchKey = input.Search.ToLower().Trim();
+                query = query.Where(x =>
+                    x.ReaderName.ToLower().Contains(searchKey) ||
+                    x.BookTitle.ToLower().Contains(searchKey) ||
+                    (x.CardNumber != null && x.CardNumber.ToLower().Contains(searchKey))
+                );
+            }
+
+            var totalCount = await query.CountAsync();
+
+            var maxResult = input.MaxResultCount > 0 ? input.MaxResultCount : 10;
+            var result = await query.OrderByDescending(x => x.CreationTime)
+                                    .Skip(input.SkipCount)
+                                    .Take(maxResult)
+                                    .ToListAsync();
+
+            // Trả về format PagedResult
+            return new PagedResultDto<FineDto>(totalCount, result);
         }
 
         public async Task<FineDto> GetAsync(EntityDto<int> input)

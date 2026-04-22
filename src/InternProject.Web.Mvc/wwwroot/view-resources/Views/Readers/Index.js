@@ -73,7 +73,7 @@
         _allReaders.forEach(function (reader) {
             // NÚT THAO TÁC NẰM NGANG CÓ CHỮ ĐA NGÔN NGỮ
             let toggleIcon = reader.isActive ? 'fa-lock' : 'fa-unlock-alt';
-            let toggleText = reader.isActive ? (L('Lock') || 'Khóa') : (L('Unlock') || 'Mở khóa');
+            let toggleText = reader.isActive ? L('Lock') : L('Unlock');
 
             var actions = `<div class="action-group">
                 <button class="btn-action-sm btn-edit-sm edit-reader" data-id="${reader.id}">

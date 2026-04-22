@@ -10,9 +10,7 @@
 }
 
 <style>
-    /* =========================================================
-           MODERN UI OVERRIDES (Đồng bộ với Users/Roles)
-           ========================================================= */
+
     :root {
         --primary-color: #4f46e5;
         --surface-color: #ffffff;
@@ -34,7 +32,6 @@
         color: var(--text-main);
     }
 
-    /* Thanh Toolbar Hiện đại */
     .toolbar-section {
         background: var(--surface-color);
         padding: 16px 20px;
@@ -43,6 +40,7 @@
         display: flex;
         justify-content: flex-start;
         align-items: center;
+        flex-wrap: wrap;
         gap: 16px;
         border: 1px solid var(--border-color);
     }
@@ -80,7 +78,6 @@
             color: white;
         }
 
-    /* Bảng vuông vức, gọn gàng */
     .card-modern {
         border-radius: 0 !important;
         border: 1px solid var(--border-color);
@@ -117,7 +114,6 @@
             color: #1e293b;
         }
 
-    /* Badge Trạng thái */
     .badge-modern {
         padding: 4px 10px;
         border-radius: 6px;
@@ -138,7 +134,6 @@
         border: 1px solid #bbf7d0;
     }
 
-    /* Nút Thu Tiền Action */
     .btn-action-sm {
         padding: 6px 12px;
         border-radius: 4px;
@@ -169,6 +164,46 @@
         border: 1px solid #e2e8f0;
         cursor: not-allowed;
     }
+
+    /* =========================================================
+               CSS THÊM MỚI CHO THANH PHÂN TRANG (Giữ nguyên màu)
+               ========================================================= */
+    .pagination-info {
+        padding: 12px 20px;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        background: var(--surface-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .page-btn {
+        background: var(--surface-color);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        min-width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-main);
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .page-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .page-btn:hover:not(.active) {
+            background: var(--bg-color);
+        }
 </style>
 
 <div class="fine-page">
@@ -178,6 +213,13 @@
     </div>
 
     <div class="toolbar-section">
+        <input type="text" id="CardNumberFilter" class="form-select-modern" placeholder="Nhập số thẻ độc giả..." />
+        <select id="ReasonFilter" class="form-select-modern">
+            <option value="">Tất cả lý do phạt</option>
+            <option value="Trả sách trễ hạn">Trả sách trễ hạn</option>
+            <option value="Sách bị hỏng">Sách bị hỏng</option>
+            <option value="Mất sách">Mất sách</option>
+        </select>
         <select id="StatusFilter" class="form-select-modern">
             <option value="">@L("AllStatuses")</option>
             <option value="Unpaid" selected>@L("UnpaidStatus")</option>
@@ -185,6 +227,9 @@
         </select>
         <button class="btn-modern" id="BtnFilter">
             <i class="fas fa-filter"></i> @L("Filter")
+        </button>
+        <button class="btn-modern" id="BtnResetFilter" style="background-color: #94a3b8; border-color: #94a3b8;">
+            <i class="fas fa-sync-alt"></i> @L("Reset")
         </button>
     </div>
 
@@ -213,6 +258,10 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
+            <div class="pagination-info" id="PaginationInfo" style="display:none;">
+                <span id="PaginationText"></span>
+                <div class="d-flex gap-2" id="PaginationButtons"></div>
             </div>
         </div>
     </div>

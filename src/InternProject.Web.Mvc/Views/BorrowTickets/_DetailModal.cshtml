@@ -4,7 +4,7 @@
 <div class="p-4">
     <input type="hidden" id="TicketId" value="@Model.Id" />
     <input type="hidden" id="TicketStatus" value="@Model.Status" />
-
+    <input type="hidden" id="TicketDueDateISO" value="@Model.DueDate.ToString("O")" />
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h5 class="fw-bold m-0" style="color: var(--text-main);">@L("BorrowTicketDetail")</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"
@@ -45,18 +45,23 @@
                         }
                         else if (Model.Status == "Returned")
                         {
-
                             <span class="badge-returned">@L("Returned")</span>
                         }
                         else if (Model.Status == "ReturnedLate")
                         {
-
                             <span class="badge-returnedlate">@L("ReturnedLate")</span>
                         }
                         else if (Model.Status == "Overdue")
                         {
-
                             <span class="badge-overdue">@L("Overdue")</span>
+                        }
+                        else if (Model.Status == "Damaged")
+                        {
+                            <span class="badge-damaged">@L("Damaged")</span>
+                        }
+                        else if (Model.Status == "Lost")
+                        {
+                            <span class="badge-lost">@L("Lost")</span>
                         }
                     </span>
                 </div>
@@ -80,7 +85,7 @@
                     <th class="text-center text-muted" style="font-weight: 600;">@L("QuantityAbbr")</th>
                     <th class="text-center text-muted" style="font-weight: 600;">@L("ReturnDate")</th>
                     <th class="text-center text-muted" style="font-weight: 600;">@L("Status")</th>
-                    @if (Model.Status != "Returned" && Model.Status != "ReturnedLate")
+                    @if (Model.Status != "Returned" && Model.Status != "ReturnedLate" && Model.Status != "Damaged" && Model.Status != "Lost")
                     {
                         <th class="text-center text-muted" style="width: 140px; font-weight: 600;">@L("Actions")</th>
                     }
@@ -142,7 +147,7 @@
                                 <span class="badge-lost">@L("Lost")</span>
                             }
                         </td>
-                        @if (Model.Status != "Returned" && Model.Status != "ReturnedLate")
+                        @if (Model.Status != "Returned" && Model.Status != "ReturnedLate" && Model.Status != "Damaged" && Model.Status != "Lost")
                         {
                             <td class="text-center align-middle">
                                 @if (detail.Status == "Borrowing" || detail.Status == "Overdue")

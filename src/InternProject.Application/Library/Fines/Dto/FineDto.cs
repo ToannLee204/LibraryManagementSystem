@@ -26,6 +26,8 @@ namespace InternProject.Library.Fine.Dto
     {
         public string Search { get; set; }
         public string Status { get; set; }  // Unpaid, Paid
+        public string Reason { get; set; }
+        public string CardNumber { get; set; }
     }
 
     public class FinePayInput

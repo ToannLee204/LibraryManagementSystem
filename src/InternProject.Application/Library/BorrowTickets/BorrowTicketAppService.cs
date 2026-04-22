@@ -73,8 +73,9 @@ namespace InternProject.Library.BorrowTickets
                 }).ToList()
             };
         }
+
         [AbpAuthorize("Pages.Borrow.View")]
-        public async Task<List<BorrowTicketDto>> GetListAsync(BorrowTicketInput input)
+        public async Task<ListResultDto<BorrowTicketDto>> GetListAsync(BorrowTicketInput input)
         {
             var query = _borrowTicketRepository.GetAll();
 
@@ -115,7 +116,7 @@ namespace InternProject.Library.BorrowTickets
             var books = await _bookRepository.GetAllListAsync(b => bookIds.Contains(b.Id));
             var bookDict = books.ToDictionary(x => x.Id);
 
-            return tickets.Select(t =>
+            var dtoList = tickets.Select(t =>
             {
                 readerDict.TryGetValue(t.ReaderId, out var reader);
 
@@ -151,6 +152,8 @@ namespace InternProject.Library.BorrowTickets
                     Details = ticketDetails
                 };
             }).ToList();
+
+            return new ListResultDto<BorrowTicketDto>(dtoList);
         }
 
         [AbpAuthorize("Pages.Borrow.Create")]
@@ -166,6 +169,11 @@ namespace InternProject.Library.BorrowTickets
 
             if (reader.CardExpiryDate.Date < DateTime.Now.Date)
                 throw new UserFriendlyException("Thẻ độc giả đã hết hạn!");
+
+            if ((input.DueDate.Date - DateTime.Now.Date).TotalDays > 30)
+            {
+                throw new UserFriendlyException("Chỉ được mượn sách tối đa 30 ngày!");
+            }
 
             if (input.Details.Select(x => x.BookId).Distinct().Count() != input.Details.Count)
                 throw new UserFriendlyException("Không thể mượn 2 cuốn sách giống nhau!");
@@ -268,6 +276,8 @@ namespace InternProject.Library.BorrowTickets
             var details = await _borrowTicketDetailRepository
                 .GetAllListAsync(d => d.BorrowTicketId == ticket.Id);
 
+            decimal totalLateFee = 0;
+
             foreach (var detail in details.Where(d =>
                 d.Status != BorrowStatus.Returned &&
                 d.Status != BorrowStatus.ReturnedLate &&
@@ -275,9 +285,27 @@ namespace InternProject.Library.BorrowTickets
                 d.Status != BorrowStatus.Lost))
             {
                 detail.ReturnDate = DateTime.Now;
-                detail.Status = DateTime.Now.Date > ticket.DueDate.Date
-                    ? BorrowStatus.ReturnedLate
-                    : BorrowStatus.Returned;
+
+                if (detail.ReturnDate.Value.Date > ticket.DueDate.Date)
+                {
+                    detail.Status = BorrowStatus.ReturnedLate;
+                    int daysLate = (detail.ReturnDate.Value.Date - ticket.DueDate.Date).Days;
+                    decimal feeForThisBook = daysLate * 5000m * detail.Quantity;
+                    totalLateFee += feeForThisBook;
+
+                    await _fineRepository.InsertAsync(new LibraryFine
+                    {
+                        BorrowTicketDetailId = detail.Id,
+                        Amount = feeForThisBook,
+                        Reason = "Trả sách trễ hạn",
+                        Status = "Unpaid",
+                        Note = $"Sách trễ {daysLate} ngày"
+                    });
+                }
+                else
+                {
+                    detail.Status = BorrowStatus.Returned;
+                }
 
                 await _borrowTicketDetailRepository.UpdateAsync(detail);
 
@@ -294,6 +322,7 @@ namespace InternProject.Library.BorrowTickets
                 ticket.Note = input.Note;
 
             await _borrowTicketRepository.UpdateAsync(ticket);
+
             string notiTitle = "";
             string notiType = "";
             string notiContent = "";
@@ -308,13 +337,13 @@ namespace InternProject.Library.BorrowTickets
                 case BorrowStatus.ReturnedLate:
                     notiTitle = "Trả sách trễ hạn";
                     notiType = "Warning";
-                    notiContent = $"Phiếu mượn #{ticket.Id} đã được trả nhưng bị TRỄ HẠN. Vui lòng chú ý thời gian mượn lần sau.";
+                    notiContent = $"Phiếu mượn #{ticket.Id} đã được trả nhưng bị TRỄ HẠN. Tổng phí phạt trễ hạn của bạn là {totalLateFee:N0} VNĐ. Vui lòng thanh toán cho thủ thư.";
                     break;
                 case BorrowStatus.Damaged:
                 case BorrowStatus.Lost:
                     notiTitle = "Phiếu mượn có vi phạm";
                     notiType = "Danger";
-                    notiContent = $"Phiếu mượn #{ticket.Id} đã đóng nhưng có sách bị Hỏng hoặc Mất. Vui lòng kiểm tra lại các khoản phạt.";
+                    notiContent = $"Phiếu mượn #{ticket.Id} đã đóng nhưng có sách bị Hỏng hoặc Mất. Vui lòng kiểm tra lại các khoản phí phạt đền bù tại quầy.";
                     break;
                 default:
                     notiTitle = "Cập nhật phiếu mượn";
@@ -380,7 +409,6 @@ namespace InternProject.Library.BorrowTickets
             await _borrowTicketRepository.DeleteAsync(id);
         }
 
-
         [AbpAuthorize("Pages.Borrow.View")]
         public async Task<List<BorrowTicketDetailDto>> GetDetailListAsync(int borrowTicketId)
         {
@@ -416,9 +444,26 @@ namespace InternProject.Library.BorrowTickets
                 throw new UserFriendlyException("Sách này đã được xử lý rồi!");
 
             detail.ReturnDate = input.ReturnDate ?? DateTime.Now;
-            detail.Status = detail.ReturnDate.Value.Date > ticket.DueDate.Date
-                ? BorrowStatus.ReturnedLate
-                : BorrowStatus.Returned;
+
+            if (detail.ReturnDate.Value.Date > ticket.DueDate.Date)
+            {
+                detail.Status = BorrowStatus.ReturnedLate;
+                int daysLate = (detail.ReturnDate.Value.Date - ticket.DueDate.Date).Days;
+                decimal lateFee = daysLate * 5000m * detail.Quantity;
+
+                await _fineRepository.InsertAsync(new LibraryFine
+                {
+                    BorrowTicketDetailId = detail.Id,
+                    Amount = lateFee,
+                    Reason = "Trả sách trễ hạn",
+                    Status = "Unpaid",
+                    Note = $"Sách trễ {daysLate} ngày"
+                });
+            }
+            else
+            {
+                detail.Status = BorrowStatus.Returned;
+            }
 
             await _borrowTicketDetailRepository.UpdateAsync(detail);
 

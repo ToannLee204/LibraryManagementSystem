@@ -12,7 +12,7 @@ namespace InternProject.Library.BorrowTickets
     {
         // Phiếu mượn
         Task<BorrowTicketDto> GetAsync(EntityDto<int> input);
-        Task<List<BorrowTicketDto>> GetListAsync(BorrowTicketInput input);
+        Task<ListResultDto<BorrowTicketDto>> GetListAsync(BorrowTicketInput input);
         Task CreateAsync(BorrowTicketCreateInput input);
         Task ReturnAsync(BorrowTicketReturnInput input);
         Task UpdateOverdueAsync();

@@ -32,14 +32,19 @@
                 status: $('#StatusFilter').val(),
                 skipCount: 0,
             }).done(function (result) {
+
+                var items = result.items || [];
+
                 var sortValue = $('#SortFilter').val();
-                result.sort(function (a, b) {
+
+                items.sort(function (a, b) {
                     var dateA = new Date(a.borrowDate).getTime();
                     var dateB = new Date(b.borrowDate).getTime();
                     return sortValue === 'desc' ? (dateB - dateA) : (dateA - dateB);
                 });
 
-                _allTickets = result;
+                _allTickets = items;
+
                 _currentPage = 1;
                 renderTable();
             });
@@ -71,13 +76,13 @@
             // NÚT THAO TÁC NẰM NGANG CHUẨN FORM
             var actions = `<div class="action-group">
                 <button class="btn-action-sm btn-edit-sm detail-ticket" data-id="${ticket.id}">
-                    <i class="fas fa-eye"></i> ${l('Detail') || 'Chi tiết'}
+                    <i class="fas fa-eye"></i> ${l('Detail')}
                 </button>`;
 
             if (ticket.status === 'Borrowing' || ticket.status === 'Overdue') {
                 actions += `
                 <button class="btn-action-sm btn-qty-sm return-ticket" data-id="${ticket.id}">
-                    <i class="fas fa-undo"></i> ${l('Return') || 'Trả sách'}
+                    <i class="fas fa-undo"></i> ${l('Return')}
                 </button>`;
             }
 
