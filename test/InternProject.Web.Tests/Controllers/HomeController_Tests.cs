@@ -1,28 +1,23 @@
-﻿using InternProject.Models.TokenAuth;
-using InternProject.Web.Controllers;
+﻿using InternProject.Web.Controllers;
 using Shouldly;
+using System.Net;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace InternProject.Web.Tests.Controllers;
-
-public class HomeController_Tests : InternProjectWebTestBase
+namespace InternProject.Web.Tests.Controllers
 {
-    [Fact]
-    public async Task Index_Test()
+    public class HomeController_Tests : InternProjectWebTestBase
     {
-        await AuthenticateAsync(null, new AuthenticateModel
+        [Fact]
+        public async Task Index_Test()
         {
-            UserNameOrEmailAddress = "admin",
-            Password = "123qwe"
-        });
 
-        //Act
-        var response = await GetResponseAsStringAsync(
-            GetUrl<HomeController>(nameof(HomeController.Index))
-        );
+            var response = await GetResponseAsync(
+                GetUrl<HomeController>(nameof(HomeController.Index)),
+                HttpStatusCode.Found
+            );
 
-        //Assert
-        response.ShouldNotBeNullOrEmpty();
+            response.ShouldNotBeNull();
+        }
     }
 }

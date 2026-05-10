@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="vi">
 	<texts>
-		<!-- ================= AUTHOR PAGE ================= -->
+		<!-- ================= AUTHOR  ================= -->
 		<text name="AuthorManagementTitle" value="Quản lý tác giả" />
 		<text name="AuthorManagementDescription" value="Danh sách tất cả các tác giả hiện có trong thư viện." />
 		<text name="AddNewAuthor" value="Thêm tác giả mới" />
@@ -26,12 +26,13 @@
 		<text name="Delete" value="Xóa" />
 		<text name="ShowingAuthors" value="Hiển thị {0} - {1} trong số {2} tác giả" />
 		<text name="AuthorAdded" value="Đã thêm tác giả!" />
-		<text name="AuthorDeleteWarningMessage" value="Xóa tác giả &quot;{0}&quot; sẽ xóa theo:&#10;- Tất cả sách của tác giả&#10;- Tất cả thể loại liên quan" />
+		<text name="AuthorDeleteWarningMessage" 
+			  value="Xóa tác giả &quot;{0}&quot; sẽ xóa theo:&#10;- Tất cả sách của tác giả&#10;- Tất cả thể loại liên quan" />
 		<text name="ConfirmDelete" value="Xác nhận xóa" />
 		<text name="AuthorDeleted" value="Đã xóa tác giả!" />
 		<text name="SuccessfullyUpdated" value="Đã cập nhật!" />
 
-
+		<!-- ================= CATEGORY  ================= -->
 		<text name="CategoryManagement" value="Quản lý Thể loại" />
 		<text name="ManageBookCategories" value="Quản lý thể loại sách" />
 		<text name="BookCategoriesListDescription" value="Danh sách tất cả các thể loại sách hiện có trong thư viện." />
@@ -371,5 +372,31 @@
 
 		<text name="Detail" value="Chi tiết" />
 		<text name="Return" value="Trả sách" />
+		<text name="ConfirmRenew" value="Xác nhận gia hạn" />
+
+		<text name="Users" value="Người dùng" />
+		<text name="Roles" value="Vai trò" />
+
+		<text name="ReaderBook" value="Sách của độc giả" />
+		<text name="ReaderPortal" value="Cổng thông tin độc giả" />
+		<text name="ViewBook" value="Xem sách" />
+		<text name="ViewCategory" value="Xem danh mục" />
+		<text name="ReaderFines" value="Tiền phạt độc giả" />
+		<text name="ViewAuthor" value="Xem tác giả" />
+		<text name="ViewBorrow" value="Xem phiếu mượn" />
+		<text name="ViewPublisher" value="Xem nhà xuất bản" />
+
+		<text name="RoleName" value="Tên vai trò" />
+		<text name="DisplayName" value="Tên hiển thị" />
+		<text name="RoleDescription" value="Mô tả vai trò" />
+		<text name="Permissions" value="Quyền hạn" />
+		
+
+		<text name="Create" value="Thêm mới" />
+		<text name="CreateNewRole" value="Tạo mới vai trò" />
+		<text name="EditRole" value="Chỉnh sửa vai trò" />
+		<text name="SearchWithThreeDot" value="Tìm kiếm..." />
+		<text name="SelectCategory" value="Chọn thể loại" />
+		
 	</texts>
 </localizationDictionary>

@@ -22,7 +22,8 @@ namespace InternProject.Library.BorrowTickets
         Task ReturnDetailAsync(BorrowTicketDetailReturnInput input);
         Task AddDetailAsync(int borrowTicketId, BorrowTicketDetailCreateInput input);
         Task RemoveDetailAsync(int detailId);
-
+        Task ReportDamagedAsync(int detailId, decimal fineAmount, string note);
+        Task ReportLostAsync(int detailId, decimal fineAmount, string note);
 
     }
 }

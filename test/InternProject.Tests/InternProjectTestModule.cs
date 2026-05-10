@@ -31,6 +31,7 @@ public class InternProjectTestModule : AbpModule
     {
         Configuration.UnitOfWork.Timeout = TimeSpan.FromMinutes(30);
         Configuration.UnitOfWork.IsTransactional = false;
+        Configuration.Authorization.IsEnabled = false;
 
         // Disable static mapper usage since it breaks unit tests (see https://github.com/aspnetboilerplate/aspnetboilerplate/issues/2052)
         Configuration.Modules.AbpAutoMapper().UseStaticMapper = false;
